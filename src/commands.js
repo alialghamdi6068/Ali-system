@@ -13,7 +13,6 @@ const commands = [
  new SlashCommandBuilder().setName('ticketpanel').setDescription('إنشاء لوحة التذاكر').addChannelOption(o=>o.setName('channel').setDescription('الروم').addChannelTypes(ChannelType.GuildText).setRequired(true)),
  new SlashCommandBuilder().setName('suggest').setDescription('إرسال اقتراح').addStringOption(o=>o.setName('text').setDescription('اقتراحك').setRequired(true)),
  new SlashCommandBuilder().setName('giveaway').setDescription('بدء قيف أواي').addStringOption(o=>o.setName('prize').setDescription('الجائزة').setRequired(true)).addIntegerOption(o=>o.setName('minutes').setDescription('المدة بالدقائق').setRequired(true).setMinValue(1)).addIntegerOption(o=>o.setName('winners').setDescription('عدد الفائزين').setMinValue(1)),
- new SlashCommandBuilder().setName('rank').setDescription('عرض مستواك'),
  new SlashCommandBuilder().setName('help').setDescription('عرض أوامر البوت')
 ];
 module.exports = commands.map(c=>c.toJSON());
