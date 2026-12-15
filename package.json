@@ -1,19 +1,10 @@
 {
-  "name": "ali-system",
-  "version": "1.0.0",
-  "description": "Ali System - modular Discord server management bot",
-  "main": "src/index.js",
-  "type": "commonjs",
-  "engines": {
-    "node": ">=20.11.0"
-  },
-  "scripts": {
-    "start": "node src/index.js",
-    "deploy": "node src/deploy-commands.js"
-  },
-  "dependencies": {
-    "discord.js": "^14.19.3",
-    "better-sqlite3": "^11.8.1",
-    "dotenv": "^16.4.7"
-  }
+  "name":"ali-system",
+  "version":"2.0.0",
+  "description":"Ali System - Discord server management bot",
+  "main":"src/index.js",
+  "type":"commonjs",
+  "engines":{"node":">=20.11.0"},
+  "scripts":{"start":"node src/index.js","deploy":"node src/deploy-commands.js","test":"node --test"},
+  "dependencies":{"discord.js":"^14.19.3","better-sqlite3":"^11.8.1","dotenv":"^16.4.7"}
 }
