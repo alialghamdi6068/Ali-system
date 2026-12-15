@@ -26,7 +26,7 @@
 ## الإعداد الأول
 - /welcome channel:#welcome
 - /logs channel:#logs
-- /config suggestions:#suggestions applications:#applications ticketstaff:@Staff
+- /config suggestions:#suggestions applications:#applications ticketstaff:@Staff ticketcategory:Tickets
 - /ticketpanel channel:#support
 - /applicationpanel channel:#applications
 
