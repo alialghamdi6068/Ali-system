@@ -1,14 +1,15 @@
 # Ali System
 
-بوت إدارة Discord مبني على Discord.js v14 وNode.js 20.11+، مع قاعدة بيانات SQLite تحفظ الإعدادات والتذاكر والقيف أواي.
+بوت إدارة Discord مبني على Discord.js v14 وNode.js 22، مع قاعدة بيانات SQLite تحفظ الإعدادات والتذاكر والقيف أواي.
 
 ## التشغيل
-1. ثبّت Node.js 20.11 أو أحدث.
-2. نفّذ npm install.
-3. انسخ .env.example إلى .env وحط توكن البوت وApplication ID.
-4. من Discord Developer Portal فعّل Server Members Intent وMessage Content Intent.
-5. أعط البوت الصلاحيات المناسبة، ثم نفّذ npm run deploy.
-6. شغّل البوت بـ npm start، أو npm test لتشغيل الاختبارات.
+1. استخدم Node.js 22 LTS.
+2. ثبّت الحزم باستخدام `npm install`.
+3. أضف `DISCORD_TOKEN` فقط إلى متغيرات الاستضافة أو ملف `.env`. ما عاد تحتاج `CLIENT_ID`؛ البوت يستخرجه تلقائيًا من التوكن.
+4. من Discord Developer Portal > Bot فعّل **Server Members Intent** و **Message Content Intent**. هذي مطلوبة للترحيب والرتب التلقائية وسجلات الرسائل.
+5. تأكد أن البوت مضاف للسيرفر بنطاقي OAuth2: `bot` و `applications.commands`.
+6. شغّل `npm start`. يسجّل أوامر Slash العامة أولًا ثم يشغّل البوت. أوامر Global قد تحتاج بعض الوقت حتى تظهر في Discord.
+7. شغّل `npm test` للاختبارات.
 
 ## الأنظمة
 - إدارة: /ban /kick /timeout /clear /slowmode /lock /unlock /role.
@@ -34,6 +35,7 @@
 View Channels, Send Messages, Embed Links, Read Message History, Manage Channels, Manage Messages, Manage Roles, Moderate Members, Kick Members, Ban Members, Attach Files, Add Reactions. رتبة البوت لازم تكون أعلى من الرتب اللي يديرها.
 
 ## ملاحظات
+- إذا ظهر `Used disallowed intents` فهذا يعني أن Server Members Intent أو Message Content Intent غير مفعّل من Developer Portal؛ ما يكفي تفعيلها بالكود.
 - /clear لا يستطيع حذف الرسائل الأقدم من 14 يومًا بسبب قيود Discord.
 - قاعدة البيانات ali-system.sqlite تُنشأ تلقائيًا في مجلد التشغيل؛ احتفظ بنسخة احتياطية منها.
 - لا ترفع ملف .env ولا تشارك التوكن.
