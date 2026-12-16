@@ -1,7 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const p=PermissionFlagsBits;
 const commands=[
-new SlashCommandBuilder().setName('say').setDescription('خل البوت يرسل كلامك').addStringOption(o=>o.setName('message').setDescription('النص').setRequired(true)).setDefaultMemberPermissions(p.ManageMessages),
+new SlashCommandBuilder().setName('say').setDescription('خل البوت يرسل كلامك').addStringOption(o=>o.setName('message').setDescription('النص').setMaxLength(1900).setRequired(true)).setDefaultMemberPermissions(p.ManageMessages),
 new SlashCommandBuilder().setName('ban').setDescription('حظر عضو').addUserOption(o=>o.setName('user').setDescription('العضو').setRequired(true)).addStringOption(o=>o.setName('reason').setDescription('السبب')),
 new SlashCommandBuilder().setName('kick').setDescription('طرد عضو').addUserOption(o=>o.setName('user').setDescription('العضو').setRequired(true)).addStringOption(o=>o.setName('reason').setDescription('السبب')),
 new SlashCommandBuilder().setName('timeout').setDescription('إعطاء تايم أوت').addUserOption(o=>o.setName('user').setDescription('العضو').setRequired(true)).addIntegerOption(o=>o.setName('minutes').setDescription('بالدقائق').setMinValue(1).setMaxValue(40320).setRequired(true)).addStringOption(o=>o.setName('reason').setDescription('السبب')),
