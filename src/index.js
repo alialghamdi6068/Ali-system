@@ -54,7 +54,7 @@ async function createTicket(i){
  if(staff)perms.push({id:staff,allow:[P.ViewChannel,P.SendMessages,P.ReadMessageHistory]});
  let ch;
  try{
-  ch=await i.guild.channels.create({name:'ticket-'+number,type:ChannelType.GuildText,parent:category?.id,permissionOverwrites:perms,reason:'Ticket #'+number+' opened by '+i.user.tag});
+  ch=await i.guild.channels.create({name:String(number),type:ChannelType.GuildText,parent:category?.id,permissionOverwrites:perms,reason:'Ticket #'+number+' opened by '+i.user.tag});
   db.prepare("INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number) VALUES(?,?,?,'open',?,?)").run(ch.id,i.guildId,i.user.id,Date.now(),number);
   const welcome=new EmbedBuilder().setColor(C.main).setTitle('🎫 تذكرة دعم #'+number).setDescription('حياك الله '+i.user+' ❤️\nاكتب تفاصيل طلبك وبيساعدك فريق الإدارة.').addFields({name:'صاحب التذكرة',value:i.user.tag,inline:true},{name:'رقم التذكرة',value:String(number),inline:true}).setTimestamp();
   await ch.send({embeds:[welcome],components:[ticketButtons(false)]});
