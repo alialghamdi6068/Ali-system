@@ -23,3 +23,11 @@ test('ticket numbers use bold sans-serif Unicode digits', () => {
   assert.equal(formatTicketNumber(12), '𝟭𝟮');
   assert.equal(formatTicketNumber(304), '𝟯𝟬𝟰');
 });
+
+
+test('privileged commands declare default Discord permissions', () => {
+  const byName = new Map(commands.map(command => [command.name, command]));
+  for (const name of ['ban','kick','timeout','clear','slowmode','lock','unlock','embed','welcome','autorole','logs','config','ticketpanel','ticketdelete','applicationpanel','giveaway','reroll','announce','role']) {
+    assert.ok(byName.get(name).default_member_permissions, name + ' should have default member permissions');
+  }
+});
