@@ -1,7 +1,7 @@
 require('dotenv').config();
 const {Client,GatewayIntentBits,Partials,PermissionsBitField,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ChannelType,ModalBuilder,TextInputBuilder,TextInputStyle,AttachmentBuilder,REST,Routes,MessageFlags}=require('discord.js');
 const commands=require('./commands');
-const Database=require('better-sqlite3');const {randomInt}=require('node:crypto');const {parseHexColor,pickWinners,safeChannelName}=require('./utils');
+const Database=require('better-sqlite3');const {randomInt}=require('node:crypto');const {parseHexColor,pickWinners,formatTicketNumber}=require('./utils');
 if(!process.env.DISCORD_TOKEN)throw new Error('حط DISCORD_TOKEN في ملف .env');
 const db=new Database(process.env.DATABASE_PATH||'ali-system.sqlite');db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');db.pragma('busy_timeout = 5000');
 db.exec("CREATE TABLE IF NOT EXISTS settings(guild TEXT NOT NULL,key TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(guild,key));CREATE TABLE IF NOT EXISTS tickets(channel TEXT PRIMARY KEY,guild TEXT NOT NULL,owner TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at INTEGER NOT NULL,ticket_number INTEGER);CREATE TABLE IF NOT EXISTS ticket_counters(guild TEXT PRIMARY KEY,last_number INTEGER NOT NULL DEFAULT 0);CREATE TABLE IF NOT EXISTS giveaways(message_id TEXT PRIMARY KEY,guild TEXT NOT NULL,channel TEXT NOT NULL,host TEXT NOT NULL,prize TEXT NOT NULL,winners INTEGER NOT NULL,end_at INTEGER NOT NULL,ended INTEGER NOT NULL DEFAULT 0);CREATE TABLE IF NOT EXISTS giveaway_entries(message_id TEXT NOT NULL,user_id TEXT NOT NULL,PRIMARY KEY(message_id,user_id));CREATE TABLE IF NOT EXISTS suggestions(message_id TEXT PRIMARY KEY,guild TEXT NOT NULL,author TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending');");
@@ -54,9 +54,9 @@ async function createTicket(i){
  if(staff)perms.push({id:staff,allow:[P.ViewChannel,P.SendMessages,P.ReadMessageHistory]});
  let ch;
  try{
-  ch=await i.guild.channels.create({name:String(number),type:ChannelType.GuildText,parent:category?.id,permissionOverwrites:perms,reason:'Ticket #'+number+' opened by '+i.user.tag});
+  ch=await i.guild.channels.create({name:'ticket-'+number,topic:'🎫・'+formatTicketNumber(number),type:ChannelType.GuildText,parent:category?.id,permissionOverwrites:perms,reason:'Ticket #'+number+' opened by '+i.user.tag});
   db.prepare("INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number) VALUES(?,?,?,'open',?,?)").run(ch.id,i.guildId,i.user.id,Date.now(),number);
-  const welcome=new EmbedBuilder().setColor(C.main).setTitle('🎫 تذكرة دعم #'+number).setDescription('حياك الله '+i.user+' ❤️\nاكتب تفاصيل طلبك وبيساعدك فريق الإدارة.').addFields({name:'صاحب التذكرة',value:i.user.tag,inline:true},{name:'رقم التذكرة',value:String(number),inline:true}).setTimestamp();
+  const welcome=new EmbedBuilder().setColor(C.main).setTitle('🎫・'+formatTicketNumber(number)+' | الدعم الفني').setDescription('حياك الله '+i.user+' ❤️\nاكتب تفاصيل طلبك وبيساعدك فريق الإدارة.').addFields({name:'صاحب التذكرة',value:i.user.tag,inline:true},{name:'رقم التذكرة',value:String(number),inline:true}).setTimestamp();
   await ch.send({embeds:[welcome],components:[ticketButtons(false)]});
  }catch(error){
   if(ch)await ch.delete('Ticket setup failed').catch(()=>{});
@@ -64,7 +64,7 @@ async function createTicket(i){
   return i.reply({content:'ما قدرت أفتح التذكرة. تأكد إن عندي صلاحية Manage Channels وإن تصنيف التذاكر مضبوط.',...ep});
  }
  await log(i.guild,'🎫 انفتحت التذكرة #'+number+' | '+ch+' | بواسطة '+i.user);
- return i.reply({content:'تم فتح تذكرتك رقم **'+number+'**: '+ch,...ep});
+ return i.reply({content:'تم فتح تذكرتك 🎫・**'+formatTicketNumber(number)+'**: '+ch,...ep});
 }
 async function closeTicket(i){
  const t=db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
@@ -122,5 +122,5 @@ if(name==='role'){if(!need(P.ManageRoles))return;const m=await g.members.fetch(i
 if(name==='userinfo'){const u=i.options.getUser('user')||i.user,m=await g.members.fetch(u.id).catch(()=>null);const e=new EmbedBuilder().setColor(C.main).setTitle('معلومات العضو: '+u.tag).setThumbnail(u.displayAvatarURL()).addFields({name:'المعرف',value:u.id},{name:'الحساب',value:'<t:'+Math.floor(u.createdTimestamp/1000)+':R>',inline:true},{name:'دخل السيرفر',value:m?.joinedTimestamp?'<t:'+Math.floor(m.joinedTimestamp/1000)+':R>':'غير موجود',inline:true},{name:'الرتب',value:m?(m.roles.cache.filter(r=>r.id!==g.id).map(r=>r.toString()).join(' ')||'ما عنده رتب'):'غير موجود'});return i.reply({embeds:[e]});}
 if(name==='serverinfo'){const owner=await g.fetchOwner(),e=new EmbedBuilder().setColor(C.main).setTitle(g.name).setThumbnail(g.iconURL()).addFields({name:'المالك',value:owner.user.tag,inline:true},{name:'الأعضاء',value:String(g.memberCount),inline:true},{name:'الرومات',value:String(g.channels.cache.size),inline:true},{name:'تاريخ الإنشاء',value:'<t:'+Math.floor(g.createdTimestamp/1000)+':D>',inline:true},{name:'المعرف',value:g.id,inline:true});return i.reply({embeds:[e]});}
 if(name==='poll'){const m=await i.channel.send({embeds:[new EmbedBuilder().setColor(C.main).setTitle('📊 تصويت').setDescription(i.options.getString('question')).setFooter({text:'صوّت باختيارك'})]});await m.react('👍');await m.react('👎');return i.reply({content:'تم إنشاء التصويت.',...ep});}
-}catch(err){console.error('[Ali System]',err);const msg='صار خطأ وأنا أنفذ الأمر. تأكد من صلاحيات البوت وحاول مرة ثانية.';if(i.deferred||i.replied)await i.followUp({content:msg,...ep}).catch(()=>{});else await i.reply({content:msg,...ep}).catch(()=>{});}});
+}catch(err){console.error('[Ali System] Interaction failed:',{command:i.commandName||i.customId,user:i.user?.id,guild:i.guildId,error:err?.stack||String(err)});const msg='ما ضبط الأمر هالمرة. تأكد من صلاحيات البوت وحاول مرة ثانية، وإذا تكرر بلغ الإدارة.';if(i.deferred||i.replied)await i.followUp({content:msg,...ep}).catch(()=>{});else await i.reply({content:msg,...ep}).catch(()=>{});}});
 client.login(process.env.DISCORD_TOKEN);
