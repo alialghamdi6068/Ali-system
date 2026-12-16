@@ -4,15 +4,21 @@ const commands = require('./commands');
 
 async function deployCommands() {
   const token = process.env.DISCORD_TOKEN;
-  const clientId = process.env.CLIENT_ID;
 
-  if (!token || !clientId) {
-    throw new Error('Missing DISCORD_TOKEN or CLIENT_ID in environment.');
+  if (!token) {
+    throw new Error('Missing DISCORD_TOKEN. Add the bot token to the hosting startup environment.');
   }
 
   const rest = new REST({ version: '10' }).setToken(token);
-  await rest.put(Routes.applicationCommands(clientId), { body: commands });
-  console.log(`Successfully registered ${commands.length} Ali System slash commands.`);
+
+  // Resolve the application ID from the token so CLIENT_ID is not required.
+  const application = await rest.get(Routes.oauth2CurrentApplication());
+  if (!application?.id) {
+    throw new Error('Discord did not return an application ID for this bot token.');
+  }
+
+  await rest.put(Routes.applicationCommands(application.id), { body: commands });
+  console.log(`[Ali System] Successfully registered ${commands.length} global slash commands for application ${application.id}.`);
 }
 
 deployCommands().catch(error => {
