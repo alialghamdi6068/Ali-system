@@ -16,3 +16,10 @@ test('slash command definitions are valid and uniquely named', () => {
     assert.ok(Array.isArray(command.options));
   }
 });
+
+
+test('ticket numbers use bold sans-serif Unicode digits', () => {
+  const { formatTicketNumber } = require('../src/utils');
+  assert.equal(formatTicketNumber(12), '𝟭𝟮');
+  assert.equal(formatTicketNumber(304), '𝟯𝟬𝟰');
+});
