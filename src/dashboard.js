@@ -35,12 +35,13 @@ function validImage(value) { return !value || (/^https:\/\/.{8,}/i.test(value) &
 
 function startDashboard({client, get, set, applySettings=()=>{}, logger=console}) {
   const port = Number(process.env.DASHBOARD_PORT || 3000);
-  const ownerId = process.env.DASHBOARD_OWNER_ID;
   const clientId = process.env.CLIENT_ID;
   const clientSecret = process.env.CLIENT_SECRET;
   const redirectUri = process.env.DASHBOARD_REDIRECT_URI;
+  const application = client.application;
+  const ownerId = application.owner?.id || application.owner?.ownerId;
   if (!ownerId || !clientId || !clientSecret || !redirectUri) {
-    logger.warn('[Dashboard] Disabled: set DASHBOARD_OWNER_ID, CLIENT_ID, CLIENT_SECRET and DASHBOARD_REDIRECT_URI.');
+    logger.warn('[Dashboard] Disabled: verify the bot application owner and set CLIENT_SECRET and DASHBOARD_REDIRECT_URI (CLIENT_ID is already used by the bot).');
     return null;
   }
 
