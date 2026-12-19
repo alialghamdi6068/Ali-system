@@ -33,20 +33,20 @@
 <h2 class="section">رومات الأنظمة والرتب (IDs)</h2><div class="grid">
 <div class="field"><label>روم اللوق</label><input id="logs"></div><div class="field"><label>روم الاقتراحات</label><input id="suggestions"></div>
 <div class="field"><label>روم التقديمات</label><input id="applications"></div><div class="field"><label>روم الترحيب</label><input id="welcome"></div>
-<div class="field"><label>رتبة التلقائي</label><input id="autorole"></div><div class="field"><label>تصنيف التكتات</label><input id="ticket_category"></div>
-<div class="field"><label>رتبة طاقم التكتات</label><input id="ticket_staff"></div>
+<div class="field"><label>رتبة التلقائي</label><input id="autorole"></div><div class="field"><label>تصنيف التكتات</label><input id="ticketcategory"></div>
+<div class="field"><label>رتبة طاقم التكتات</label><input id="ticketstaff"></div>
 </div>
 <div class="actions"><button id="save">حفظ كل التعديلات</button><button class="secondary" id="publish">نشر لوحة التكتات</button></div><div class="hint">نشر لوحة التكتات يحتاج ID الروم. إعدادات الرومات والرتب تقبل IDs ديسكورد.</div><div id="status" class="status"></div>
 </section>
 </main>
 <script>
-const ids=['activity_text','activity_type','activity_status','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticket_category','ticket_staff'];
+const ids=['activity_text','activity_type','activity_status','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff'];
 const $=id=>document.getElementById(id);let guildId='';
 async function api(url,options={}){const r=await fetch(url,{...options,headers:{'content-type':'application/json',...(options.headers||{})}});const data=await r.json();if(!r.ok)throw new Error(data.error||'صار خطأ');return data}
 async function boot(){try{const data=await api('/api/state');$('login').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('guild').innerHTML=data.guilds.map(g=>'<option value="'+g.id+'">'+g.name.replace(/[<>&"]/g,'')+'</option>').join('');if(data.guilds.length){guildId=data.guilds[0].id;await load()}else $('status').textContent='البوت مو موجود بأي سيرفر.'}catch(e){$('status').textContent=e.message}}
 async function load(){guildId=$('guild').value;const {settings}=await api('/api/settings?guild='+encodeURIComponent(guildId));for(const id of ids)$(id).value=settings[id]||''}
 $('guild').addEventListener('change',()=>load().catch(e=>$('status').textContent=e.message));
 $('save').addEventListener('click',async()=>{try{const settings={};for(const id of ids)settings[id]=$(id).value.trim();const result=await api('/api/settings',{method:'POST',body:JSON.stringify({guildId,settings})});$('status').textContent=result.message+' إذا عدلت إعدادات الرومات والرتب تأكد من الـ IDs.'}catch(e){$('status').textContent=e.message}});
-$('publish').addEventListener('click',async()=>{const channelId=prompt('حط ID روم نشر لوحة التكتات:');if(!channelId)return;try{const result=await api('/api/publish-ticket',{method:'POST',body:JSON.stringify({guildId,channelId})});$('status').innerHTML='تم نشر اللوحة: <a target="_blank" rel="noopener" href="'+result.url+'">فتح الرسالة</a>'}catch(e){$('status').textContent=e.message}});
+$('publish').addEventListener('click',async()=>{const channelId=prompt('حط ID روم نشر لوحة التكتات:');if(!channelId)return;try{const result=await api('/api/publish-ticket',{method:'POST',body:JSON.stringify({guildId,channelId})});$('status').textContent='تم نشر اللوحة: '+result.url}catch(e){$('status').textContent=e.message}});
 boot();
 </script></body></html>
