@@ -5,11 +5,18 @@
 ## التشغيل
 1. استخدم Node.js 22 LTS.
 2. ثبّت الحزم باستخدام `npm install`.
-3. أضف `DISCORD_TOKEN` فقط إلى متغيرات الاستضافة أو ملف `.env`. ما عاد تحتاج `CLIENT_ID`؛ البوت يستخرجه تلقائيًا من التوكن.
+3. أضف `DISCORD_TOKEN` إلى متغيرات الاستضافة. لتفعيل لوحة التحكم أضف `DASHBOARD_OWNER_ID` و`CLIENT_ID` و`CLIENT_SECRET` و`DASHBOARD_REDIRECT_URI`.
 4. من Discord Developer Portal > Bot فعّل **Server Members Intent** و **Message Content Intent**. هذي مطلوبة للترحيب والرتب التلقائية وسجلات الرسائل.
 5. تأكد أن البوت مضاف للسيرفر بنطاقي OAuth2: `bot` و `applications.commands`.
 6. شغّل `npm start`. يسجّل أوامر Slash العامة أولًا ثم يشغّل البوت. أوامر Global قد تحتاج بعض الوقت حتى تظهر في Discord.
 7. شغّل `npm test` للاختبارات.
+
+## لوحة التحكم
+- شغّل اللوحة مع البوت على نفس الخدمة، وافتح رابط الخدمة على المنفذ المحدد في `DASHBOARD_PORT` (الافتراضي 3000).
+- في Discord Developer Portal > OAuth2 أضف Redirect URL مطابقًا تمامًا لقيمة `DASHBOARD_REDIRECT_URI`.
+- `DASHBOARD_OWNER_ID` هو Discord User ID للمالك المسموح له بالدخول فقط. لا تشارك `CLIENT_SECRET` أو `DISCORD_TOKEN`.
+- رابط الدخول: `https://YOUR-HOST/auth/discord` بعد ربط نطاق/منفذ اللوحة. استخدم HTTPS في الإنتاج.
+- تعديلات الحالة/النشاط عامة على البوت كله، أما إعدادات الرسائل والرومات فهي مستقلة لكل سيرفر.
 
 ## الأنظمة
 - إدارة: /ban /kick /timeout /clear /slowmode /lock /unlock /role.
