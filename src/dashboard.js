@@ -11,7 +11,7 @@ const allowedKeys = new Set([
   'welcome_title','welcome_description','welcome_image','welcome_color',
   'ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color',
   'ticket_title','ticket_description','ticket_image','ticket_color',
-  'ticket_button_label','ticket_category','ticket_staff',
+  'ticket_button_label','ticketcategory','ticketstaff',
   'logs','suggestions','applications','welcome','autorole'
 ]);
 
@@ -33,7 +33,7 @@ function readBody(req) {
 function safeColor(value) { return /^#?[0-9a-fA-F]{6}$/.test(String(value||'')); }
 function validImage(value) { return !value || (/^https:\/\/.{8,}/i.test(value) && value.length<=500); }
 
-function startDashboard({client, get, set, logger=console}) {
+function startDashboard({client, get, set, applySettings=()=>{}, logger=console}) {
   const port = Number(process.env.DASHBOARD_PORT || 3000);
   const ownerId = process.env.DASHBOARD_OWNER_ID;
   const clientId = process.env.CLIENT_ID;
@@ -95,8 +95,9 @@ function startDashboard({client, get, set, logger=console}) {
           if(typeof value!=='string' || value.length>4000)return send(res,400,{error:'قيمة غير صالحة: '+key});
           if(key.endsWith('_color') && value && !safeColor(value))return send(res,400,{error:'اللون لازم يكون HEX مثل #5865F2.'});
           if(key.endsWith('_image') && !validImage(value))return send(res,400,{error:'رابط الصورة لازم يبدأ بـ HTTPS.'});
-          set(guildId,key,value);
         }
+        for(const [key,value] of entries) set(guildId,key,value);
+        applySettings(guildId,values);
         return send(res,200,{ok:true,message:'انحفظت الإعدادات.'});
       } catch(error) { return send(res,400,{error:error.message}); }
     }
@@ -105,6 +106,8 @@ function startDashboard({client, get, set, logger=console}) {
       try {
         const body=await readBody(req),guild=client.guilds.cache.get(String(body.guildId||'')),channel=await client.channels.fetch(String(body.channelId||'')).catch(()=>null);
         if(!guild || !channel || channel.guildId!==guild.id || !channel.isTextBased())return send(res,404,{error:'الروم غير موجود أو مو تابع للسيرفر.'});
+        const permissions=channel.permissionsFor(client.user);
+        if(!permissions?.has(['ViewChannel','SendMessages','EmbedLinks']))return send(res,403,{error:'البوت يحتاج View Channel وSend Messages وEmbed Links في الروم.'});
         const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require('discord.js');
         const title=get(guild.id,'ticket_panel_title')||'الدعم الفني';
         const description=get(guild.id,'ticket_panel_description')||'تحتاج مساعدة؟ اضغط الزر وبيفتح لك روم خاص بينك وبين الطاقم.';
