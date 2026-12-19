@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ali System Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#090912;--panel:#151522;--line:#29283b;--accent:#8b5cf6;--muted:#a5a2b5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#21153b 0,transparent 35%),var(--bg);color:#f7f5ff;font:15px system-ui,Arial}main{max-width:980px;margin:36px auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800}.muted{color:var(--muted)}.panel{background:#151522eF;border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;box-shadow:0 12px 50px #0005}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px}.wide{grid-column:1/-1}label{color:#d8d4e8;font-size:13px}input,textarea,select{width:100%;border:1px solid var(--line);background:#0d0d18;color:#fff;border-radius:10px;padding:12px;font:inherit;min-width:0}textarea{min-height:90px;resize:vertical}button,.button{border:0;border-radius:11px;padding:12px 18px;background:var(--accent);color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{background:#29283b}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.status{margin-top:12px;color:#c4b5fd;min-height:22px}.hidden{display:none}.section{font-size:18px;margin:20px 0 12px}.hint{font-size:12px;color:var(--muted)}@media(max-width:650px){main{margin:12px auto}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:15px}}
+</style></head>
+<body><main>
+<div class="top"><div><div class="brand">Ali System</div><div class="muted">لوحة تحكم البوت</div></div><a id="login" class="button" href="/auth/discord">تسجيل الدخول بديسكورد</a><a id="logout" class="button secondary hidden" href="/logout">تسجيل خروج</a></div>
+<section id="app" class="panel hidden">
+<div class="field"><label for="guild">السيرفر</label><select id="guild"></select></div>
+<h2 class="section">حالة البوت</h2><div class="grid">
+<div class="field"><label>النشاط / الستات</label><input id="activity_text" placeholder="مثال: Ali System | /help"></div>
+<div class="field"><label>نوع النشاط</label><select id="activity_type"><option value="Playing">Playing</option><option value="Listening">Listening</option><option value="Watching">Watching</option><option value="Competing">Competing</option></select></div>
+<div class="field"><label>حالة البوت</label><select id="activity_status"><option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do Not Disturb</option><option value="invisible">Invisible</option></select></div></div>
+<h2 class="section">التكتات</h2><div class="grid">
+<div class="field"><label>عنوان لوحة التكت</label><input id="ticket_panel_title"></div><div class="field"><label>لون اللوحة HEX</label><input id="ticket_panel_color" placeholder="#5865F2"></div>
+<div class="field wide"><label>وصف لوحة التكت</label><textarea id="ticket_panel_description"></textarea></div>
+<div class="field wide"><label>رابط صورة اللوحة (HTTPS)</label><input id="ticket_panel_image" placeholder="https://..."></div>
+<div class="field"><label>نص زر فتح التكت</label><input id="ticket_button_label"></div>
+<div class="field"><label>عنوان رسالة التكت</label><input id="ticket_title"></div>
+<div class="field wide"><label>نص رسالة التكت</label><textarea id="ticket_description"></textarea></div>
+<div class="field wide"><label>صورة رسالة التكت (HTTPS)</label><input id="ticket_image" placeholder="https://..."></div>
+<div class="field"><label>لون رسالة التكت HEX</label><input id="ticket_color" placeholder="#5865F2"></div>
+</div>
+<h2 class="section">الترحيب</h2><div class="grid">
+<div class="field"><label>عنوان الترحيب</label><input id="welcome_title"></div>
+<div class="field"><label>لون الترحيب HEX</label><input id="welcome_color" placeholder="#5865F2"></div>
+<div class="field wide"><label>نص الترحيب</label><textarea id="welcome_description"></textarea></div>
+<div class="field wide"><label>صورة الترحيب (HTTPS)</label><input id="welcome_image" placeholder="https://..."></div>
+</div>
+<h2 class="section">رومات الأنظمة والرتب (IDs)</h2><div class="grid">
+<div class="field"><label>روم اللوق</label><input id="logs"></div><div class="field"><label>روم الاقتراحات</label><input id="suggestions"></div>
+<div class="field"><label>روم التقديمات</label><input id="applications"></div><div class="field"><label>روم الترحيب</label><input id="welcome"></div>
+<div class="field"><label>رتبة التلقائي</label><input id="autorole"></div><div class="field"><label>تصنيف التكتات</label><input id="ticket_category"></div>
+<div class="field"><label>رتبة طاقم التكتات</label><input id="ticket_staff"></div>
+</div>
+<div class="actions"><button id="save">حفظ كل التعديلات</button><button class="secondary" id="publish">نشر لوحة التكتات</button></div><div class="hint">نشر لوحة التكتات يحتاج ID الروم. إعدادات الرومات والرتب تقبل IDs ديسكورد.</div><div id="status" class="status"></div>
+</section>
+</main>
+<script>
+const ids=['activity_text','activity_type','activity_status','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticket_category','ticket_staff'];
+const $=id=>document.getElementById(id);let guildId='';
+async function api(url,options={}){const r=await fetch(url,{...options,headers:{'content-type':'application/json',...(options.headers||{})}});const data=await r.json();if(!r.ok)throw new Error(data.error||'صار خطأ');return data}
+async function boot(){try{const data=await api('/api/state');$('login').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('guild').innerHTML=data.guilds.map(g=>'<option value="'+g.id+'">'+g.name.replace(/[<>&"]/g,'')+'</option>').join('');if(data.guilds.length){guildId=data.guilds[0].id;await load()}else $('status').textContent='البوت مو موجود بأي سيرفر.'}catch(e){$('status').textContent=e.message}}
+async function load(){guildId=$('guild').value;const {settings}=await api('/api/settings?guild='+encodeURIComponent(guildId));for(const id of ids)$(id).value=settings[id]||''}
+$('guild').addEventListener('change',()=>load().catch(e=>$('status').textContent=e.message));
+$('save').addEventListener('click',async()=>{try{const settings={};for(const id of ids)settings[id]=$(id).value.trim();const result=await api('/api/settings',{method:'POST',body:JSON.stringify({guildId,settings})});$('status').textContent=result.message+' إذا عدلت إعدادات الرومات والرتب تأكد من الـ IDs.'}catch(e){$('status').textContent=e.message}});
+$('publish').addEventListener('click',async()=>{const channelId=prompt('حط ID روم نشر لوحة التكتات:');if(!channelId)return;try{const result=await api('/api/publish-ticket',{method:'POST',body:JSON.stringify({guildId,channelId})});$('status').innerHTML='تم نشر اللوحة: <a target="_blank" rel="noopener" href="'+result.url+'">فتح الرسالة</a>'}catch(e){$('status').textContent=e.message}});
+boot();
+</script></body></html>
