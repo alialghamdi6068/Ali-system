@@ -33,13 +33,13 @@ function readBody(req) {
 function safeColor(value) { return /^#?[0-9a-fA-F]{6}$/.test(String(value||'')); }
 function validImage(value) { return !value || (/^https:\/\/.{8,}/i.test(value) && value.length<=500); }
 
-function startDashboard({client, get, set, applySettings=()=>{}, logger=console}) {
+async function startDashboard({client, get, set, applySettings=()=>{}, logger=console}) {
   const port = Number(process.env.DASHBOARD_PORT || 3000);
   const clientId = process.env.CLIENT_ID;
   const clientSecret = process.env.CLIENT_SECRET;
   const redirectUri = process.env.DASHBOARD_REDIRECT_URI;
-  const application = client.application;
-  const ownerId = application.owner?.id || application.owner?.ownerId;
+  const application = await client.application.fetch().catch(error=>{logger.error('[Dashboard] Could not fetch application owner:',error.message);return null;});
+  const ownerId = application?.owner?.id || application?.owner?.ownerId;
   if (!ownerId || !clientId || !clientSecret || !redirectUri) {
     logger.warn('[Dashboard] Disabled: verify the bot application owner and set CLIENT_SECRET and DASHBOARD_REDIRECT_URI (CLIENT_ID is already used by the bot).');
     return null;
