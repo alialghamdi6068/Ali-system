@@ -7,6 +7,7 @@ const { executeModerationAction } = require('./moderation-service');
 const { manageTicket } = require('./ticket-admin');
 const { manageGiveaway } = require('./giveaway-admin');
 const { manageCommunityRequest } = require('./community-admin');
+const { normalizeDisabledCommands } = require('./command-settings');
 
 const sessions = new Map();
 const states = new Map();
@@ -32,7 +33,7 @@ function readBody(req) {
 function safeColor(value) { return /^#?[0-9a-fA-F]{6}$/.test(String(value||'')); }
 function validImage(value) { return !value || (/^https?:\/\/.{8,}/i.test(value) && value.length<=500); }
 
-async function startDashboard({client, get, set, db=null, configuration=null, applySettings=()=>{}, manageGiveaway: finishGiveaway=null, logger=console}) {
+async function startDashboard({client, get, set, db=null, configuration=null, commands=[], applySettings=()=>{}, manageGiveaway: finishGiveaway=null, logger=console}) {
   const port = Number(process.env.DASHBOARD_PORT || 3000);
   const clientId = process.env.CLIENT_ID;
   const clientSecret = process.env.CLIENT_SECRET;
@@ -104,6 +105,22 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
       const file=path.join(publicDir,'uploads',filename);if(!fs.existsSync(file))return send(res,404,{error:'Not found'});
       const mime=filename.endsWith('.png')?'image/png':filename.endsWith('.jpg')?'image/jpeg':filename.endsWith('.webp')?'image/webp':'image/gif';
       res.writeHead(200,{'content-type':mime,'cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff'});return fs.createReadStream(file).pipe(res);
+    }
+    if(req.method==='GET' && url.pathname==='/api/commands') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
+      const disabled=normalizeDisabledCommands(configuration.getGlobal('disabled_commands'),commands.map(command=>command.name));
+      return send(res,200,{commands:commands.map(command=>({name:command.name,description:command.description||''})),disabled});
+    }
+    if(req.method==='POST' && url.pathname==='/api/commands') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
+      try {
+        const body=await readBody(req),disabled=normalizeDisabledCommands(body.disabled,commands.map(command=>command.name));
+        const changed=configuration.setGlobal({disabled_commands:JSON.stringify(disabled)});
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'commands_updated',JSON.stringify({disabled,changed}),Date.now());
+        return send(res,200,{ok:true,disabled});
+      }catch(error){return send(res,400,{error:error.message});}
     }
     if(req.method==='GET' && url.pathname==='/api/resources') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
