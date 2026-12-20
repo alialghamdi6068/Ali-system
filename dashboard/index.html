@@ -141,6 +141,20 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
           <div class="field"><label for="activity_type">نوع النشاط</label><select id="activity_type"><option value="Playing">Playing</option><option value="Listening">Listening</option><option value="Watching">Watching</option><option value="Competing">Competing</option></select></div>
           <div class="field"><label for="activity_status">حالة البوت</label><select id="activity_status"><option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do Not Disturb</option><option value="invisible">Invisible</option></select></div>
         </div>
+        <div class="activity-head">تشغيل وإيقاف الأنظمة على جميع السيرفرات</div>
+        <div class="grid">          <div class="field"><label for="tickets_enabled">نظام التكتات</label><select id="tickets_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="welcome_enabled">الترحيب</label><select id="welcome_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="autorole_enabled">الرتبة التلقائية</label><select id="autorole_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="logs_enabled">السجلات</label><select id="logs_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="moderation_enabled">الإشراف</label><select id="moderation_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="suggestions_enabled">الاقتراحات</label><select id="suggestions_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="applications_enabled">التقديمات</label><select id="applications_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="giveaways_enabled">القيف أواي</label><select id="giveaways_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="dm_enabled">الرسائل الخاصة</label><select id="dm_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="embed_enabled">مصمم الإيمبد</label><select id="embed_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+          <div class="field"><label for="announce_enabled">الإعلانات</label><select id="announce_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
+        </div>
+        <div class="hint">التغييرات هنا عامة على البوت كامل. إيقاف نظام يمنع استخدامه في كل السيرفرات، بدون حذف بياناته أو إعداداته.</div>
       </section>
       <section class="panel reveal" id="tickets">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">▣</div><div><h2>نظام التكتات</h2><div class="panel-sub">تصميم ورسائل موحدة لكل السيرفرات، مع موارد مستقلة لكل سيرفر</div></div></div></div>
@@ -242,7 +256,7 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 
-const ids=['activity_text','activity_type','activity_status','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff','modrole'];
+const ids=['activity_text','activity_type','activity_status','tickets_enabled','welcome_enabled','autorole_enabled','logs_enabled','moderation_enabled','suggestions_enabled','applications_enabled','giveaways_enabled','dm_enabled','embed_enabled','announce_enabled','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff','modrole'];
 const $=id=>document.getElementById(id);let guildId='',toastTimer,moderationSearchTimer,baseline={},resources={channels:[],roles:[]};
 function notify(message,error=false){const el=$('toast');el.textContent=message;el.style.borderColor=error?'#ff829044':'#a68aff44';el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
 function setStatus(message,type=''){const el=$('status');el.textContent=message;el.className='status '+type}
