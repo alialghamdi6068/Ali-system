@@ -14,4 +14,4 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - run: node --check src/index.js && node --check src/commands.js && node --check src/deploy-commands.js && node --check src/utils.js
+      - run: for file in src/*.js; do node --check "$file"; done
