@@ -5,7 +5,6 @@ const path = require('node:path');
 
 const sessions = new Map();
 const states = new Map();
-const mobileCodes = new Map();
 const SESSION_TTL = 6 * 60 * 60 * 1000;
 const ALLOWED_DASHBOARD_USER_ID = '1293157778030071920';
 const allowedKeys = new Set([
@@ -55,15 +54,9 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
       const query=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,response_type:'code',scope:'identify',state});
       res.writeHead(302,{location:'https://discord.com/oauth2/authorize?'+query.toString(),'cache-control':'no-store'});return res.end();
     }
-    if (req.method==='GET' && url.pathname==='/auth/mobile') {
-      for (const [key,entry] of states) if (Date.now()-entry.createdAt>10*60*1000) states.delete(key);
-      const state=crypto.randomBytes(24).toString('hex'); states.set(state,{createdAt:Date.now(),mobile:true});
-      const query=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,response_type:'code',scope:'identify',state});
-      res.writeHead(302,{location:'https://discord.com/oauth2/authorize?'+query.toString(),'cache-control':'no-store'});return res.end();
-    }
     if (req.method==='GET' && url.pathname==='/auth/callback') {
-      const state=url.searchParams.get('state'), stateEntry=states.get(state);states.delete(state);
-      if(!stateEntry || Date.now()-stateEntry.createdAt>10*60*1000 || !url.searchParams.get('code')) return send(res,400,{error:'جلسة تسجيل الدخول غير صالحة.'});
+      const state=url.searchParams.get('state'), created=states.get(state);states.delete(state);
+      if(!created || Date.now()-created>10*60*1000 || !url.searchParams.get('code')) return send(res,400,{error:'جلسة تسجيل الدخول غير صالحة.'});
       try {
         const tokenResponse=await fetch('https://discord.com/api/oauth2/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:'authorization_code',code:url.searchParams.get('code'),redirect_uri:redirectUri})});
         const token=await tokenResponse.json();
@@ -71,22 +64,12 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
         const userResponse=await fetch('https://discord.com/api/users/@me',{headers:{authorization:'Bearer '+token.access_token}});
         const user=await userResponse.json();
         if(!userResponse.ok || user.id!==ALLOWED_DASHBOARD_USER_ID) { logger.warn('[Dashboard] Rejected OAuth login for an unauthorized Discord account.'); return send(res,403,{error:'هالحساب غير مصرح له باستخدام لوحة التحكم.'}); }
-        const profile={userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,expires:Date.now()+SESSION_TTL};
-        if(stateEntry.mobile) { const code=crypto.randomBytes(32).toString('hex'); mobileCodes.set(code,{...profile,expires:Date.now()+60*1000}); res.writeHead(302,{location:'alistudio://auth?code='+encodeURIComponent(code),'cache-control':'no-store'});return res.end(); }
-        const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,profile);
+        const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,expires:Date.now()+SESSION_TTL});
         res.writeHead(302,{location:'/', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=21600'+(process.env.NODE_ENV==='production'?'; Secure':'')});return res.end();
       } catch(error) { logger.error('[Dashboard] OAuth failed:',error);return send(res,502,{error:'تعذر تسجيل الدخول عبر Discord.'}); }
     }
-    if(req.method==='POST' && url.pathname==='/api/mobile/exchange') {
-      try { const body=await readBody(req),code=String(body.code||''),entry=mobileCodes.get(code);mobileCodes.delete(code);
-        if(!entry || entry.expires<Date.now() || entry.userId!==ALLOWED_DASHBOARD_USER_ID)return send(res,401,{error:'رمز تسجيل الدخول منتهي أو غير صالح.'});
-        const accessToken=crypto.randomBytes(48).toString('hex');sessions.set(accessToken,{...entry,expires:Date.now()+SESSION_TTL});
-        return send(res,200,{accessToken,tokenType:'Bearer',expiresIn:SESSION_TTL/1000,user:{id:entry.userId,username:entry.username,avatar:entry.avatar}});
-      } catch(error){return send(res,400,{error:'طلب تسجيل الدخول غير صالح.'});}
-    }
     const cookies=parseCookies(req.headers.cookie);
-    const bearer=String(req.headers.authorization||'').match(/^Bearer ([a-f0-9]{96})$/i)?.[1];
-    const sid=bearer||cookies.ali_dashboard, session=sid&&sessions.get(sid);
+    const sid=cookies.ali_dashboard, session=sid&&sessions.get(sid);
     if(session && session.expires<Date.now()) sessions.delete(sid);
     const authenticated=!!(session && session.expires>Date.now() && session.userId===ALLOWED_DASHBOARD_USER_ID);
     if(req.method==='GET' && url.pathname==='/logout') { if(sid)sessions.delete(sid);res.writeHead(302,{location:'/','set-cookie':'ali_dashboard=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});return res.end(); }
