@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { SETTING_REGISTRY } = require('./configuration');
 const { executeModerationAction } = require('./moderation-service');
+const { manageTicket } = require('./ticket-admin');
 
 const sessions = new Map();
 const states = new Map();
@@ -152,6 +153,28 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'moderation_action',JSON.stringify({action:result.action,userId:result.userId||null,channelId:result.channelId||null,roleId:result.roleId||null,deleted:result.deleted??null,seconds:result.seconds??null}),Date.now());
         return send(res,200,{ok:true,result});
       } catch(error){logger.error('[Dashboard] Moderation action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ الإجراء.'});}
+    }
+    if(req.method==='GET' && url.pathname==='/api/tickets') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      const guildId=url.searchParams.get('guild'),guild=client.guilds.cache.get(guildId);
+      if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+      if(!db)return send(res,503,{error:'قاعدة البيانات غير جاهزة.'});
+      const items=db.prepare("SELECT channel,owner,status,created_at,ticket_number FROM tickets WHERE guild=? AND status<>'deleted' ORDER BY created_at DESC LIMIT 50").all(guildId).map(ticket=>{
+        const channel=guild.channels.cache.get(ticket.channel),member=guild.members.cache.get(ticket.owner);
+        return {channelId:ticket.channel,channelName:channel?.name||('ticket-'+(ticket.ticket_number||'')),ownerId:ticket.owner,ownerName:member?.displayName||member?.user?.tag||ticket.owner,status:ticket.status,ticketNumber:ticket.ticket_number,createdAt:ticket.created_at};
+      });
+      return send(res,200,{items});
+    }
+    if(req.method==='POST' && url.pathname==='/api/tickets/action') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      try {
+        const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
+        if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+        const logsChannelId=configuration?.getGuild(guildId,'logs')||'';
+        const result=await manageTicket({db,guild,channelId:String(body.channelId||''),action:body.action,logsChannelId});
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'ticket_'+body.action,JSON.stringify({channelId:result.channelId,status:result.status,transcriptMessages:result.transcriptMessages||0}),Date.now());
+        return send(res,200,{ok:true,result});
+      }catch(error){logger.error('[Dashboard] Ticket action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ إجراء التذكرة.'});}
     }
     if(req.method==='GET' && url.pathname==='/api/config/global') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
