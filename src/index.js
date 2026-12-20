@@ -13,7 +13,7 @@ const migrationApplied=db.prepare("SELECT 1 FROM configuration_migrations WHERE 
 if(!migrationApplied && db.name && db.name!==':memory:') {
  const backupDir=path.join(path.dirname(path.resolve(db.name)),'backups');
  fs.mkdirSync(backupDir,{recursive:true});
- const backupPath=path.join(backupDir,'pre-config-migration-'+Date.now()+'.sqlite');
+ const backupPath=path.join(backupDir,'backup-'+Date.now()+'.sqlite');
  db.exec("VACUUM INTO '"+backupPath.replace(/'/g,"''")+"'");
  console.log('[Ali System] Pre-migration backup created:',path.basename(backupPath));
 }
