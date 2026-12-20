@@ -172,6 +172,10 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
           <div class="field wide"><label for="ticket_description">نص رسالة التكت</label><textarea id="ticket_description" placeholder="كيف نقدر نساعدك؟"></textarea></div>
           <div class="field wide"><label for="ticket_image_file">رفع صورة</label><div class="image-upload"><input id="ticket_image_file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><span class="upload-hint">اختر صورة من جهازك (PNG / JPG / WEBP / GIF)</span><img class="image-preview" id="ticket_image_preview" alt="معاينة الصورة"></div><input id="ticket_image" type="hidden"></div>
           <div class="field"><label for="ticket_color">لون رسالة التكت Hex</label><input id="ticket_color" placeholder="#5865F2"></div>
+          <div class="field"><label for="ticket_closed_title">عنوان رسالة إغلاق التكت</label><input id="ticket_closed_title" maxlength="256"></div>
+          <div class="field wide"><label for="ticket_closed_description">نص إغلاق التكت</label><textarea id="ticket_closed_description" maxlength="4000"></textarea></div>
+          <div class="field"><label for="ticket_reopen_title">عنوان إعادة فتح التكت</label><input id="ticket_reopen_title" maxlength="256"></div>
+          <div class="field wide"><label for="ticket_reopen_description">نص إعادة فتح التكت</label><textarea id="ticket_reopen_description" maxlength="4000"></textarea></div>
         </div>
         <div class="hint">🌐 إعدادات شكل التكت ورسائله مشتركة. أما تصنيف التكت ورتبة الطاقم فتضبطها بشكل منفصل لكل سيرفر من قسم الرومات والرتب.</div>
         <div class="preview-wrap"><div class="preview-label">معاينة مباشرة للوحة التكت</div><div class="ticket-preview"><div class="preview-accent" id="ticket-preview-accent"></div><div class="preview-body"><div class="preview-title" id="ticket-preview-title">الدعم الفني</div><div class="preview-description" id="ticket-preview-description">تحتاج مساعدة؟ افتح تذكرة وبيساعدك فريق الإدارة.</div><img id="ticket-preview-image" alt="صورة لوحة التكت" style="display:none"><div class="preview-button" id="ticket-preview-button">🎫 افتح تذكرة</div></div></div></div>
@@ -179,14 +183,37 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
       </section>
       <section class="panel reveal" id="giveaways">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">🎉</div><div><h2>إدارة القيف أواي</h2><div class="panel-sub">تابع السحوبات النشطة والمنتهية وتحكم بإنهائها أو إعادة السحب</div></div></div><button class="btn secondary" id="refresh-giveaways" type="button">تحديث ↻</button></div>
+        <div class="grid">
+          <div class="field"><label for="giveaway_title">عنوان القيف أواي</label><input id="giveaway_title" maxlength="256"></div>
+          <div class="field"><label for="giveaway_color">لون القيف أواي</label><input id="giveaway_color" placeholder="#5865F2"></div>
+          <div class="field wide"><label for="giveaway_description">وصف القيف أواي</label><textarea id="giveaway_description" maxlength="4000"></textarea></div>
+          <div class="field"><label for="giveaway_button_label">نص زر الدخول</label><input id="giveaway_button_label" maxlength="80"></div>
+          <div class="field wide"><label for="giveaway_winner_message">رسالة إعلان الفائزين</label><textarea id="giveaway_winner_message" maxlength="1800"></textarea></div>
+        </div>
+        <div class="hint">المتغيرات المتاحة: {prize} و{winners} و{endsAt}، ورسالة الفائزين تستخدم {winners} و{prize}.</div>
         <div id="giveaway-list" class="activity-feed"><div class="empty-state">جاري تحميل السحوبات...</div></div>
       </section>
       <section class="panel reveal" id="suggestions-center">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>مركز الاقتراحات</h2><div class="panel-sub">راجع الاقتراحات واقبلها أو ارفضها من اللوحة</div></div></div><button class="btn secondary" id="refresh-suggestions" type="button">تحديث ↻</button></div>
+        <div class="grid">
+          <div class="field"><label for="suggestion_title">عنوان الاقتراح</label><input id="suggestion_title" maxlength="256"></div>
+          <div class="field"><label for="suggestion_color">لون الاقتراح</label><input id="suggestion_color" placeholder="#5865F2"></div>
+          <div class="field"><label for="suggestion_footer">الفوتر</label><input id="suggestion_footer" maxlength="200"></div>
+        </div>
+        <div class="hint">استخدم {user} لعرض اسم صاحب الاقتراح.</div>
         <div id="suggestions-list" class="activity-feed"><div class="empty-state">جاري تحميل الاقتراحات...</div></div>
       </section>
       <section class="panel reveal" id="applications-center">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">▤</div><div><h2>مركز التقديمات</h2><div class="panel-sub">راجع بيانات المتقدمين واتخذ قرار القبول أو الرفض</div></div></div><button class="btn secondary" id="refresh-applications" type="button">تحديث ↻</button></div>
+        <div class="grid">
+          <div class="field"><label for="application_panel_title">عنوان لوحة التقديم</label><input id="application_panel_title" maxlength="256"></div>
+          <div class="field"><label for="application_color">لون التقديم</label><input id="application_color" placeholder="#5865F2"></div>
+          <div class="field wide"><label for="application_panel_description">وصف لوحة التقديم</label><textarea id="application_panel_description" maxlength="4000"></textarea></div>
+          <div class="field"><label for="application_button_label">نص زر التقديم</label><input id="application_button_label" maxlength="80"></div>
+          <div class="field"><label for="application_title">عنوان طلب التقديم</label><input id="application_title" maxlength="256"></div>
+          <div class="field"><label for="application_accept_label">نص زر القبول</label><input id="application_accept_label" maxlength="80"></div>
+          <div class="field"><label for="application_reject_label">نص زر الرفض</label><input id="application_reject_label" maxlength="80"></div>
+        </div>
         <div id="applications-list" class="activity-feed"><div class="empty-state">جاري تحميل التقديمات...</div></div>
       </section>
       <section class="panel reveal" id="welcome-section">
@@ -203,6 +230,8 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⚙</div><div><h2>الرومات والرتب</h2><div class="panel-sub">موارد خاصة بالسيرفر المحدد فقط — ما تتغير في بقية السيرفرات</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="logs">روم اللوق</label><select id="logs"><option value="">بدون تحديد</option></select></div>
+          <div class="field"><label for="logs_title">عنوان رسالة اللوق</label><input id="logs_title" maxlength="256"></div>
+          <div class="field"><label for="logs_color">لون اللوق</label><input id="logs_color" placeholder="#5865F2"></div>
           <div class="field"><label for="suggestions">روم الاقتراحات</label><select id="suggestions"><option value="">بدون تحديد</option></select></div>
           <div class="field"><label for="applications">روم التقديمات</label><select id="applications"><option value="">بدون تحديد</option></select></div>
           <div class="field"><label for="welcome">روم الترحيب</label><select id="welcome"><option value="">بدون تحديد</option></select></div>
@@ -280,7 +309,7 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 
-const ids=['activity_text','activity_type','activity_status','tickets_enabled','welcome_enabled','autorole_enabled','logs_enabled','moderation_enabled','suggestions_enabled','applications_enabled','giveaways_enabled','dm_enabled','embed_enabled','announce_enabled','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff','modrole'];
+const ids=['activity_text','activity_type','activity_status','tickets_enabled','welcome_enabled','autorole_enabled','logs_enabled','moderation_enabled','suggestions_enabled','applications_enabled','giveaways_enabled','dm_enabled','embed_enabled','announce_enabled','giveaway_title','giveaway_description','giveaway_color','giveaway_button_label','giveaway_winner_message','suggestion_title','suggestion_footer','suggestion_color','application_panel_title','application_panel_description','application_button_label','application_title','application_color','application_accept_label','application_reject_label','logs_title','logs_color','ticket_closed_title','ticket_closed_description','ticket_reopen_title','ticket_reopen_description','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff','modrole'];
 const $=id=>document.getElementById(id);let guildId='',toastTimer,moderationSearchTimer,baseline={},resources={channels:[],roles:[]};
 function notify(message,error=false){const el=$('toast');el.textContent=message;el.style.borderColor=error?'#ff829044':'#a68aff44';el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
 function setStatus(message,type=''){const el=$('status');el.textContent=message;el.className='status '+type}
