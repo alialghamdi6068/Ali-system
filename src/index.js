@@ -2,13 +2,28 @@ require('dotenv').config();
 const {Client,GatewayIntentBits,Partials,PermissionsBitField,EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle,ChannelType,ModalBuilder,TextInputBuilder,TextInputStyle,AttachmentBuilder,REST,Routes,MessageFlags}=require('discord.js');
 const commands=require('./commands');
 const {startDashboard}=require('./dashboard');
+const fs=require('node:fs');const path=require('node:path');
 const Database=require('better-sqlite3');const {randomInt}=require('node:crypto');const {parseHexColor,pickWinners,formatTicketNumber}=require('./utils');
 const {createConfigurationService}=require('./configuration');
 if(!process.env.DISCORD_TOKEN)throw new Error('حط DISCORD_TOKEN في ملف .env');
 const db=new Database(process.env.DATABASE_PATH||'ali-system.sqlite');db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');db.pragma('busy_timeout = 5000');
 db.exec("CREATE TABLE IF NOT EXISTS settings(guild TEXT NOT NULL,key TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(guild,key));CREATE TABLE IF NOT EXISTS tickets(channel TEXT PRIMARY KEY,guild TEXT NOT NULL,owner TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at INTEGER NOT NULL,ticket_number INTEGER);CREATE TABLE IF NOT EXISTS ticket_counters(guild TEXT PRIMARY KEY,last_number INTEGER NOT NULL DEFAULT 0);CREATE TABLE IF NOT EXISTS giveaways(message_id TEXT PRIMARY KEY,guild TEXT NOT NULL,channel TEXT NOT NULL,host TEXT NOT NULL,prize TEXT NOT NULL,winners INTEGER NOT NULL,end_at INTEGER NOT NULL,ended INTEGER NOT NULL DEFAULT 0);CREATE TABLE IF NOT EXISTS giveaway_entries(message_id TEXT NOT NULL,user_id TEXT NOT NULL,PRIMARY KEY(message_id,user_id));CREATE TABLE IF NOT EXISTS suggestions(message_id TEXT PRIMARY KEY,guild TEXT NOT NULL,author TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending');");
 const configuration=createConfigurationService({db});
+const migrationApplied=db.prepare("SELECT 1 FROM configuration_migrations WHERE version='legacy-global-settings-v1'").get();
+if(!migrationApplied && db.name && db.name!==':memory:') {
+ const backupDir=path.join(path.dirname(path.resolve(db.name)),'backups');
+ fs.mkdirSync(backupDir,{recursive:true});
+ const backupPath=path.join(backupDir,'pre-config-migration-'+Date.now()+'.sqlite');
+ db.exec("VACUUM INTO '"+backupPath.replace(/'/g,"''")+"'");
+ console.log('[Ali System] Pre-migration backup created:',path.basename(backupPath));
+}
+const rowsBefore=db.prepare('SELECT COUNT(*) AS count FROM settings').get().count;
+const integrityBefore=db.pragma('integrity_check',{simple:true});
+if(integrityBefore!=='ok')throw new Error('SQLite integrity check failed before configuration migration: '+integrityBefore);
 const migrationResult=configuration.migrateLegacySettings();
+const rowsAfter=db.prepare('SELECT COUNT(*) AS count FROM settings').get().count;
+const integrityAfter=db.pragma('integrity_check',{simple:true});
+if(rowsAfter!==rowsBefore||integrityAfter!=='ok')throw new Error('Configuration migration verification failed; legacy settings were not preserved.');
 if(!migrationResult.alreadyApplied)console.log('[Ali System] Configuration migration:',JSON.stringify(migrationResult));
 const ticketColumns=db.prepare('PRAGMA table_info(tickets)').all().map(c=>c.name);
 if(!ticketColumns.includes('ticket_number'))db.exec('ALTER TABLE tickets ADD COLUMN ticket_number INTEGER');
