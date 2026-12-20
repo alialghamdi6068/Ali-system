@@ -46,8 +46,9 @@ client.on('channelDelete',ch=>{if(ch.guild)log(ch.guild,'🗑️ انحذف رو
 client.on('messageDelete',m=>{if(m.guild&&!m.author?.bot)log(m.guild,'🗑️ انحذفت رسالة في '+m.channel+' بواسطة '+(m.author?.tag||'غير معروف'));});
 client.on('messageUpdate',(a,b)=>{if(b.guild&&!b.author?.bot&&a.content!==b.content)log(b.guild,'✏️ تعدلت رسالة لـ '+b.author+' في '+b.channel+'\nقبل: '+(a.content||'[ما فيه نص]')+'\nبعد: '+(b.content||'[ما فيه نص]'));});
 async function createTicket(i){
+ if(isStaff(i))return replyCard(i,'فتح التذاكر للأعضاء فقط','نظام التذاكر مخصص لطلبات الأعضاء. إذا كنت من طاقم الإدارة، استخدم قنوات الستاف المخصصة للتنسيق والمتابعة.',C.gold);
  const old=db.prepare("SELECT channel,ticket_number FROM tickets WHERE guild=? AND owner=? AND status='open'").get(i.guildId,i.user.id);
- if(old)return replyCard(i,'عندك تذكرة مفتوحة','تقدر تكمل مع الطاقم من هنا: <#'+old.channel+'>',C.gold);
+ if(old)return replyCard(i,'عندك تذكرة مفتوحة','تذكرتك الحالية ما زالت مفتوحة. كمل طلبك وتابع مع فريق الدعم من هنا: <#'+old.channel+'>',C.gold);
  const categoryId=get(i.guildId,'ticketcategory');
  const category=categoryId?await i.guild.channels.fetch(categoryId).catch(()=>null):null;
  if(categoryId&&(!category||category.type!==ChannelType.GuildCategory))return replyCard(i,'إعداد التذاكر ناقص','تصنيف التذاكر المحدد غير موجود. خل الإدارة تضبطه من /config.',C.bad);
@@ -62,7 +63,7 @@ async function createTicket(i){
   const channelOptions={name:'🎫・'+formatTicketNumber(number),topic:'رقم التذكرة 🎫・'+formatTicketNumber(number),type:ChannelType.GuildText,parent:category?.id,permissionOverwrites:perms,reason:'Ticket #'+number+' opened by '+i.user.tag};
   try{ch=await i.guild.channels.create(channelOptions);}catch(createError){if(createError.code!==50035)throw createError;ch=await i.guild.channels.create({...channelOptions,name:'ticket-'+number});}
   db.prepare("INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number) VALUES(?,?,?,'open',?,?)").run(ch.id,i.guildId,i.user.id,Date.now(),number);
-  const ticketTitle=get(i.guildId,'ticket_title')||'🎫・'+formatTicketNumber(number)+' | الدعم الفني';const ticketDescription=(get(i.guildId,'ticket_description')||'حياك الله {user} ❤️\nاكتب تفاصيل طلبك وبيساعدك فريق الإدارة.').replaceAll('{user}',i.user.toString()).replaceAll('{number}',String(number));const ticketColor=parseHexColor(get(i.guildId,'ticket_color')||'#5865F2')??C.main;const welcome=new EmbedBuilder().setColor(ticketColor).setTitle(ticketTitle.replaceAll('{number}',String(number))).setDescription(ticketDescription).addFields({name:'صاحب التذكرة',value:i.user.tag,inline:true},{name:'رقم التذكرة',value:'🎫・'+formatTicketNumber(number),inline:true}).setTimestamp();const ticketImage=get(i.guildId,'ticket_image');if(ticketImage)welcome.setImage(ticketImage);
+  const ticketTitle=get(i.guildId,'ticket_title')||'🎫・'+formatTicketNumber(number)+' | الدعم الفني';const ticketDescription=(get(i.guildId,'ticket_description')||'أهلًا {user} 👋\nاكتب تفاصيل طلبك بشكل واضح، وبيتابع معك فريق الدعم بأقرب وقت.\n\nيرجى عدم فتح أكثر من تذكرة لنفس الطلب.').replaceAll('{user}',i.user.toString()).replaceAll('{number}',String(number));const ticketColor=parseHexColor(get(i.guildId,'ticket_color')||'#5865F2')??C.main;const welcome=new EmbedBuilder().setColor(ticketColor).setTitle(ticketTitle.replaceAll('{number}',String(number))).setDescription(ticketDescription).addFields({name:'صاحب التذكرة',value:i.user.tag,inline:true},{name:'رقم التذكرة',value:'🎫・'+formatTicketNumber(number),inline:true}).setTimestamp();const ticketImage=get(i.guildId,'ticket_image');if(ticketImage)welcome.setImage(ticketImage);
   await ch.send({embeds:[welcome],components:[ticketButtons(false)]});
  }catch(error){
   if(ch)await ch.delete('Ticket setup failed').catch(()=>{});
@@ -70,7 +71,7 @@ async function createTicket(i){
   return replyCard(i,'تعذر فتح التذكرة','ديسكورد رفض إنشاء الروم. تأكد من صلاحية **Manage Channels** للبوت، وأن تصنيف التذاكر موجود والبوت يقدر يشوفه. رمز الخطأ: `'+(error.code||'غير معروف')+'`.',C.bad);
  }
  await log(i.guild,'🎫 انفتحت التذكرة #'+number+' | '+ch+' | بواسطة '+i.user);
- return replyCard(i,'انفتحت تذكرتك 🎫','رقم التذكرة: **'+formatTicketNumber(number)+'**\nرابط التذكرة: '+ch,C.ok);
+ return replyCard(i,'تم فتح تذكرتك بنجاح 🎫','رقم التذكرة: **'+formatTicketNumber(number)+'**\nروم الدعم: '+ch+'\n\nاكتب تفاصيل طلبك داخل الروم، وفريق الدعم بيرد عليك.',C.ok);
 }
 async function closeTicket(i){
  const t=db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
