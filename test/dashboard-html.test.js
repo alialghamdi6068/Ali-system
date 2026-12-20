@@ -26,3 +26,10 @@ test('dashboard exposes real controls for every implemented bot system', () => {
     assert.match(html, new RegExp('id="' + id + '"'), 'missing dashboard control: ' + id);
   }
 });
+
+test('dashboard includes a global slash command control panel', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
+  assert.match(html, /id="commands-center"/);
+  assert.match(html, /id="command-list"/);
+  assert.match(html, /id="save-commands"/);
+});
