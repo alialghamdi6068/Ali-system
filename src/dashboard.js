@@ -192,6 +192,23 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
       res.writeHead(200,{'content-type':'application/octet-stream','content-disposition':'attachment; filename="'+name+'"','cache-control':'no-store','x-content-type-options':'nosniff'});
       return fs.createReadStream(file).pipe(res);
     }
+    if(req.method==='POST' && url.pathname==='/api/publish-embed') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      try {
+        const body=await readBody(req),guild=client.guilds.cache.get(String(body.guildId||'')),channel=await client.channels.fetch(String(body.channelId||'')).catch(()=>null);
+        const title=String(body.title||'').trim(),description=String(body.description||'').trim(),color=String(body.color||'#5865F2'),image=String(body.image||'').trim();
+        if(!guild || !channel || channel.guildId!==guild.id || !channel.isTextBased())return send(res,404,{error:'الروم غير موجود أو مو تابع للسيرفر.'});
+        if(!title || title.length>256 || !description || description.length>4000)return send(res,400,{error:'العنوان مطلوب (256 حرف كحد أقصى) والوصف مطلوب (4000 حرف كحد أقصى).'});
+        if(!safeColor(color))return send(res,400,{error:'اللون لازم يكون HEX مثل #5865F2.'});
+        if(!validImage(image))return send(res,400,{error:'رابط الصورة غير صالح.'});
+        if(!channel.permissionsFor(client.user)?.has(['ViewChannel','SendMessages','EmbedLinks']))return send(res,403,{error:'البوت يحتاج View Channel وSend Messages وEmbed Links في الروم.'});
+        const {EmbedBuilder}=require('discord.js');
+        const embed=new EmbedBuilder().setColor(parseInt(color.replace('#',''),16)).setTitle(title).setDescription(description).setFooter({text:'Ali System'}).setTimestamp();
+        if(image)embed.setImage(image);
+        const message=await channel.send({embeds:[embed]});
+        return send(res,200,{ok:true,url:message.url});
+      } catch(error){logger.error('[Dashboard] Embed publish failed:',error);return send(res,500,{error:'تعذر نشر الإيمبد. تأكد من صلاحيات البوت.'});}
+    }
     if(req.method==='POST' && url.pathname==='/api/publish-ticket') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       try {
