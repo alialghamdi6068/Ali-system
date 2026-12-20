@@ -142,6 +142,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
         const body=await readBody(req), values=body.settings||{};
         const changed=configuration.setGlobal(values);
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'global_settings_updated',JSON.stringify({scope:'global',keys:changed}),Date.now());
+        applySettings(null,values);
         return send(res,200,{ok:true,changed});
       } catch(error) { return send(res,400,{error:error.message}); }
     }
@@ -209,7 +210,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
           if(Object.keys(globalValues).length)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'global_settings_updated',JSON.stringify({scope:'global',keys:Object.keys(globalValues)}),Date.now());
           if(Object.keys(guildValues).length)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'guild_settings_updated',JSON.stringify({scope:'guild',keys:Object.keys(guildValues)}),Date.now());
         }
-        if(Object.keys(guildValues).length)applySettings(guildId,guildValues);
+        if(Object.keys(globalValues).length||Object.keys(guildValues).length)applySettings(guildId,{...globalValues,...guildValues});
         return send(res,200,{ok:true,message:'انحفظت الإعدادات.'});
       } catch(error) { return send(res,400,{error:error.message}); }
     }
@@ -275,12 +276,12 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
         const permissions=channel.permissionsFor(client.user);
         if(!permissions?.has(['ViewChannel','SendMessages','EmbedLinks']))return send(res,403,{error:'البوت يحتاج View Channel وSend Messages وEmbed Links في الروم.'});
         const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require('discord.js');
-        const title=get(guild.id,'ticket_panel_title')||'الدعم الفني';
-        const description=get(guild.id,'ticket_panel_description')||'تحتاج مساعدة؟ اضغط الزر وبيفتح لك روم خاص بينك وبين الطاقم.';
-        const color=parseInt((get(guild.id,'ticket_panel_color')||'#5865F2').replace('#',''),16);
+        const title=configuration.getGlobal('ticket_panel_title')||'الدعم الفني';
+        const description=configuration.getGlobal('ticket_panel_description')||'تحتاج مساعدة؟ اضغط الزر وبيفتح لك روم خاص بينك وبين الطاقم.';
+        const color=parseInt((configuration.getGlobal('ticket_panel_color')||'#5865F2').replace('#',''),16);
         const embed=new EmbedBuilder().setColor(color).setTitle(title).setDescription(description);
-        const image=get(guild.id,'ticket_panel_image');if(image)embed.setImage(image);
-        const label=get(guild.id,'ticket_button_label')||'افتح تذكرة';
+        const image=configuration.getGlobal('ticket_panel_image');if(image)embed.setImage(image);
+        const label=configuration.getGlobal('ticket_button_label')||'افتح تذكرة';
         const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket_open').setLabel(label.slice(0,80)).setEmoji('🎫').setStyle(ButtonStyle.Primary));
         const message=await channel.send({embeds:[embed],components:[row]});
         return send(res,200,{ok:true,url:message.url});
