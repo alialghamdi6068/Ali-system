@@ -63,7 +63,7 @@ async function startDashboard({client, get, set, applySettings=()=>{}, logger=co
         const userResponse=await fetch('https://discord.com/api/users/@me',{headers:{authorization:'Bearer '+token.access_token}});
         const user=await userResponse.json();
         if(!userResponse.ok || user.id!==ownerId) return send(res,403,{error:'هالحساب مو مالك لوحة التحكم.'});
-        const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,expires:Date.now()+SESSION_TTL});
+        const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,expires:Date.now()+SESSION_TTL});
         res.writeHead(302,{location:'/', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=21600'+(process.env.NODE_ENV==='production'?'; Secure':'')});return res.end();
       } catch(error) { logger.error('[Dashboard] OAuth failed:',error);return send(res,502,{error:'تعذر تسجيل الدخول عبر Discord.'}); }
     }
@@ -75,7 +75,31 @@ async function startDashboard({client, get, set, applySettings=()=>{}, logger=co
     if(req.method==='GET' && url.pathname==='/api/state') {
       if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
       const guilds=[...client.guilds.cache.values()].map(g=>({id:g.id,name:g.name,icon:g.iconURL()}));
-      return send(res,200,{userId:ownerId,guilds});
+      return send(res,200,{userId:ownerId,user:{username:session.username,avatar:session.avatar},guilds});
+    }
+    if(req.method==='POST' && url.pathname==='/api/upload-image') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      const mime=String(req.headers['content-type']||'').split(';')[0].toLowerCase();
+      const extensions={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'};
+      if(!extensions[mime])return send(res,415,{error:'ارفع PNG أو JPG أو WEBP أو GIF فقط.'});
+      if(Number(req.headers['content-length']||0)>8*1024*1024)return send(res,413,{error:'حجم الصورة أكبر من 8MB.'});
+      try {
+        const chunks=[];let size=0;
+        for await (const chunk of req){size+=chunk.length;if(size>8*1024*1024)return send(res,413,{error:'حجم الصورة أكبر من 8MB.'});chunks.push(chunk);}
+        if(!size)return send(res,400,{error:'ملف الصورة فاضي.'});
+        const buffer=Buffer.concat(chunks),signatures={'image/png':Buffer.from([137,80,78,71,13,10,26,10]),'image/jpeg':Buffer.from([255,216,255]),'image/gif':Buffer.from('GIF8'),'image/webp':Buffer.from('RIFF')},signature=signatures[mime];
+        if(!buffer.subarray(0,signature.length).equals(signature)||(mime==='image/webp'&&buffer.toString('ascii',8,12)!=='WEBP'))return send(res,400,{error:'محتوى الملف ما يطابق نوع الصورة.'});
+        const dir=path.join(publicDir,'uploads');fs.mkdirSync(dir,{recursive:true});const filename=crypto.randomBytes(18).toString('hex')+'.'+extensions[mime];fs.writeFileSync(path.join(dir,filename),buffer,{flag:'wx'});
+        const host=String(req.headers['x-forwarded-host']||req.headers.host||'').split(',')[0].trim(),protocol=String(req.headers['x-forwarded-proto']||'http').split(',')[0].trim();
+        if(!host)return send(res,400,{error:'تعذر تحديد رابط الموقع.'});return send(res,200,{ok:true,url:protocol+'://'+host+'/uploads/'+filename});
+      } catch(error){logger.error('[Dashboard] Image upload failed:',error);return send(res,500,{error:'تعذر حفظ الصورة.'});}
+    }
+    if(req.method==='GET' && url.pathname.startsWith('/uploads/')) {
+      const filename=path.basename(url.pathname.slice('/uploads/'.length));
+      if(!/^[a-f0-9]{36}\.(png|jpg|webp|gif)$/.test(filename))return send(res,404,{error:'Not found'});
+      const file=path.join(publicDir,'uploads',filename);if(!fs.existsSync(file))return send(res,404,{error:'Not found'});
+      const mime=filename.endsWith('.png')?'image/png':filename.endsWith('.jpg')?'image/jpeg':filename.endsWith('.webp')?'image/webp':'image/gif';
+      res.writeHead(200,{'content-type':mime,'cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff'});return fs.createReadStream(file).pipe(res);
     }
     if(req.method==='GET' && url.pathname==='/api/settings') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
