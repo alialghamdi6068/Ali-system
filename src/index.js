@@ -46,7 +46,6 @@ client.on('channelDelete',ch=>{if(ch.guild)log(ch.guild,'🗑️ انحذف رو
 client.on('messageDelete',m=>{if(m.guild&&!m.author?.bot)log(m.guild,'🗑️ انحذفت رسالة في '+m.channel+' بواسطة '+(m.author?.tag||'غير معروف'));});
 client.on('messageUpdate',(a,b)=>{if(b.guild&&!b.author?.bot&&a.content!==b.content)log(b.guild,'✏️ تعدلت رسالة لـ '+b.author+' في '+b.channel+'\nقبل: '+(a.content||'[ما فيه نص]')+'\nبعد: '+(b.content||'[ما فيه نص]'));});
 async function createTicket(i){
- if(isStaff(i))return replyCard(i,'فتح التذاكر للأعضاء فقط','نظام التذاكر مخصص لطلبات الأعضاء. إذا كنت من طاقم الإدارة، استخدم قنوات الستاف المخصصة للتنسيق والمتابعة.',C.gold);
  const old=db.prepare("SELECT channel,ticket_number FROM tickets WHERE guild=? AND owner=? AND status='open'").get(i.guildId,i.user.id);
  if(old)return replyCard(i,'عندك تذكرة مفتوحة','تذكرتك الحالية ما زالت مفتوحة. كمل طلبك وتابع مع فريق الدعم من هنا: <#'+old.channel+'>',C.gold);
  const categoryId=get(i.guildId,'ticketcategory');
@@ -80,7 +79,7 @@ async function closeTicket(i){
  try{
   await i.channel.permissionOverwrites.edit(t.owner,{SendMessages:false});
   db.prepare("UPDATE tickets SET status='closed' WHERE channel=? AND guild=?").run(i.channelId,i.guildId);
-  await i.update({embeds:[makeCard('🔒 تقفلت التذكرة','رقم التذكرة: **'+formatTicketNumber(t.ticket_number)+'**\nيقدر الستاف يعيد فتحها أو يحذفها.',C.gold)],content:null,components:[ticketButtons(true)]});
+  await i.update({embeds:[makeCard('تم إغلاق التذكرة 🔒','تم إغلاق هذه التذكرة بنجاح. شكرًا لتواصلكم.',C.gold)],content:null,components:[ticketButtons(true)]});
   await log(i.guild,'🔒 تقفلت التذكرة 🎫・'+formatTicketNumber(t.ticket_number)+' | '+i.channel+' | بواسطة '+i.user);
  }catch(error){console.error('[Ali System] Ticket close failed:',error);if(!i.replied&&!i.deferred)await replyCard(i,'تعذر قفل التذكرة','تأكد من صلاحيات البوت وحاول مرة ثانية.',C.bad).catch(()=>{});}
 }
