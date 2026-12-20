@@ -6,6 +6,7 @@ const path = require('node:path');
 const sessions = new Map();
 const states = new Map();
 const SESSION_TTL = 6 * 60 * 60 * 1000;
+const ALLOWED_DASHBOARD_USER_ID = '1293157778030071920';
 const allowedKeys = new Set([
   'activity_text','activity_type','activity_status',
   'welcome_title','welcome_description','welcome_image','welcome_color',
@@ -33,15 +34,13 @@ function readBody(req) {
 function safeColor(value) { return /^#?[0-9a-fA-F]{6}$/.test(String(value||'')); }
 function validImage(value) { return !value || (/^https?:\/\/.{8,}/i.test(value) && value.length<=500); }
 
-async function startDashboard({client, get, set, applySettings=()=>{}, logger=console}) {
+async function startDashboard({client, get, set, db=null, applySettings=()=>{}, logger=console}) {
   const port = Number(process.env.DASHBOARD_PORT || 3000);
   const clientId = process.env.CLIENT_ID;
   const clientSecret = process.env.CLIENT_SECRET;
   const redirectUri = process.env.DASHBOARD_REDIRECT_URI;
-  const application = await client.application.fetch().catch(error=>{logger.error('[Dashboard] Could not fetch application owner:',error.message);return null;});
-  const ownerId = application?.owner?.id || application?.owner?.ownerId;
-  if (!ownerId || !clientId || !clientSecret || !redirectUri) {
-    logger.warn('[Dashboard] Disabled: verify the bot application owner and set CLIENT_SECRET and DASHBOARD_REDIRECT_URI (CLIENT_ID is already used by the bot).');
+  if (!clientId || !clientSecret || !redirectUri) {
+    logger.warn('[Dashboard] Disabled: set CLIENT_ID, CLIENT_SECRET and DASHBOARD_REDIRECT_URI.');
     return null;
   }
 
@@ -49,6 +48,7 @@ async function startDashboard({client, get, set, applySettings=()=>{}, logger=co
   const server = http.createServer(async (req,res)=>{
     const url = new URL(req.url, 'http://localhost');
     if (req.method==='GET' && url.pathname==='/auth/discord') {
+      for (const [key,created] of states) if (Date.now()-created>10*60*1000) states.delete(key);
       const state=crypto.randomBytes(24).toString('hex'); states.set(state,Date.now());
       const query=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,response_type:'code',scope:'identify',state});
       res.writeHead(302,{location:'https://discord.com/oauth2/authorize?'+query.toString(),'cache-control':'no-store'});return res.end();
@@ -62,7 +62,7 @@ async function startDashboard({client, get, set, applySettings=()=>{}, logger=co
         if(!tokenResponse.ok) throw new Error('OAuth token exchange failed');
         const userResponse=await fetch('https://discord.com/api/users/@me',{headers:{authorization:'Bearer '+token.access_token}});
         const user=await userResponse.json();
-        if(!userResponse.ok || user.id!==ownerId) return send(res,403,{error:'هالحساب مو مالك لوحة التحكم.'});
+        if(!userResponse.ok || user.id!==ALLOWED_DASHBOARD_USER_ID) { logger.warn('[Dashboard] Rejected OAuth login for an unauthorized Discord account.'); return send(res,403,{error:'هالحساب غير مصرح له باستخدام لوحة التحكم.'}); }
         const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,expires:Date.now()+SESSION_TTL});
         res.writeHead(302,{location:'/', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=21600'+(process.env.NODE_ENV==='production'?'; Secure':'')});return res.end();
       } catch(error) { logger.error('[Dashboard] OAuth failed:',error);return send(res,502,{error:'تعذر تسجيل الدخول عبر Discord.'}); }
@@ -70,12 +70,12 @@ async function startDashboard({client, get, set, applySettings=()=>{}, logger=co
     const cookies=parseCookies(req.headers.cookie);
     const sid=cookies.ali_dashboard, session=sid&&sessions.get(sid);
     if(session && session.expires<Date.now()) sessions.delete(sid);
-    const authenticated=!!(session && session.expires>Date.now() && session.userId===ownerId);
+    const authenticated=!!(session && session.expires>Date.now() && session.userId===ALLOWED_DASHBOARD_USER_ID);
     if(req.method==='GET' && url.pathname==='/logout') { if(sid)sessions.delete(sid);res.writeHead(302,{location:'/','set-cookie':'ali_dashboard=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});return res.end(); }
     if(req.method==='GET' && url.pathname==='/api/state') {
       if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
       const guilds=[...client.guilds.cache.values()].map(g=>({id:g.id,name:g.name,icon:g.iconURL()}));
-      return send(res,200,{userId:ownerId,user:{username:session.username,avatar:session.avatar},guilds});
+      return send(res,200,{userId:ALLOWED_DASHBOARD_USER_ID,user:{username:session.username,avatar:session.avatar},guilds});
     }
     if(req.method==='POST' && url.pathname==='/api/upload-image') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
@@ -106,6 +106,27 @@ async function startDashboard({client, get, set, applySettings=()=>{}, logger=co
       const mime=filename.endsWith('.png')?'image/png':filename.endsWith('.jpg')?'image/jpeg':filename.endsWith('.webp')?'image/webp':'image/gif';
       res.writeHead(200,{'content-type':mime,'cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff'});return fs.createReadStream(file).pipe(res);
     }
+    if(req.method==='GET' && url.pathname==='/api/resources') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      const guild=client.guilds.cache.get(url.searchParams.get('guild'));
+      if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+      const channels=[...guild.channels.cache.values()].filter(ch=>ch.type===0||ch.type===4).map(ch=>({id:ch.id,name:ch.name,type:ch.type}));
+      const roles=[...guild.roles.cache.values()].filter(role=>role.id!==guild.id).map(role=>({id:role.id,name:role.name}));
+      return send(res,200,{channels,roles});
+    }
+    if(req.method==='GET' && url.pathname==='/api/overview') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      const guildId=url.searchParams.get('guild'),guild=client.guilds.cache.get(guildId);
+      if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+      let tickets={total:0,open:0,closed:0},suggestions={total:0,pending:0},giveaways={active:0},recent=[];
+      if(db) {
+        try { tickets=db.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status='open' THEN 1 ELSE 0 END) AS open, SUM(CASE WHEN status='closed' THEN 1 ELSE 0 END) AS closed FROM tickets WHERE guild=?").get(guildId)||tickets; } catch {}
+        try { suggestions=db.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending FROM suggestions WHERE guild=?").get(guildId)||suggestions; } catch {}
+        try { giveaways=db.prepare("SELECT COUNT(*) AS active FROM giveaways WHERE guild=? AND ended=0").get(guildId)||giveaways; } catch {}
+        try { recent=db.prepare("SELECT channel,owner,status,created_at,ticket_number FROM tickets WHERE guild=? ORDER BY created_at DESC LIMIT 8").all(guildId).map(t=>({title:'تذكرة رقم '+(t.ticket_number||'—'),detail:(t.status==='open'?'مفتوحة':'مغلقة')+' · <@'+t.owner+'>',channel:t.channel,timestamp:t.created_at})); } catch {}
+      }
+      return send(res,200,{guild:{id:guild.id,name:guild.name,members:guild.memberCount||guild.members.cache.size,channels:guild.channels.cache.size,roles:guild.roles.cache.size},tickets:{total:Number(tickets.total||0),open:Number(tickets.open||0),closed:Number(tickets.closed||0)},suggestions:{total:Number(suggestions.total||0),pending:Number(suggestions.pending||0)},giveaways:{active:Number(giveaways.active||0)},recent});
+    }
     if(req.method==='GET' && url.pathname==='/api/settings') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       const guildId=url.searchParams.get('guild');
@@ -123,6 +144,7 @@ async function startDashboard({client, get, set, applySettings=()=>{}, logger=co
         for(const [key,value] of entries) {
           if(!allowedKeys.has(key))return send(res,400,{error:'إعداد غير مسموح: '+key});
           if(typeof value!=='string' || value.length>4000)return send(res,400,{error:'قيمة غير صالحة: '+key});
+          if(['logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff'].includes(key) && value && !/^\d{17,20}$/.test(value))return send(res,400,{error:'المعرّف غير صالح: '+key});
           if(key.endsWith('_color') && value && !safeColor(value))return send(res,400,{error:'اللون لازم يكون HEX مثل #5865F2.'});
           if(key.endsWith('_image') && !validImage(value))return send(res,400,{error:'رابط الصورة لازم يبدأ بـ HTTPS.'});
         }
