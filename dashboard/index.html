@@ -354,7 +354,21 @@ async function loadHistory(){
 }
 async function boot(){try{const data=await api('/api/state');$('logout').style.display='inline-flex';$('login-view').style.display='none';$('app').style.display='block';$('guild-count').textContent=data.guilds.length;$('profile-card').style.display='flex';$('owner-name').textContent=data.user?.username||'Owner';$('owner-avatar').src=data.user?.avatar||'';$('profile-guilds').textContent=data.guilds.length+' Servers';const select=$('guild');select.innerHTML=data.guilds.map(g=>'<option value="'+safeText(g.id)+'">'+safeText(g.name)+'</option>').join('');select.style.display=data.guilds.length?'block':'none';$('bot-status-label').textContent=data.bot?.online?'البوت متصل':'البوت غير متصل';$('bot-status-dot').style.background=data.bot?.online?'var(--green)':'#ff6b7d';$('bot-presence').textContent=data.bot?.online?'متصل':'غير متصل';if(data.guilds.length){guildId=data.guilds[0].id;await load()}else setStatus('البوت مو موجود بأي سيرفر.','error');initReveal()}catch(e){$('login-view').style.display='block';setStatus(e.message,'error')}}
 async function load(){const nextGuild=$('guild').value;if(guildId&&nextGuild!==guildId&&ids.some(id=>($(id).value.trim()||'')!==(baseline[id]||''))&&!confirm('عندك تعديلات ما انحفظت. تبي تبدّل السيرفر وتفقدها؟')){$('guild').value=guildId;return}guildId=nextGuild;const {settings}=await api('/api/settings?guild='+encodeURIComponent(guildId));for(const id of ids)$(id).value=settings[id]||'';baseline=currentValues();await Promise.all([loadResources(),loadOverview(),loadHistory(),searchModerationMembers(''),loadTickets(),loadGiveaways(),loadSuggestions(),loadApplications(),loadCommandSettings()]);for(const id of ['ticket_panel_image','ticket_image','welcome_image','embed-image']){const preview=$(id+'_preview'),url=$(id).value;if(url){preview.src=url;preview.style.display='block'}else{preview.removeAttribute('src');preview.style.display='none'}}updatePreview();updateEmbedPreview();updateDirty();setStatus('تم تحميل الإعدادات العامة وموارد السيرفر المحدد.','success')}
-$('guild').addEventListener('change',()=>load().catch(e=>setStatus(e.message,'error')));
+let guildSwitching=false;
+ $('guild').addEventListener('change',async()=>{
+  const select=$('guild'),previousGuild=guildId,nextGuild=select.value,trigger=select.parentElement?.querySelector('.smart-select-trigger');
+  if(guildSwitching){select.value=previousGuild;select.dispatchEvent(new Event('change'));return}
+  if(!nextGuild||nextGuild===previousGuild)return;
+  guildSwitching=true;if(trigger)trigger.disabled=true;select.disabled=true;
+  try{
+   await load();
+  }catch(error){
+   guildId=previousGuild;select.value=previousGuild;select.dispatchEvent(new Event('change'));
+   setStatus(error.message,'error');
+  }finally{
+   guildSwitching=false;select.disabled=false;if(trigger)trigger.disabled=false;
+  }
+ });
 for(const [kind,id] of [['suggestions','suggestions-list'],['applications','applications-list']]){$(id).addEventListener('click',async event=>{const button=event.target.closest('[data-community-action]');if(!button)return;const action=button.dataset.communityAction,messageId=button.dataset.communityId;if(!confirm(action==='accepted'?'تأكيد قبول الطلب؟':'تأكيد رفض الطلب؟'))return;button.disabled=true;try{await api('/api/community/action',{method:'POST',body:JSON.stringify({guildId,kind,action,messageId})});notify('تم تحديث الطلب ✓');await Promise.all([loadCommunityItems(kind),loadHistory(),loadOverview()])}catch(error){notify(error.message,true);button.disabled=false}})}
 $('refresh-suggestions').addEventListener('click',()=>loadSuggestions().then(()=>notify('تحدثت الاقتراحات ✓')).catch(e=>notify(e.message,true)));
 $('refresh-applications').addEventListener('click',()=>loadApplications().then(()=>notify('تحدثت التقديمات ✓')).catch(e=>notify(e.message,true)));
