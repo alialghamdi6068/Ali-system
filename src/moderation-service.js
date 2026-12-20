@@ -18,7 +18,7 @@ async function fetchMember(guild, userId) {
 async function fetchTextChannel(guild, channelId) {
   if (typeof channelId !== 'string' || !/^\d{17,20}$/.test(channelId)) throw new Error('حدد رومًا صالحًا.');
   const channel = await guild.channels.fetch(channelId).catch(() => null);
-  if (!channel?.isTextBased?.()) throw new Error('حدد رومًا نصيًا صالحًا.');
+  if (!channel?.isTextBased?.()) throw new Error('حدد روم نصي صالح.');
   return channel;
 }
 
