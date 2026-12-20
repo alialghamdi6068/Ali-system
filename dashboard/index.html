@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090914">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ali System">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/app-icon.svg">
-<link rel="apple-touch-icon" href="/app-icon.svg">
-<title>Ali System — Control Center</title>
+<title>Ali Studio — Control Center</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--bg:#080811;--surface:#10101d;--surface2:#151526;--surface3:#1b1a30;--line:rgba(180,165,255,.13);--text:#f7f5ff;--muted:#9995b2;--purple:#9b72ff;--purple2:#7046e8;--cyan:#5ee7df;--green:#63dfae;--shadow:0 24px 70px rgba(0,0,0,.34)}
@@ -253,7 +249,7 @@ let deferredInstallPrompt=null;
 const installButton=$('install-app');
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.style.display='inline-flex'});
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.textContent='التطبيق مثبت ✓';installButton.disabled=true});
-installButton.addEventListener('click',async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice.outcome==='accepted')installButton.textContent='جاري التثبيت...';return}const isApple=/iphone|ipad|ipod/i.test(navigator.userAgent);notify(isApple?'لتثبيت التطبيق: اضغط مشاركة في المتصفح ثم «إضافة إلى الشاشة الرئيسية».':'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».')});
+installButton.addEventListener('click',async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice.outcome==='accepted')installButton.textContent='جاري التثبيت...';return}notify('لتثبيت Ali Studio على أندرويد: افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».')});
 if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));
 boot();
 

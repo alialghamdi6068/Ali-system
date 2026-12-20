@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Ali System Control Center",
-  "short_name": "Ali System",
-  "description": "لوحة التحكم الخاصة ببوت Ali System",
+  "name": "Ali Studio",
+  "short_name": "Ali Studio",
+  "description": "Ali Studio Discord Bot Control Center",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
