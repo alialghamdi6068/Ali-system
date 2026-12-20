@@ -76,7 +76,7 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
     if(req.method==='GET' && url.pathname==='/api/state') {
       if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
       const guilds=[...client.guilds.cache.values()].map(g=>({id:g.id,name:g.name,icon:g.iconURL()}));
-      return send(res,200,{userId:ALLOWED_DASHBOARD_USER_ID,user:{username:session.username,avatar:session.avatar},guilds});
+      return send(res,200,{userId:ALLOWED_DASHBOARD_USER_ID,user:{username:session.username,avatar:session.avatar},bot:{online:client.isReady(),username:client.user?.username||null,ping:client.ws?.ping??null},guilds});
     }
     if(req.method==='POST' && url.pathname==='/api/upload-image') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
