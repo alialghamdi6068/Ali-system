@@ -50,12 +50,20 @@ const SETTING_REGISTRY = Object.freeze({
   autorole: { scope: 'guild', type: 'discord-role', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) }
 });
 
-const GLOBAL_SET = new Set(GLOBAL_KEYS);
-const GUILD_SET = new Set(GUILD_KEYS);
 const MIGRATION_VERSION = 'legacy-global-settings-v1';
 
 function createConfigurationService({ db }) {
   if (!db || typeof db.prepare !== 'function') throw new TypeError('A better-sqlite3 database instance is required.');
+
+
+
+  function ensureSchema() {
+    db.exec('CREATE TABLE IF NOT EXISTS global_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL);' +
+      'CREATE TABLE IF NOT EXISTS configuration_migrations (version TEXT PRIMARY KEY, applied_at INTEGER NOT NULL, details TEXT NOT NULL DEFAULT \\'{}\\');' +
+      'CREATE TABLE IF NOT EXISTS configuration_migration_conflicts (key TEXT PRIMARY KEY, selected_guild TEXT NOT NULL, competing_guilds TEXT NOT NULL, selected_value_hash TEXT NOT NULL, detected_at INTEGER NOT NULL);');
+  }
+
+  ensureSchema();
 
   const globalGet = db.prepare('SELECT value FROM global_settings WHERE key=?');
   const globalAll = db.prepare('SELECT key,value FROM global_settings');
@@ -63,12 +71,6 @@ function createConfigurationService({ db }) {
   const guildAll = db.prepare('SELECT key,value FROM settings WHERE guild=?');
   const globalUpsert = db.prepare('INSERT INTO global_settings(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at');
   const guildUpsert = db.prepare('INSERT INTO settings(guild,key,value) VALUES(?,?,?) ON CONFLICT(guild,key) DO UPDATE SET value=excluded.value');
-
-  function ensureSchema() {
-    db.exec('CREATE TABLE IF NOT EXISTS global_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL);' +
-      'CREATE TABLE IF NOT EXISTS configuration_migrations (version TEXT PRIMARY KEY, applied_at INTEGER NOT NULL, details TEXT NOT NULL DEFAULT \\'{}\\');' +
-      'CREATE TABLE IF NOT EXISTS configuration_migration_conflicts (key TEXT PRIMARY KEY, selected_guild TEXT NOT NULL, competing_guilds TEXT NOT NULL, selected_value_hash TEXT NOT NULL, detected_at INTEGER NOT NULL);');
-  }
 
   function normalizeValues(values, scope) {
     if (!values || typeof values !== 'object' || Array.isArray(values)) throw new TypeError('Settings must be an object.');
@@ -172,7 +174,6 @@ function createConfigurationService({ db }) {
     return migrate();
   }
 
-  ensureSchema();
   return { getGlobal, getAllGlobal, setGlobal, getGuild, getAllGuild, setGuild, resolveConfig, migrateLegacySettings };
 }
 
