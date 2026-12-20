@@ -94,6 +94,11 @@ async function startDashboard({client, get, set, applySettings=()=>{}, logger=co
         if(!host)return send(res,400,{error:'تعذر تحديد رابط الموقع.'});return send(res,200,{ok:true,url:protocol+'://'+host+'/uploads/'+filename});
       } catch(error){logger.error('[Dashboard] Image upload failed:',error);return send(res,500,{error:'تعذر حفظ الصورة.'});}
     }
+    if(req.method==='GET' && url.pathname==='/favicon.jpg') {
+      const file=path.join(publicDir,'4aa5fde28ddb6f2c5d9fab9e3fb82f97.jpg');
+      if(!fs.existsSync(file))return send(res,404,{error:'Not found'});
+      res.writeHead(200,{'content-type':'image/jpeg','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'});return fs.createReadStream(file).pipe(res);
+    }
     if(req.method==='GET' && url.pathname.startsWith('/uploads/')) {
       const filename=path.basename(url.pathname.slice('/uploads/'.length));
       if(!/^[a-f0-9]{36}\.(png|jpg|webp|gif)$/.test(filename))return send(res,404,{error:'Not found'});
