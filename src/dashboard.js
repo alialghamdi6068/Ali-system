@@ -339,6 +339,20 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
       res.writeHead(200,{'content-type':'application/octet-stream','content-disposition':'attachment; filename="'+name+'"','cache-control':'no-store','x-content-type-options':'nosniff'});
       return fs.createReadStream(file).pipe(res);
     }
+    if(req.method==='POST' && url.pathname==='/api/announce') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      try {
+        if(configuration?.getGlobal('announce_enabled')==='false')return send(res,403,{error:'نظام الإعلانات متوقف من إعدادات البوت.'});
+        const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId),channelId=String(body.channelId||''),message=String(body.message||'').trim();
+        if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+        if(!/^\d{17,20}$/.test(channelId)||!message||message.length>1900)return send(res,400,{error:'حدد رومًا صالحًا واكتب إعلانًا من 1 إلى 1900 حرف.'});
+        const channel=guild.channels.cache.get(channelId);
+        if(!channel||channel.type!==0)return send(res,400,{error:'الروم المختار مو رومًا نصيًا تابعًا للسيرفر.'});
+        const sent=await channel.send({content:message,allowedMentions:{parse:[]}});
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'announcement_sent',JSON.stringify({channelId,messageId:sent.id,length:message.length}),Date.now());
+        return send(res,200,{ok:true,messageId:sent.id,url:sent.url});
+      }catch(error){logger.error('[Dashboard] Announcement failed:',error);return send(res,400,{error:error.message||'تعذر إرسال الإعلان.'});}
+    }
     if(req.method==='POST' && url.pathname==='/api/publish-embed') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       try {
