@@ -95,7 +95,7 @@ async function createTicket(i){
    createChannel:async()=>{try{return await i.guild.channels.create(channelOptions);}catch(createError){if(createError.code!==50035)throw createError;return i.guild.channels.create({...channelOptions,name:'ticket-'+number});}},
    sendInitialMessage:async created=>{
     const ticketTitle=configuration.getGlobal('ticket_title')||'🎫・'+formatTicketNumber(number)+' | الدعم الفني';
-    const ticketDescription=(configuration.getGlobal('ticket_description')||'أهلًا {user} 👋\\nاكتب تفاصيل طلبك بشكل واضح، وبيتابع معك فريق الدعم بأقرب وقت.\\n\\nيرجى عدم فتح أكثر من تذكرة لنفس الطلب.').replaceAll('{user}',i.user.toString()).replaceAll('{number}',String(number));
+    const ticketDescription=(configuration.getGlobal('ticket_description')||'أهلًا {user} 👋\nاكتب تفاصيل طلبك بشكل واضح، وبيتابع معك فريق الدعم بأقرب وقت.\n\nيرجى عدم فتح أكثر من تذكرة لنفس الطلب.').replaceAll('{user}',i.user.toString()).replaceAll('{number}',String(number));
     const ticketColor=parseHexColor(configuration.getGlobal('ticket_color')||'#5865F2')??C.main;
     const welcome=new EmbedBuilder().setColor(ticketColor).setTitle(ticketTitle.replaceAll('{number}',String(number))).setDescription(ticketDescription).addFields({name:'صاحب التذكرة',value:i.user.tag,inline:true},{name:'رقم التذكرة',value:'🎫・'+formatTicketNumber(number),inline:true}).setTimestamp();
     const ticketImage=configuration.getGlobal('ticket_image');if(ticketImage)welcome.setImage(ticketImage);
@@ -145,7 +145,7 @@ if(i.customId.startsWith('dm_confirm:')||i.customId.startsWith('dm_cancel:')){
   await i.deferUpdate();
   try{
    const result=await sendDirectMessages(job.members,job.message,{delayMs:350});
-   return i.editReply({content:'انتهى إرسال الرسائل الخاصة.\\nالمستهدفون: **'+result.total+'**\\nتم الإرسال: **'+result.sent+'**\\nتعذر الإرسال: **'+result.failed+'**',components:[],embeds:[]});
+   return i.editReply({content:'انتهى إرسال الرسائل الخاصة.\nالمستهدفون: **'+result.total+'**\nتم الإرسال: **'+result.sent+'**\nتعذر الإرسال: **'+result.failed+'**',components:[],embeds:[]});
   }catch(error){console.error('[Ali System] Role DM failed:',error);return i.editReply({content:'توقف إرسال الرسائل بسبب خطأ غير متوقع. ابدأ /dm من جديد إذا احتجت.',components:[],embeds:[]});}
  }
  if(i.customId==='ticket_open')return createTicket(i);if(i.customId==='ticket_close')return closeTicket(i);if(i.customId==='ticket_reopen')return reopenTicket(i);if(i.customId==='ticket_delete')return deleteTicket(i);
@@ -177,7 +177,7 @@ if(name==='dm'){
   new ButtonBuilder().setCustomId('dm_confirm:'+token).setLabel('تأكيد الإرسال').setStyle(ButtonStyle.Danger),
   new ButtonBuilder().setCustomId('dm_cancel:'+token).setLabel('إلغاء').setStyle(ButtonStyle.Secondary)
  );
- return i.editReply({content:'**تأكيد إرسال رسالة خاصة جماعية**\\nالرتبة: '+role+'\\nعدد الأعضاء: **'+targets.size+'**\\nبيتم الإرسال بالتتابع، وقد يفشل لبعض الأعضاء إذا كانت رسائلهم الخاصة مقفلة. هل تبي تكمل؟',components:[row],allowedMentions:{parse:[]}});
+ return i.editReply({content:'**تأكيد إرسال رسالة خاصة جماعية**\nالرتبة: '+role+'\nعدد الأعضاء: **'+targets.size+'**\nبيتم الإرسال بالتتابع، وقد يفشل لبعض الأعضاء إذا كانت رسائلهم الخاصة مقفلة. هل تبي تكمل؟',components:[row],allowedMentions:{parse:[]}});
 }
 if(['ban','kick','timeout'].includes(name)){const perm=name==='ban'?P.BanMembers:name==='kick'?P.KickMembers:P.ModerateMembers;if(!needModeration(perm))return;const user=i.options.getUser('user'),m=await g.members.fetch(user.id).catch(()=>null);if(!m)return replyCard(i,'العضو غير موجود','ما لقيت العضو بالسيرفر.',C.bad);if(!m.manageable)return replyCard(i,'ما أقدر أنفّذ الأمر','رتبة البوت لازم تكون أعلى من رتبة العضو.',C.bad);const actor=await g.members.fetch(i.user.id).catch(()=>null);if(!actor)return replyCard(i,'تعذر التحقق من صلاحياتك','أعد المحاولة بعد تحديث قائمة الأعضاء.',C.bad);if(g.ownerId!==i.user.id&&m.roles.highest.comparePositionTo(actor.roles.highest)>=0)return replyCard(i,'ما تقدر تستهدف هالعضو','لازم تكون رتبتك أعلى من رتبته.',C.bad);const reason=i.options.getString('reason')||'بدون سبب';if(name==='ban')await m.ban({reason:reason+' | بواسطة '+i.user.tag});if(name==='kick')await m.kick(reason);if(name==='timeout')await m.timeout(i.options.getInteger('minutes')*60000,reason);await log(g,'🛡️ '+name+' | '+user.tag+' | بواسطة '+i.user.tag+' | '+reason);return replyCard(i,'تم تنفيذ الأمر بنجاح','العضو: '+user+'\nالإجراء: '+name+'\nالسبب: '+reason,C.ok,false);}
 if(name==='clear'){if(!needModeration(P.ManageMessages))return;const n=await i.channel.bulkDelete(i.options.getInteger('amount'),true);return replyCard(i,'تم تنظيف المحادثة','انمسحت **'+n.size+'** رسالة. الرسائل الأقدم من 14 يوم ما يقدر ديسكورد يمسحها بهالطريقة.',C.ok);}
