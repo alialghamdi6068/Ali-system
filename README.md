@@ -22,7 +22,7 @@
 - جميع واجهات API محمية بجلسة الحساب المصرح به؛ قوائم الرومات والرتب تُقرأ من السيرفر الحالي.
 
 ## الأنظمة
-- إدارة: /ban /kick /timeout /clear /slowmode /lock /unlock /role.
+- إدارة: /ban /kick /timeout /clear /slowmode /lock /unlock /role. تقدر تعيّن رتبة مشرفين من الداشبورد؛ أوامر الإشراف تقبل الرتبة المحددة أو صلاحية Discord المناسبة.
 - رسائل: /say يدعم منشن المستخدمين والرتب وeveryone وhere، و/announce.
 - تخصيص: /welcome /autorole /logs /config.
 - Embed Builder: /embed يفتح نموذج تفاعلي للعنوان والوصف واللون.

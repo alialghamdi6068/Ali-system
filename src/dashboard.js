@@ -12,7 +12,7 @@ const allowedKeys = new Set([
   'welcome_title','welcome_description','welcome_image','welcome_color',
   'ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color',
   'ticket_title','ticket_description','ticket_image','ticket_color',
-  'ticket_button_label','ticketcategory','ticketstaff',
+  'ticket_button_label','ticketcategory','ticketstaff','modrole',
   'logs','suggestions','applications','welcome','autorole'
 ]);
 
@@ -145,7 +145,7 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
         for(const [key,value] of entries) {
           if(!allowedKeys.has(key))return send(res,400,{error:'إعداد غير مسموح: '+key});
           if(typeof value!=='string' || value.length>4000)return send(res,400,{error:'قيمة غير صالحة: '+key});
-          if(['logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff'].includes(key) && value && !/^\d{17,20}$/.test(value))return send(res,400,{error:'المعرّف غير صالح: '+key});
+          if(['logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff','modrole'].includes(key) && value && !/^\d{17,20}$/.test(value))return send(res,400,{error:'المعرّف غير صالح: '+key});
           if(key.endsWith('_color') && value && !safeColor(value))return send(res,400,{error:'اللون لازم يكون HEX مثل #5865F2.'});
           if(key.endsWith('_image') && !validImage(value))return send(res,400,{error:'رابط الصورة لازم يبدأ بـ HTTPS.'});
         }

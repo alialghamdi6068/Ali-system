@@ -152,6 +152,7 @@ input:focus,textarea:focus,select:focus{border-color:#ad8aff;box-shadow:0 0 0 4p
           <div class="field"><label for="autorole">ID الرتبة التلقائية</label><input id="autorole" inputmode="numeric" placeholder="Role ID" list="role-options"></div>
           <div class="field"><label for="ticketcategory">ID تصنيف التكتات</label><input id="ticketcategory" inputmode="numeric" placeholder="Category ID" list="channel-options"></div>
           <div class="field"><label for="ticketstaff">ID رتبة طاقم التكتات</label><input id="ticketstaff" inputmode="numeric" placeholder="Role ID" list="role-options"></div>
+          <div class="field"><label for="modrole">ID رتبة المشرفين</label><input id="modrole" inputmode="numeric" placeholder="Role ID" list="role-options"></div>
         </div>
         <datalist id="channel-options"></datalist><datalist id="role-options"></datalist>
         <div class="hint">تقدر تجيب الـ ID من ديسكورد بعد تفعيل وضع المطور. تأكد إن البوت عنده صلاحيات الوصول للروم أو الرتبة.</div>
@@ -186,7 +187,7 @@ input:focus,textarea:focus,select:focus{border-color:#ad8aff;box-shadow:0 0 0 4p
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-const ids=['activity_text','activity_type','activity_status','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff'];
+const ids=['activity_text','activity_type','activity_status','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff','modrole'];
 const $=id=>document.getElementById(id);let guildId='',toastTimer,baseline={},resources={channels:[],roles:[]};
 function notify(message,error=false){const el=$('toast');el.textContent=message;el.style.borderColor=error?'#ff829044':'#a68aff44';el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
 function setStatus(message,type=''){const el=$('status');el.textContent=message;el.className='status '+type}
