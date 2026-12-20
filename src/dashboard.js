@@ -6,6 +6,7 @@ const { SETTING_REGISTRY } = require('./configuration');
 const { executeModerationAction } = require('./moderation-service');
 const { manageTicket } = require('./ticket-admin');
 const { manageGiveaway } = require('./giveaway-admin');
+const { manageCommunityRequest } = require('./community-admin');
 
 const sessions = new Map();
 const states = new Map();
@@ -154,6 +155,28 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'moderation_action',JSON.stringify({action:result.action,userId:result.userId||null,channelId:result.channelId||null,roleId:result.roleId||null,deleted:result.deleted??null,seconds:result.seconds??null}),Date.now());
         return send(res,200,{ok:true,result});
       } catch(error){logger.error('[Dashboard] Moderation action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ الإجراء.'});}
+    }
+    if(req.method==='GET' && (url.pathname==='/api/suggestions'||url.pathname==='/api/applications')) {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      const guildId=url.searchParams.get('guild'),guild=client.guilds.cache.get(guildId);
+      if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+      if(!db)return send(res,503,{error:'قاعدة البيانات غير جاهزة.'});
+      const kind=url.pathname==='/api/suggestions'?'suggestions':'applications';
+      const rows=kind==='suggestions'
+        ?db.prepare('SELECT message_id,channel,author,status,content,created_at FROM suggestions WHERE guild=? ORDER BY created_at DESC LIMIT 50').all(guildId)
+        :db.prepare('SELECT message_id,channel,applicant,status,created_at,details FROM applications WHERE guild=? ORDER BY created_at DESC LIMIT 50').all(guildId);
+      const items=rows.map(row=>{const channel=guild.channels.cache.get(row.channel);let details={};if(kind==='applications'){try{details=JSON.parse(row.details||'{}')}catch{}}return {messageId:row.message_id,channelId:row.channel,channelName:channel?.name||row.channel,authorId:row.author||row.applicant,authorName:guild.members.cache.get(row.author||row.applicant)?.displayName||row.author||row.applicant,status:row.status,content:row.content||'',details,createdAt:row.created_at||0};});
+      return send(res,200,{items});
+    }
+    if(req.method==='POST' && url.pathname==='/api/community/action') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      try {
+        const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
+        if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+        const result=await manageCommunityRequest({db,guild,kind:body.kind,messageId:String(body.messageId||''),action:body.action});
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,body.kind+'_'+body.action,JSON.stringify({messageId:result.messageId}),Date.now());
+        return send(res,200,{ok:true,result});
+      }catch(error){logger.error('[Dashboard] Community decision failed:',error);return send(res,400,{error:error.message||'تعذر تحديث الطلب.'});}
     }
     if(req.method==='GET' && url.pathname==='/api/giveaways') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
