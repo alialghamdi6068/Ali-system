@@ -34,7 +34,7 @@ function readBody(req) {
 function safeColor(value) { return /^#?[0-9a-fA-F]{6}$/.test(String(value||'')); }
 function validImage(value) { return !value || (/^https?:\/\/.{8,}/i.test(value) && value.length<=500); }
 
-async function startDashboard({client, get, set, db=null, applySettings=()=>{}, logger=console}) {
+async function startDashboard({client, get, set, db=null, configuration=null, applySettings=()=>{}, logger=console}) {
   const port = Number(process.env.DASHBOARD_PORT || 3000);
   const clientId = process.env.CLIENT_ID;
   const clientSecret = process.env.CLIENT_SECRET;
@@ -136,36 +136,86 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
       } catch {}
       return send(res,200,{guild:{id:guild.id,name:guild.name,members:guild.memberCount||guild.members.cache.size,channels:guild.channels.cache.size,roles:guild.roles.cache.size},tickets:{total:Number(tickets.total||0),open:Number(tickets.open||0),closed:Number(tickets.closed||0)},suggestions:{total:Number(suggestions.total||0),pending:Number(suggestions.pending||0)},giveaways:{active:Number(giveaways.active||0)},recent});
     }
+    if(req.method==='GET' && url.pathname==='/api/config/global') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
+      return send(res,200,{settings:configuration.getAllGlobal()});
+    }
+    if(req.method==='POST' && url.pathname==='/api/config/global') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
+      try {
+        const body=await readBody(req), values=body.settings||{};
+        const changed=configuration.setGlobal(values);
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'global_settings_updated',JSON.stringify({scope:'global',keys:changed}),Date.now());
+        return send(res,200,{ok:true,changed});
+      } catch(error) { return send(res,400,{error:error.message}); }
+    }
+    if(req.method==='GET' && url.pathname==='/api/config/guild') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
+      const guildId=url.searchParams.get('guild');
+      if(!guildId||!client.guilds.cache.has(guildId))return send(res,404,{error:'السيرفر غير موجود.'});
+      return send(res,200,{settings:configuration.getAllGuild(guildId)});
+    }
+    if(req.method==='POST' && url.pathname==='/api/config/guild') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
+      try {
+        const body=await readBody(req),guildId=String(body.guildId||''),values=body.settings||{},guild=client.guilds.cache.get(guildId);
+        if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+        for(const [key,value] of Object.entries(values)) {
+          const rule=require('./configuration').SETTING_REGISTRY[key];
+          if(!rule||rule.scope!=='guild'||!rule.validate(value))return send(res,400,{error:'إعداد أو قيمة غير صالحة: '+key});
+          if(!value)continue;
+          if(rule.type==='discord-channel'||rule.type==='discord-channel-category') {
+            const selected=guild.channels.cache.get(value),expected=rule.type==='discord-channel-category'?4:0;
+            if(!selected||selected.type!==expected)return send(res,400,{error:'اختيار الروم غير صالح أو مو تابع للسيرفر المحدد: '+key});
+          } else if(rule.type==='discord-role'&&!guild.roles.cache.has(value))return send(res,400,{error:'اختيار الرتبة غير صالح أو مو تابعة للسيرفر المحدد: '+key});
+        }
+        const changed=configuration.setGuild(guildId,values);
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'guild_settings_updated',JSON.stringify({scope:'guild',keys:changed}),Date.now());
+        applySettings(guildId,values);
+        return send(res,200,{ok:true,changed});
+      } catch(error) { return send(res,400,{error:error.message}); }
+    }
     if(req.method==='GET' && url.pathname==='/api/settings') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       const guildId=url.searchParams.get('guild');
       if(!guildId || !client.guilds.cache.has(guildId))return send(res,404,{error:'السيرفر غير موجود أو البوت مو فيه.'});
-      const settings={};for(const key of allowedKeys)settings[key]=get(guildId,key)||'';
+      const settings=configuration?configuration.resolveConfig(guildId):Object.fromEntries([...allowedKeys].map(key=>[key,get(guildId,key)||'']));
       return send(res,200,{settings});
     }
     if(req.method==='POST' && url.pathname==='/api/settings') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
       try {
-        const body=await readBody(req), guildId=String(body.guildId||''), values=body.settings||{};
-        if(!client.guilds.cache.has(guildId))return send(res,404,{error:'السيرفر غير موجود.'});
-        const entries=Object.entries(values);
-        if(!entries.length || entries.length>30)return send(res,400,{error:'ما فيه إعدادات للحفظ.'});
-        for(const [key,value] of entries) {
-          if(!allowedKeys.has(key))return send(res,400,{error:'إعداد غير مسموح: '+key});
-          if(typeof value!=='string' || value.length>4000)return send(res,400,{error:'قيمة غير صالحة: '+key});
-          if(['logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff','modrole'].includes(key) && value && !/^\d{17,20}$/.test(value))return send(res,400,{error:'المعرّف غير صالح: '+key});
-          if(value && ['logs','suggestions','applications','welcome','ticketcategory'].includes(key)) {
-            const selected=guild.channels.cache.get(value);
-            const expected=key==='ticketcategory'?4:0;
-            if(!selected || selected.type!==expected)return send(res,400,{error:'اختيار الروم غير صالح أو مو تابع للسيرفر المحدد: '+key});
-          }
-          if(value && ['autorole','ticketstaff','modrole'].includes(key) && !guild.roles.cache.has(value))return send(res,400,{error:'اختيار الرتبة غير صالح أو مو تابعة للسيرفر المحدد: '+key});
-          if(key.endsWith('_color') && value && !safeColor(value))return send(res,400,{error:'اللون لازم يكون HEX مثل #5865F2.'});
-          if(key.endsWith('_image') && !validImage(value))return send(res,400,{error:'رابط الصورة لازم يبدأ بـ HTTPS.'});
+        const body=await readBody(req),guildId=String(body.guildId||''),values=body.settings||{},guild=client.guilds.cache.get(guildId);
+        if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+        if(!values||typeof values!=='object'||Array.isArray(values))return send(res,400,{error:'صيغة الإعدادات غير صالحة.'});
+        const globalValues={},guildValues={};
+        for(const [key,value] of Object.entries(values)) {
+          const rule=require('./configuration').SETTING_REGISTRY[key];
+          if(!rule||!rule.validate(value))return send(res,400,{error:'إعداد أو قيمة غير صالحة: '+key});
+          if(rule.scope==='global')globalValues[key]=value;else guildValues[key]=value;
         }
-        for(const [key,value] of entries) set(guildId,key,value);
-        if(db) db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'settings_updated',JSON.stringify(entries.map(([key])=>key)),Date.now());
-        applySettings(guildId,values);
+        for(const [key,value] of Object.entries(guildValues)) {
+          if(!value)continue;
+          const rule=require('./configuration').SETTING_REGISTRY[key];
+          if(rule.type==='discord-channel'||rule.type==='discord-channel-category') {
+            const selected=guild.channels.cache.get(value),expected=rule.type==='discord-channel-category'?4:0;
+            if(!selected||selected.type!==expected)return send(res,400,{error:'اختيار الروم غير صالح أو مو تابع للسيرفر المحدد: '+key});
+          } else if(rule.type==='discord-role'&&!guild.roles.cache.has(value))return send(res,400,{error:'اختيار الرتبة غير صالح أو مو تابعة للسيرفر المحدد: '+key});
+        }
+        db.transaction(()=>{
+          if(Object.keys(globalValues).length)configuration.setGlobal(globalValues);
+          if(Object.keys(guildValues).length)configuration.setGuild(guildId,guildValues);
+        })();
+        if(db) {
+          if(Object.keys(globalValues).length)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'global_settings_updated',JSON.stringify({scope:'global',keys:Object.keys(globalValues)}),Date.now());
+          if(Object.keys(guildValues).length)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'guild_settings_updated',JSON.stringify({scope:'guild',keys:Object.keys(guildValues)}),Date.now());
+        }
+        if(Object.keys(guildValues).length)applySettings(guildId,guildValues);
         return send(res,200,{ok:true,message:'انحفظت الإعدادات.'});
       } catch(error) { return send(res,400,{error:error.message}); }
     }
