@@ -71,6 +71,8 @@ test('dashboard separates global configuration from guild resource bindings', as
 
   const globalSave = await post('/api/config/global', { settings: { ticket_panel_title: 'Shared ticket panel' } });
   assert.equal(globalSave.status, 200);
+  const compatibilitySave = await post('/api/settings', { guildId: guildA.id, settings: { ticket_panel_title: 'Updated through old API', logs: channelA.id } });
+  assert.equal(compatibilitySave.status, 200);
   const guildASave = await post('/api/config/guild', { guildId: guildA.id, settings: { logs: channelA.id, ticketstaff: roleA.id } });
   const guildBSave = await post('/api/config/guild', { guildId: guildB.id, settings: { logs: channelB.id, ticketstaff: roleB.id } });
   assert.equal(guildASave.status, 200);
@@ -78,8 +80,8 @@ test('dashboard separates global configuration from guild resource bindings', as
 
   const mergedA = await (await request('/api/settings?guild=' + guildA.id)).json();
   const mergedB = await (await request('/api/settings?guild=' + guildB.id)).json();
-  assert.equal(mergedA.settings.ticket_panel_title, 'Shared ticket panel');
-  assert.equal(mergedB.settings.ticket_panel_title, 'Shared ticket panel');
+  assert.equal(mergedA.settings.ticket_panel_title, 'Updated through old API');
+  assert.equal(mergedB.settings.ticket_panel_title, 'Updated through old API');
   assert.equal(mergedA.settings.logs, channelA.id);
   assert.equal(mergedB.settings.logs, channelB.id);
 
