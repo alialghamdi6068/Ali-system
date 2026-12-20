@@ -27,6 +27,50 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
 @media(max-width:760px){.layout{display:block;padding:12px}.sidebar{position:relative;top:auto;height:auto;min-height:0;margin-bottom:16px;padding:12px;border-radius:17px}.brand{padding:2px 5px 10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex-shrink:0;padding:9px 11px;font-size:11px}.nav-icon{width:auto}.topbar{align-items:flex-start;margin:10px 2px 17px}.top-actions .pill{display:none}.hero{padding:20px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.panel{padding:16px}.login-card{margin:35px auto}.page-desc{max-width:250px}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.top-actions .btn{padding:9px 11px;font-size:10px}.hero h2{font-size:19px}.actions .btn{flex:1}.panel-head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+/* Premium visual pass */
+:root{--purple:#ad8aff;--purple2:#8155f2;--line:rgba(190,166,255,.16)}
+body{background:radial-gradient(ellipse at 78% 0%,rgba(130,83,255,.24),transparent 34%),radial-gradient(ellipse at 4% 45%,rgba(44,174,190,.10),transparent 30%),radial-gradient(ellipse at 75% 100%,rgba(101,64,192,.11),transparent 32%),#080811}
+body:after{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 35%,rgba(0,0,0,.28) 100%)}
+.sidebar{background:linear-gradient(155deg,rgba(24,21,42,.91),rgba(12,12,23,.88));border-color:rgba(186,160,255,.2);box-shadow:0 24px 80px #0006, inset 0 1px #ffffff0c}
+.brand-mark{border-radius:14px;background:linear-gradient(145deg,#c2a4ff 0%,#9669ff 38%,#5630c8 100%);box-shadow:0 9px 30px #895cff66,inset 0 1px #ffffff70}
+.nav a{position:relative;overflow:hidden}
+.nav a:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,rgba(184,155,255,.09),transparent);transform:translateX(110%);transition:transform .45s}
+.nav a:hover:before{transform:translateX(-110%)}
+.nav a.active{background:linear-gradient(105deg,rgba(147,105,255,.24),rgba(107,75,190,.08));border-color:rgba(176,143,255,.22);box-shadow:inset -2px 0 #b99aff,0 5px 18px #0002}
+.topbar{padding:5px 2px 17px;border-bottom:1px solid rgba(190,166,255,.09)}
+.eyebrow{font-family:'Space Grotesk','IBM Plex Sans Arabic';letter-spacing:2px}
+.page-title{background:linear-gradient(100deg,#fff 15%,#cdbaff 65%,#8de8e3);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero{min-height:188px;display:flex;align-items:center;background:linear-gradient(112deg,rgba(119,75,222,.25),rgba(27,25,49,.91) 53%,rgba(27,76,91,.22));border-color:rgba(185,153,255,.27);box-shadow:0 25px 75px #0004,inset 0 1px #ffffff10}
+.hero:before{width:330px;height:330px;background:radial-gradient(circle,#a77aff2c,transparent 68%);filter:blur(0);left:-95px;top:-190px}
+.hero-tag{box-shadow:0 4px 20px #8f65ff16}
+.hero h2{font-size:clamp(22px,2.6vw,29px);letter-spacing:-.5px}
+.stats{margin-top:15px}
+.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(27,25,47,.94),rgba(14,14,25,.98));border-color:rgba(190,166,255,.15);transition:transform .25s,border-color .25s,box-shadow .25s}
+.stat:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:#a27aff0b;left:-35px;top:-48px;transition:transform .35s}
+.stat:hover{transform:translateY(-4px);border-color:#a989ff55;box-shadow:0 15px 32px #0004}
+.stat:hover:after{transform:scale(1.7)}
+.stat-icon{background:linear-gradient(145deg,#a57aff2b,#6d50c312);border:1px solid #b99aff18}
+.panel{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(24,23,42,.97),rgba(13,13,24,.98));border-color:rgba(190,166,255,.15);box-shadow:0 18px 48px #0003,inset 0 1px #ffffff08;transition:border-color .25s,transform .25s}
+.panel:before{content:"";position:absolute;top:0;right:22px;left:22px;height:1px;background:linear-gradient(90deg,transparent,#b99aff55,transparent);opacity:.55}
+.panel:hover{border-color:rgba(180,148,255,.28)}
+.panel-symbol{background:linear-gradient(145deg,#a17aff2c,#6146ad18);border:1px solid #b99aff1c;box-shadow:0 5px 15px #0002}
+.panel h2{letter-spacing:.1px}
+input,textarea,select{background:rgba(8,8,18,.82);border-color:#35304e;min-height:43px}
+textarea{min-height:90px}
+input:focus,textarea:focus,select:focus{border-color:#ad8aff;box-shadow:0 0 0 4px #9b72ff19,0 5px 18px #0002}
+.btn{background:linear-gradient(115deg,#a985ff,#7549e7 65%,#6540cf);box-shadow:0 8px 25px #8053e744,inset 0 1px #ffffff38;letter-spacing:.1px}
+.btn.secondary{background:linear-gradient(145deg,#26213d,#19182a);border-color:#494064}
+.actions{border-top-color:rgba(190,166,255,.12)}
+.login-card{background:linear-gradient(145deg,rgba(29,26,49,.97),rgba(14,14,25,.98));border-color:#b99aff2b;position:relative;overflow:hidden}
+.login-card:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#956bff12;filter:blur(4px);top:-170px;left:calc(50% - 130px)}
+.login-logo{position:relative;background:linear-gradient(145deg,#c2a4ff,#8053ed 55%,#4d2bad);box-shadow:0 15px 45px #8558ff55,inset 0 1px #ffffff70}
+.toast{backdrop-filter:blur(18px);border-color:#a68aff55;box-shadow:0 18px 55px #0008}
+::selection{background:#9b72ff66;color:#fff}
+::-webkit-scrollbar{width:8px;height:6px}::-webkit-scrollbar-track{background:#090912}::-webkit-scrollbar-thumb{background:#45366a;border-radius:20px}::-webkit-scrollbar-thumb:hover{background:#8061c8}
+@media(max-width:760px){.sidebar{background:rgba(17,16,30,.94);box-shadow:0 12px 35px #0005}.topbar{border:0;padding-bottom:0}.hero{min-height:165px}.panel:before{right:16px;left:16px}}
+@media(hover:none){.stat:hover{transform:none}.panel:hover{border-color:rgba(190,166,255,.15)}}
+
 </style>
 </head>
 <body>
