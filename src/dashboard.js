@@ -5,6 +5,7 @@ const path = require('node:path');
 const { SETTING_REGISTRY } = require('./configuration');
 const { executeModerationAction } = require('./moderation-service');
 const { manageTicket } = require('./ticket-admin');
+const { manageGiveaway } = require('./giveaway-admin');
 
 const sessions = new Map();
 const states = new Map();
@@ -30,7 +31,7 @@ function readBody(req) {
 function safeColor(value) { return /^#?[0-9a-fA-F]{6}$/.test(String(value||'')); }
 function validImage(value) { return !value || (/^https?:\/\/.{8,}/i.test(value) && value.length<=500); }
 
-async function startDashboard({client, get, set, db=null, configuration=null, applySettings=()=>{}, logger=console}) {
+async function startDashboard({client, get, set, db=null, configuration=null, applySettings=()=>{}, manageGiveaway: finishGiveaway=null, logger=console}) {
   const port = Number(process.env.DASHBOARD_PORT || 3000);
   const clientId = process.env.CLIENT_ID;
   const clientSecret = process.env.CLIENT_SECRET;
@@ -153,6 +154,24 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'moderation_action',JSON.stringify({action:result.action,userId:result.userId||null,channelId:result.channelId||null,roleId:result.roleId||null,deleted:result.deleted??null,seconds:result.seconds??null}),Date.now());
         return send(res,200,{ok:true,result});
       } catch(error){logger.error('[Dashboard] Moderation action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ الإجراء.'});}
+    }
+    if(req.method==='GET' && url.pathname==='/api/giveaways') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      const guildId=url.searchParams.get('guild'),guild=client.guilds.cache.get(guildId);
+      if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+      if(!db)return send(res,503,{error:'قاعدة البيانات غير جاهزة.'});
+      const items=db.prepare('SELECT message_id,channel,prize,winners,end_at,ended FROM giveaways WHERE guild=? ORDER BY end_at DESC LIMIT 50').all(guildId).map(item=>({messageId:item.message_id,channelId:item.channel,channelName:guild.channels.cache.get(item.channel)?.name||item.channel,prize:item.prize,winners:item.winners,endAt:item.end_at,ended:!!item.ended}));
+      return send(res,200,{items});
+    }
+    if(req.method==='POST' && url.pathname==='/api/giveaways/action') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      try {
+        const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
+        if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+        const result=await manageGiveaway({db,guildId,messageId:String(body.messageId||''),action:body.action,finishGiveaway});
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'giveaway_'+body.action,JSON.stringify({messageId:result.messageId,winners:result.winners.length}),Date.now());
+        return send(res,200,{ok:true,result});
+      }catch(error){logger.error('[Dashboard] Giveaway action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ إجراء القيف أواي.'});}
     }
     if(req.method==='GET' && url.pathname==='/api/tickets') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
