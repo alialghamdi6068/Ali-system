@@ -1,52 +1,137 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ali System Dashboard</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>Ali System — Control Center</title>
 <style>
-:root{color-scheme:dark;--bg:#090912;--panel:#151522;--line:#29283b;--accent:#8b5cf6;--muted:#a5a2b5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#21153b 0,transparent 35%),var(--bg);color:#f7f5ff;font:15px system-ui,Arial}main{max-width:980px;margin:36px auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800}.muted{color:var(--muted)}.panel{background:#151522eF;border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;box-shadow:0 12px 50px #0005}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px}.wide{grid-column:1/-1}label{color:#d8d4e8;font-size:13px}input,textarea,select{width:100%;border:1px solid var(--line);background:#0d0d18;color:#fff;border-radius:10px;padding:12px;font:inherit;min-width:0}textarea{min-height:90px;resize:vertical}button,.button{border:0;border-radius:11px;padding:12px 18px;background:var(--accent);color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{background:#29283b}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.status{margin-top:12px;color:#c4b5fd;min-height:22px}.hidden{display:none}.section{font-size:18px;margin:20px 0 12px}.hint{font-size:12px;color:var(--muted)}@media(max-width:650px){main{margin:12px auto}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:15px}}
-</style></head>
-<body><main>
-<div class="top"><div><div class="brand">Ali System</div><div class="muted">لوحة تحكم البوت</div></div><a id="login" class="button" href="/auth/discord">تسجيل الدخول بديسكورد</a><a id="logout" class="button secondary hidden" href="/logout">تسجيل خروج</a></div>
-<section id="app" class="panel hidden">
-<div class="field"><label for="guild">السيرفر</label><select id="guild"></select></div>
-<h2 class="section">حالة البوت</h2><div class="grid">
-<div class="field"><label>النشاط / الستات</label><input id="activity_text" placeholder="مثال: Ali System | /help"></div>
-<div class="field"><label>نوع النشاط</label><select id="activity_type"><option value="Playing">Playing</option><option value="Listening">Listening</option><option value="Watching">Watching</option><option value="Competing">Competing</option></select></div>
-<div class="field"><label>حالة البوت</label><select id="activity_status"><option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do Not Disturb</option><option value="invisible">Invisible</option></select></div></div>
-<h2 class="section">التكتات</h2><div class="grid">
-<div class="field"><label>عنوان لوحة التكت</label><input id="ticket_panel_title"></div><div class="field"><label>لون اللوحة HEX</label><input id="ticket_panel_color" placeholder="#5865F2"></div>
-<div class="field wide"><label>وصف لوحة التكت</label><textarea id="ticket_panel_description"></textarea></div>
-<div class="field wide"><label>رابط صورة اللوحة (HTTPS)</label><input id="ticket_panel_image" placeholder="https://..."></div>
-<div class="field"><label>نص زر فتح التكت</label><input id="ticket_button_label"></div>
-<div class="field"><label>عنوان رسالة التكت</label><input id="ticket_title"></div>
-<div class="field wide"><label>نص رسالة التكت</label><textarea id="ticket_description"></textarea></div>
-<div class="field wide"><label>صورة رسالة التكت (HTTPS)</label><input id="ticket_image" placeholder="https://..."></div>
-<div class="field"><label>لون رسالة التكت HEX</label><input id="ticket_color" placeholder="#5865F2"></div>
-</div>
-<h2 class="section">الترحيب</h2><div class="grid">
-<div class="field"><label>عنوان الترحيب</label><input id="welcome_title"></div>
-<div class="field"><label>لون الترحيب HEX</label><input id="welcome_color" placeholder="#5865F2"></div>
-<div class="field wide"><label>نص الترحيب</label><textarea id="welcome_description"></textarea></div>
-<div class="field wide"><label>صورة الترحيب (HTTPS)</label><input id="welcome_image" placeholder="https://..."></div>
-</div>
-<h2 class="section">رومات الأنظمة والرتب (IDs)</h2><div class="grid">
-<div class="field"><label>روم اللوق</label><input id="logs"></div><div class="field"><label>روم الاقتراحات</label><input id="suggestions"></div>
-<div class="field"><label>روم التقديمات</label><input id="applications"></div><div class="field"><label>روم الترحيب</label><input id="welcome"></div>
-<div class="field"><label>رتبة التلقائي</label><input id="autorole"></div><div class="field"><label>تصنيف التكتات</label><input id="ticketcategory"></div>
-<div class="field"><label>رتبة طاقم التكتات</label><input id="ticketstaff"></div>
-</div>
-<div class="actions"><button id="save">حفظ كل التعديلات</button><button class="secondary" id="publish">نشر لوحة التكتات</button></div><div class="hint">نشر لوحة التكتات يحتاج ID الروم. إعدادات الرومات والرتب تقبل IDs ديسكورد.</div><div id="status" class="status"></div>
-</section>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{color-scheme:dark;--bg:#080811;--surface:#10101d;--surface2:#151526;--surface3:#1b1a30;--line:rgba(180,165,255,.13);--text:#f7f5ff;--muted:#9995b2;--purple:#9b72ff;--purple2:#7046e8;--cyan:#5ee7df;--green:#63dfae;--shadow:0 24px 70px rgba(0,0,0,.34)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,rgba(111,65,213,.23),transparent 38%),radial-gradient(ellipse at 0% 70%,rgba(45,116,150,.09),transparent 32%),var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+button,input,textarea,select{font:inherit}button,a,select{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.layout{width:min(1440px,100%);margin:auto;padding:24px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;position:relative}
+.sidebar{position:sticky;top:24px;height:calc(100vh - 48px);min-height:650px;border:1px solid var(--line);border-radius:24px;background:rgba(15,15,27,.78);backdrop-filter:blur(22px);padding:22px 16px;display:flex;flex-direction:column;box-shadow:var(--shadow);animation:slideIn .7s cubic-bezier(.2,.8,.2,1) both}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 26px}.brand-mark{width:43px;height:43px;border-radius:15px;background:linear-gradient(140deg,#b28cff,#6741db);display:grid;place-items:center;font:700 20px 'Space Grotesk';box-shadow:0 8px 28px #8558ff55;position:relative;overflow:hidden}.brand-mark:after{content:"";position:absolute;inset:-40%;background:linear-gradient(110deg,transparent 35%,#ffffff70 50%,transparent 65%);transform:translateX(-100%);animation:shine 4s ease-in-out infinite}.brand-name{font:700 18px 'Space Grotesk';letter-spacing:-.5px}.brand-sub{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:1.3px}
+.nav-label{font-size:10px;font-weight:700;color:#77728f;letter-spacing:1.4px;padding:12px 12px 8px}.nav{display:grid;gap:5px}.nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:#aaa6c0;font-size:13px;transition:.25s ease;border:1px solid transparent}.nav a:hover,.nav a.active{color:white;background:linear-gradient(100deg,rgba(142,101,255,.18),rgba(142,101,255,.05));border-color:rgba(163,128,255,.15);transform:translateX(-3px)}.nav a.active .nav-icon{color:#c5aaff}.nav-icon{width:20px;text-align:center;font-size:16px;color:#77718f}.side-bottom{margin-top:auto}.secure-note{padding:13px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:14px;color:var(--muted);font-size:11px;line-height:1.8}.secure-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-left:7px;box-shadow:0 0 12px #63dfae}
+main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 24px;animation:rise .65s .08s both}.eyebrow{color:#b99aff;font-size:11px;font-weight:700;letter-spacing:1.5px}.page-title{font-size:clamp(23px,3vw,32px);font-weight:700;margin:5px 0 3px;letter-spacing:-.7px}.page-desc{font-size:12px;color:var(--muted)}.top-actions{display:flex;gap:9px;align-items:center}.pill{display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#ffffff06;color:#c9c4dc;font-size:11px}.pill-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
+.btn{border:0;border-radius:12px;padding:11px 17px;background:linear-gradient(120deg,#a27aff,#7448e8);color:white;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px #8053e733;transition:transform .2s,filter .2s,box-shadow .2s;min-height:42px}.btn:hover{transform:translateY(-2px);filter:brightness(1.1);box-shadow:0 12px 28px #8053e755}.btn:active{transform:translateY(0) scale(.98)}.btn.secondary{background:#211f35;border:1px solid var(--line);box-shadow:none;color:#d5d0e6}.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.hero{border:1px solid rgba(166,132,255,.2);border-radius:22px;padding:25px 27px;background:linear-gradient(115deg,rgba(115,74,214,.2),rgba(30,27,52,.72) 52%,rgba(28,61,78,.2));position:relative;overflow:hidden;box-shadow:var(--shadow);animation:rise .7s .14s both}.hero:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#8d5cff20;filter:blur(4px);left:-60px;top:-150px;animation:float 8s ease-in-out infinite}.hero:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;border:1px solid #c5aaff18;left:80px;top:-95px;box-shadow:0 0 0 25px #c5aaff08,0 0 0 50px #c5aaff05}.hero-content{position:relative;z-index:1;max-width:650px}.hero-tag{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:99px;background:#b28cff17;border:1px solid #b28cff2b;color:#d5c2ff;font-size:10px}.hero h2{font-size:22px;margin:13px 0 7px}.hero p{color:#b4afca;font-size:12px;line-height:1.9;margin:0;max-width:520px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:17px 0 22px}.stat{padding:15px 17px;border-radius:17px;border:1px solid var(--line);background:linear-gradient(145deg,#141426,#10101b);display:flex;align-items:center;gap:12px;animation:rise .6s both}.stat:nth-child(2){animation-delay:.08s}.stat:nth-child(3){animation-delay:.16s}.stat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#9c72ff1a;color:#c3a7ff;font-size:17px}.stat strong{display:block;font:600 15px 'Space Grotesk';direction:ltr;text-align:right}.stat small{color:var(--muted);font-size:10px}
+#app{display:none}.content{display:grid;gap:17px}.panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(21,21,38,.94),rgba(14,14,25,.96));padding:21px;box-shadow:0 15px 40px #0002;scroll-margin-top:20px;animation:rise .55s both}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.panel-title{display:flex;align-items:center;gap:11px}.panel-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#9b72ff18;color:#c7adff;font-size:16px}.panel h2{font-size:15px;margin:0}.panel-sub{font-size:10px;color:var(--muted);margin-top:3px}.count{font:600 10px 'Space Grotesk';color:#827b9e;background:#ffffff08;padding:5px 8px;border-radius:7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.wide{grid-column:1/-1}label{font-size:11px;color:#c8c3d8;font-weight:600}input,textarea,select{width:100%;min-width:0;border:1px solid #302d48;background:#0b0b16;color:#f5f2ff;border-radius:11px;padding:11px 12px;outline:none;font-size:12px;transition:border .2s,box-shadow .2s,background .2s}input:hover,textarea:hover,select:hover{border-color:#554775}input:focus,textarea:focus,select:focus{border-color:#9a72ff;box-shadow:0 0 0 3px #9a72ff1c;background:#10101e}input::placeholder,textarea::placeholder{color:#625e76}textarea{min-height:82px;resize:vertical;line-height:1.7}select{cursor:pointer}option{background:#151526}.hint{font-size:10px;color:#89849e;line-height:1.8;margin-top:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px;padding-top:17px;border-top:1px solid var(--line)}.status{min-height:20px;margin-top:11px;color:#bca4ff;font-size:11px}.status.error{color:#ff8f9d}.status.success{color:#76e4b7}
+.login-card{max-width:600px;margin:80px auto;text-align:center;padding:42px 25px;border:1px solid var(--line);border-radius:24px;background:#131322e8;box-shadow:var(--shadow)}.login-logo{width:65px;height:65px;border-radius:21px;margin:0 auto 20px;display:grid;place-items:center;background:linear-gradient(140deg,#b28cff,#6741db);font:700 28px 'Space Grotesk';box-shadow:0 12px 35px #8558ff55}.login-card h2{margin:0 0 8px;font-size:23px}.login-card p{color:var(--muted);font-size:12px;line-height:1.9;margin:0 auto 23px;max-width:400px}.footer{text-align:center;color:#68647b;font-size:10px;padding:24px 0 10px}.toast{position:fixed;bottom:24px;left:24px;z-index:20;max-width:min(420px,calc(100vw - 48px));padding:13px 17px;border:1px solid #a68aff44;border-radius:13px;background:#19162a;box-shadow:var(--shadow);font-size:12px;color:#e7ddff;opacity:0;transform:translateY(15px);pointer-events:none;transition:.3s}.toast.show{opacity:1;transform:translateY(0)}
+.reveal{opacity:0;transform:translateY(15px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}.reveal.visible{opacity:1;transform:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@keyframes slideIn{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:none}}@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-22px,18px)}}@keyframes shine{0%,65%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@media(max-width:1000px){.layout{grid-template-columns:210px minmax(0,1fr);padding:15px;gap:15px}.sidebar{padding:17px 11px}.stats{gap:9px}.stat{padding:12px}}
+@media(max-width:760px){.layout{display:block;padding:12px}.sidebar{position:relative;top:auto;height:auto;min-height:0;margin-bottom:16px;padding:12px;border-radius:17px}.brand{padding:2px 5px 10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex-shrink:0;padding:9px 11px;font-size:11px}.nav-icon{width:auto}.topbar{align-items:flex-start;margin:10px 2px 17px}.top-actions .pill{display:none}.hero{padding:20px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.panel{padding:16px}.login-card{margin:35px auto}.page-desc{max-width:250px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.top-actions .btn{padding:9px 11px;font-size:10px}.hero h2{font-size:19px}.actions .btn{flex:1}.panel-head{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">ALI SYSTEM</div><div class="brand-sub">CONTROL CENTER</div></div></div>
+  <div class="nav-label">القائمة الرئيسية</div>
+  <nav class="nav">
+    <a class="active" href="#overview"><span class="nav-icon">◈</span>نظرة عامة</a>
+    <a href="#bot"><span class="nav-icon">⌘</span>إعدادات البوت</a>
+    <a href="#tickets"><span class="nav-icon">▣</span>نظام التكتات</a>
+    <a href="#welcome-section"><span class="nav-icon">✦</span>الترحيب</a>
+    <a href="#channels"><span class="nav-icon">⚙</span>الرومات والرتب</a>
+  </nav>
+  <div class="side-bottom"><div class="secure-note"><span class="secure-dot"></span>جلسة محمية<br>إعداداتك محفوظة على قاعدة بيانات البوت.</div></div>
+</aside>
+<main>
+  <header class="topbar">
+    <div><div class="eyebrow">ALI SYSTEM / DASHBOARD</div><h1 class="page-title">مركز التحكم</h1><div class="page-desc">تحكم بإعدادات بوتك من مكان واحد.</div></div>
+    <div class="top-actions"><div class="pill"><span class="pill-dot"></span>النظام جاهز</div><a id="login" class="btn" href="/auth/discord">↗ تسجيل الدخول</a><a id="logout" class="btn secondary" href="/logout" style="display:none">تسجيل خروج</a></div>
+  </header>
+  <section id="login-view" class="login-card">
+    <div class="login-logo">A</div><h2>حيّاك في Ali System</h2><p>سجّل دخولك بحساب ديسكورد المالك عشان تفتح لوحة التحكم وتدير إعدادات البوت.</p><a class="btn" href="/auth/discord">تسجيل الدخول باستخدام Discord ↗</a>
+  </section>
+  <div id="app">
+    <section class="hero" id="overview">
+      <div class="hero-content"><span class="hero-tag"><span class="pill-dot"></span> لوحة الإدارة الخاصة</span><h2>كل شيء تحت سيطرتك.</h2><p>خصص تجربة سيرفرك، عدّل رسائل الترحيب والتكتات، واضبط الرومات والرتب. اختر السيرفر وابدأ التعديل.</p></div>
+    </section>
+    <div class="stats">
+      <div class="stat"><div class="stat-icon">◉</div><div><strong id="guild-count">—</strong><small>السيرفرات المتاحة</small></div></div>
+      <div class="stat"><div class="stat-icon">✦</div><div><strong>OWNER</strong><small>صلاحية مالك اللوحة</small></div></div>
+      <div class="stat"><div class="stat-icon">⌁</div><div><strong>LIVE</strong><small>إعدادات مباشرة</small></div></div>
+    </div>
+    <div class="content">
+      <section class="panel reveal" id="bot">
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⌘</div><div><h2>إعدادات البوت</h2><div class="panel-sub">الاسم والحالة والنشاط الظاهر للأعضاء</div></div></div><span class="count">01 / BOT</span></div>
+        <div class="field"><label for="guild">السيرفر المستهدف</label><select id="guild"><option value="">جاري تحميل السيرفرات...</option></select></div>
+        <div class="grid" style="margin-top:14px">
+          <div class="field"><label for="activity_text">نص النشاط</label><input id="activity_text" placeholder="مثال: Ali System | /help"></div>
+          <div class="field"><label for="activity_type">نوع النشاط</label><select id="activity_type"><option value="Playing">Playing</option><option value="Listening">Listening</option><option value="Watching">Watching</option><option value="Competing">Competing</option></select></div>
+          <div class="field"><label for="activity_status">حالة البوت</label><select id="activity_status"><option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do Not Disturb</option><option value="invisible">Invisible</option></select></div>
+        </div>
+      </section>
+      <section class="panel reveal" id="tickets">
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">▣</div><div><h2>نظام التكتات</h2><div class="panel-sub">خصص لوحة فتح التذاكر والرسالة داخل التكت</div></div></div><span class="count">02 / TICKETS</span></div>
+        <div class="grid">
+          <div class="field"><label for="ticket_panel_title">عنوان لوحة التكت</label><input id="ticket_panel_title" placeholder="الدعم الفني"></div>
+          <div class="field"><label for="ticket_panel_color">لون اللوحة HEX</label><input id="ticket_panel_color" placeholder="#5865F2"></div>
+          <div class="field wide"><label for="ticket_panel_description">وصف لوحة التكت</label><textarea id="ticket_panel_description" placeholder="اكتب وصف واضح للأعضاء..."></textarea></div>
+          <div class="field wide"><label for="ticket_panel_image">رابط صورة اللوحة HTTPS</label><input id="ticket_panel_image" placeholder="https://example.com/image.png"></div>
+          <div class="field"><label for="ticket_button_label">نص زر فتح التكت</label><input id="ticket_button_label" placeholder="افتح تذكرة"></div>
+          <div class="field"><label for="ticket_title">عنوان رسالة التكت</label><input id="ticket_title" placeholder="تذكرتك مفتوحة"></div>
+          <div class="field wide"><label for="ticket_description">نص رسالة التكت</label><textarea id="ticket_description" placeholder="كيف نقدر نساعدك؟"></textarea></div>
+          <div class="field wide"><label for="ticket_image">صورة رسالة التكت HTTPS</label><input id="ticket_image" placeholder="https://example.com/image.png"></div>
+          <div class="field"><label for="ticket_color">لون رسالة التكت HEX</label><input id="ticket_color" placeholder="#5865F2"></div>
+        </div>
+      </section>
+      <section class="panel reveal" id="welcome-section">
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>نظام الترحيب</h2><div class="panel-sub">خلّ دخول الأعضاء يطلع بالشكل اللي تبيه</div></div></div><span class="count">03 / WELCOME</span></div>
+        <div class="grid">
+          <div class="field"><label for="welcome_title">عنوان الترحيب</label><input id="welcome_title" placeholder="يا هلا والله!"></div>
+          <div class="field"><label for="welcome_color">لون الترحيب HEX</label><input id="welcome_color" placeholder="#5865F2"></div>
+          <div class="field wide"><label for="welcome_description">نص الترحيب</label><textarea id="welcome_description" placeholder="رحّب بالعضو الجديد..."></textarea></div>
+          <div class="field wide"><label for="welcome_image">صورة الترحيب HTTPS</label><input id="welcome_image" placeholder="https://example.com/image.png"></div>
+        </div>
+      </section>
+      <section class="panel reveal" id="channels">
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⚙</div><div><h2>الرومات والرتب</h2><div class="panel-sub">اربط أنظمة البوت بالرومات والرتب المناسبة</div></div></div><span class="count">04 / SETUP</span></div>
+        <div class="grid">
+          <div class="field"><label for="logs">ID روم اللوق</label><input id="logs" inputmode="numeric" placeholder="Channel ID"></div>
+          <div class="field"><label for="suggestions">ID روم الاقتراحات</label><input id="suggestions" inputmode="numeric" placeholder="Channel ID"></div>
+          <div class="field"><label for="applications">ID روم التقديمات</label><input id="applications" inputmode="numeric" placeholder="Channel ID"></div>
+          <div class="field"><label for="welcome">ID روم الترحيب</label><input id="welcome" inputmode="numeric" placeholder="Channel ID"></div>
+          <div class="field"><label for="autorole">ID الرتبة التلقائية</label><input id="autorole" inputmode="numeric" placeholder="Role ID"></div>
+          <div class="field"><label for="ticketcategory">ID تصنيف التكتات</label><input id="ticketcategory" inputmode="numeric" placeholder="Category ID"></div>
+          <div class="field"><label for="ticketstaff">ID رتبة طاقم التكتات</label><input id="ticketstaff" inputmode="numeric" placeholder="Role ID"></div>
+        </div>
+        <div class="hint">تقدر تجيب الـ ID من ديسكورد بعد تفعيل وضع المطور. تأكد إن البوت عنده صلاحيات الوصول للروم أو الرتبة.</div>
+      </section>
+      <section class="panel reveal">
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✓</div><div><h2>حفظ ونشر</h2><div class="panel-sub">احفظ إعدادات السيرفر أو انشر لوحة التكتات</div></div></div></div>
+        <div class="actions"><button class="btn" id="save">حفظ كل التعديلات <span>↗</span></button><button class="btn secondary" id="publish">نشر لوحة التكتات</button></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+  <footer class="footer">ALI SYSTEM · CONTROL CENTER</footer>
 </main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 const ids=['activity_text','activity_type','activity_status','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff'];
-const $=id=>document.getElementById(id);let guildId='';
-async function api(url,options={}){const r=await fetch(url,{...options,headers:{'content-type':'application/json',...(options.headers||{})}});const data=await r.json();if(!r.ok)throw new Error(data.error||'صار خطأ');return data}
-async function boot(){try{const data=await api('/api/state');$('login').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('guild').innerHTML=data.guilds.map(g=>'<option value="'+g.id+'">'+g.name.replace(/[<>&"]/g,'')+'</option>').join('');if(data.guilds.length){guildId=data.guilds[0].id;await load()}else $('status').textContent='البوت مو موجود بأي سيرفر.'}catch(e){$('status').textContent=e.message}}
-async function load(){guildId=$('guild').value;const {settings}=await api('/api/settings?guild='+encodeURIComponent(guildId));for(const id of ids)$(id).value=settings[id]||''}
-$('guild').addEventListener('change',()=>load().catch(e=>$('status').textContent=e.message));
-$('save').addEventListener('click',async()=>{try{const settings={};for(const id of ids)settings[id]=$(id).value.trim();const result=await api('/api/settings',{method:'POST',body:JSON.stringify({guildId,settings})});$('status').textContent=result.message+' إذا عدلت إعدادات الرومات والرتب تأكد من الـ IDs.'}catch(e){$('status').textContent=e.message}});
-$('publish').addEventListener('click',async()=>{const channelId=prompt('حط ID روم نشر لوحة التكتات:');if(!channelId)return;try{const result=await api('/api/publish-ticket',{method:'POST',body:JSON.stringify({guildId,channelId})});$('status').textContent='تم نشر اللوحة: '+result.url}catch(e){$('status').textContent=e.message}});
+const $=id=>document.getElementById(id);let guildId='',toastTimer;
+function notify(message,error=false){const el=$('toast');el.textContent=message;el.style.borderColor=error?'#ff829044':'#a68aff44';el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
+function setStatus(message,type=''){const el=$('status');el.textContent=message;el.className='status '+type}
+async function api(url,options={}){const r=await fetch(url,{...options,headers:{'content-type':'application/json',...(options.headers||{})}});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||'صار خطأ، حاول مرة ثانية');return data}
+function safeText(value){return String(value).replace(/[<>&"]/g,'')}
+async function boot(){try{const data=await api('/api/state');$('login').style.display='none';$('logout').style.display='inline-flex';$('login-view').style.display='none';$('app').style.display='block';$('guild-count').textContent=data.guilds.length;const select=$('guild');select.innerHTML=data.guilds.map(g=>'<option value="'+safeText(g.id)+'">'+safeText(g.name)+'</option>').join('');if(data.guilds.length){guildId=data.guilds[0].id;await load()}else setStatus('البوت مو موجود بأي سيرفر.','error');initReveal()}catch(e){$('login-view').style.display='block';$('login').style.display='inline-flex';setStatus(e.message,'error')}}
+async function load(){guildId=$('guild').value;const {settings}=await api('/api/settings?guild='+encodeURIComponent(guildId));for(const id of ids)$(id).value=settings[id]||'';setStatus('تم تحميل إعدادات السيرفر.','success')}
+$('guild').addEventListener('change',()=>load().catch(e=>setStatus(e.message,'error')));
+$('save').addEventListener('click',async()=>{const button=$('save');button.disabled=true;button.textContent='جاري الحفظ...';try{const settings={};for(const id of ids)settings[id]=$(id).value.trim();const result=await api('/api/settings',{method:'POST',body:JSON.stringify({guildId,settings})});setStatus(result.message+' تأكد من صحة IDs الرومات والرتب.','success');notify('تم حفظ إعدادات السيرفر بنجاح ✓')}catch(e){setStatus(e.message,'error');notify(e.message,true)}finally{button.disabled=false;button.innerHTML='حفظ كل التعديلات <span>↗</span>'}});
+$('publish').addEventListener('click',async()=>{const channelId=prompt('حط ID روم نشر لوحة التكتات:');if(!channelId)return;const button=$('publish');button.disabled=true;button.textContent='جاري النشر...';try{const result=await api('/api/publish-ticket',{method:'POST',body:JSON.stringify({guildId,channelId})});setStatus('تم نشر لوحة التكتات بنجاح.','success');notify('اننشرت لوحة التكتات ✓');if(result.url)window.open(result.url,'_blank','noopener')}catch(e){setStatus(e.message,'error');notify(e.message,true)}finally{button.disabled=false;button.textContent='نشر لوحة التكتات'}});
+function initReveal(){const items=document.querySelectorAll('.reveal');if(!('IntersectionObserver'in window)){items.forEach(x=>x.classList.add('visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08});items.forEach(x=>observer.observe(x))}
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
 boot();
-</script></body></html>
+</script>
+</body>
+</html>
