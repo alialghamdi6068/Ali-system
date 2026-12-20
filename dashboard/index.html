@@ -78,12 +78,15 @@ input:focus,textarea:focus,select:focus{border-color:#ad8aff;box-shadow:0 0 0 4p
 
 .preview-wrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.preview-label,.activity-head{font-size:11px;color:#c8b8f5;font-weight:700;margin-bottom:10px}.ticket-preview{max-width:560px;border:1px solid #3b315a;border-radius:15px;overflow:hidden;background:#11111d;display:flex;min-height:130px}.preview-accent{width:4px;background:#5865f2}.preview-body{padding:16px;flex:1;min-width:0}.preview-title{font-size:15px;font-weight:700;margin-bottom:7px}.preview-description{font-size:11px;color:#aaa5bd;white-space:pre-wrap;line-height:1.8}.preview-body img{display:block;max-width:100%;max-height:140px;object-fit:cover;border-radius:9px;margin-top:10px}.preview-button{display:inline-flex;margin-top:13px;padding:8px 13px;border-radius:8px;background:#5865f2;color:white;font-size:10px;font-weight:700}.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{padding:14px;border:1px solid var(--line);border-radius:13px;background:#0c0c18}.metric span{display:block;font-size:10px;color:var(--muted)}.metric strong{display:block;margin-top:7px;font:700 20px 'Space Grotesk';color:#e5d9ff}.activity-head{margin-top:20px}.activity-feed{display:grid;gap:8px}.activity-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#ffffff04}.activity-row strong{font-size:11px;display:block}.activity-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.activity-row time{font:10px 'Space Grotesk';color:#aaa1c7;white-space:nowrap}.empty-state{padding:15px;text-align:center;color:var(--muted);font-size:11px}.dirty-state{font-size:10px;color:var(--muted);margin-inline-start:auto}.dirty-state.unsaved{color:#ffcf78}.dirty-state.saved{color:var(--green)}#publish-channel{max-width:250px}@media(max-width:760px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket-preview{max-width:100%}#publish-channel{max-width:none;flex:1;min-width:100%}.activity-row{align-items:flex-start}.activity-row time{font-size:9px}}
 .header-guild-picker{width:auto;min-width:180px;max-width:240px;padding:9px 12px;border-radius:999px;font-size:11px;background:#171528;border-color:var(--line)}.profile-meta #bot-presence{color:var(--green)}@media(max-width:760px){.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;flex-wrap:wrap}.header-guild-picker{flex:1;min-width:150px;max-width:none}.profile-card{min-width:0;flex:1}}
+
+/* Android app polish */
+.brand-mark img,.login-logo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}.brand-mark{background:#090914}.login-logo{padding:0;background:#090914}.brand-mark:after{z-index:2;pointer-events:none}.login-logo:after{content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%);animation:shine 5s ease-in-out infinite}.login-logo{overflow:hidden}.layout{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}.toast{bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px))}.btn,.nav a,.install-app{-webkit-user-select:none;user-select:none;touch-action:manipulation}.brand-mark img{transition:transform .35s cubic-bezier(.2,.8,.2,1)}.brand:hover .brand-mark img{transform:scale(1.08)}@media(max-width:760px){.layout{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}.sidebar{padding-top:10px}.brand-mark{width:39px;height:39px;border-radius:13px}.brand-sub{font-size:9px;letter-spacing:1px}.topbar{gap:8px}.page-title{letter-spacing:-.3px}.install-app{min-height:44px}}@media(prefers-reduced-motion:reduce){.login-logo:after{animation:none}}
 </style>
 </head>
 <body>
 <div class="layout">
 <aside class="sidebar">
-  <div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">Ali System</div><div class="brand-sub">Control center</div></div></div>
+  <div class="brand"><div class="brand-mark"><img src="/app-icon.svg" alt="" /></div><div><div class="brand-name">Ali Studio</div><div class="brand-sub">ANDROID CONTROL APP</div></div></div>
   <div class="nav-label">القائمة الرئيسية</div>
   <nav class="nav">
     <a class="active" href="#overview"><span class="nav-icon">◈</span>نظرة عامة</a>
@@ -104,7 +107,7 @@ input:focus,textarea:focus,select:focus{border-color:#ad8aff;box-shadow:0 0 0 4p
 <div class="top-actions"><button class="btn secondary install-app" id="install-app" type="button">تثبيت التطبيق <span>↗</span></button><div class="pill" id="bot-status"><span class="pill-dot" id="bot-status-dot"></span><span id="bot-status-label">جاري التحقق من البوت...</span></div><select id="guild" class="header-guild-picker" aria-label="اختر السيرفر" style="display:none"><option value="">اختر السيرفر</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>مدير اللوحة</span><span id="profile-guilds">0 سيرفر</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">تسجيل خروج</a></div>
   </header>
   <section id="login-view" class="login-card">
-    <div class="login-logo">A</div><h2>حيّاك في Ali System</h2><p>سجّل دخولك بالحساب المصرّح له عشان تفتح لوحة التحكم وتدير إعدادات البوت.</p><a class="btn" href="/auth/discord">تسجيل الدخول باستخدام Discord ↗</a>
+    <div class="login-logo"><img src="/app-icon.svg" alt="" /></div><h2>حيّاك في Ali Studio</h2><p>سجّل دخولك بالحساب المصرّح له عشان تفتح لوحة التحكم وتدير إعدادات البوت.</p><a class="btn" href="/auth/discord">تسجيل الدخول باستخدام Discord ↗</a>
   </section>
   <div id="app">
     <section class="hero" id="overview">
@@ -207,7 +210,7 @@ input:focus,textarea:focus,select:focus{border-color:#ad8aff;box-shadow:0 0 0 4p
       </section>
     </div>
   </div>
-  <footer class="footer">Ali System · Control center</footer>
+  <footer class="footer">Ali Studio · Private control center</footer>
 </main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

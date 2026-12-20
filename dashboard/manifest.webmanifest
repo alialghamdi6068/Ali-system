@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Ali Studio",
   "short_name": "Ali Studio",
-  "description": "Ali Studio Discord Bot Control Center",
+  "description": "Ali Studio — Android Discord Bot Control Center",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
@@ -16,7 +16,7 @@
       "src": "/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
