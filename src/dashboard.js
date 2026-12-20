@@ -31,7 +31,7 @@ function readBody(req) {
   });
 }
 function safeColor(value) { return /^#?[0-9a-fA-F]{6}$/.test(String(value||'')); }
-function validImage(value) { return !value || (/^https:\/\/.{8,}/i.test(value) && value.length<=500); }
+function validImage(value) { return !value || (/^https?:\/\/.{8,}/i.test(value) && value.length<=500); }
 
 async function startDashboard({client, get, set, applySettings=()=>{}, logger=console}) {
   const port = Number(process.env.DASHBOARD_PORT || 3000);
