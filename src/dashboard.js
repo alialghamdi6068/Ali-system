@@ -149,6 +149,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
     if(req.method==='POST' && url.pathname==='/api/moderation') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       try {
+        if(configuration?.getGlobal('moderation_enabled')==='false')return send(res,403,{error:'نظام الإشراف متوقف من إعدادات البوت.'});
         const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         const result=await executeModerationAction({guild,action:body.action,userId:body.userId,channelId:body.channelId,roleId:body.roleId,minutes:body.minutes,amount:body.amount,seconds:body.seconds,reason:body.reason});
@@ -355,6 +356,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
     }
     if(req.method==='POST' && url.pathname==='/api/publish-embed') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(configuration?.getGlobal('embed_enabled')==='false')return send(res,403,{error:'مصمم الإيمبد متوقف من إعدادات البوت.'});
       try {
         const body=await readBody(req),guild=client.guilds.cache.get(String(body.guildId||'')),channel=await client.channels.fetch(String(body.channelId||'')).catch(()=>null);
         const title=String(body.title||'').trim(),description=String(body.description||'').trim(),color=String(body.color||'#5865F2'),image=String(body.image||'').trim();
@@ -372,6 +374,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
     }
     if(req.method==='POST' && url.pathname==='/api/publish-ticket') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(configuration?.getGlobal('tickets_enabled')==='false')return send(res,403,{error:'نظام التكتات متوقف من إعدادات البوت.'});
       try {
         const body=await readBody(req),guild=client.guilds.cache.get(String(body.guildId||'')),channel=await client.channels.fetch(String(body.channelId||'')).catch(()=>null);
         if(!guild || !channel || channel.guildId!==guild.id || !channel.isTextBased())return send(res,404,{error:'الروم غير موجود أو مو تابع للسيرفر.'});
