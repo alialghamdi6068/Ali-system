@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090914">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/app-icon.svg">
 <title>Ali Studio — Control Center</title>
 <style>
@@ -29,7 +27,7 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
 @media(max-width:1000px){.layout{grid-template-columns:210px minmax(0,1fr);padding:15px;gap:15px}.sidebar{padding:17px 11px}.stats{gap:9px}.stat{padding:12px}}
 @media(max-width:760px){.layout{display:block;padding:12px}.sidebar{position:relative;top:auto;height:auto;min-height:0;margin-bottom:16px;padding:12px;border-radius:17px}.brand{padding:2px 5px 10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex-shrink:0;padding:9px 11px;font-size:11px}.nav-icon{width:auto}.topbar{align-items:flex-start;margin:10px 2px 17px}.top-actions .pill{display:none}.hero{padding:20px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.panel{padding:16px}.login-card{margin:35px auto}.page-desc{max-width:250px}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.top-actions .btn{padding:9px 11px;font-size:10px}.hero h2{font-size:19px}.actions .btn{flex:1}.panel-head{align-items:flex-start}}
-.install-app{border-color:#a98aff55;background:linear-gradient(120deg,#7046e8aa,#34245eaa);box-shadow:0 8px 24px #7046e822;transition:transform .22s ease,box-shadow .22s ease}.install-app:hover{transform:translateY(-2px);box-shadow:0 12px 30px #7046e844}.install-app span{margin-inline-start:7px}.nav a{transition:transform .2s ease,background .2s ease,border-color .2s ease}.nav a:hover{transform:translateX(-3px)}.panel,.stat,.metric,.activity-row,.ticket-preview{transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}.panel:hover{border-color:#a98aff35;box-shadow:0 18px 55px #0003}.btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}.btn:active{transform:scale(.97)}input:focus,textarea:focus,select:focus{outline:none;border-color:#a98affaa!important;box-shadow:0 0 0 3px #9b72ff20}.image-preview{animation:fadeIn .25s ease both}@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}@media(max-width:760px){.install-app{order:3;flex:1}.nav a:active{transform:scale(.97)}}
+.nav a{transition:transform .2s ease,background .2s ease,border-color .2s ease}.nav a:hover{transform:translateX(-3px)}.panel,.stat,.metric,.activity-row,.ticket-preview{transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}.panel:hover{border-color:#a98aff35;box-shadow:0 18px 55px #0003}.btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}.btn:active{transform:scale(.97)}input:focus,textarea:focus,select:focus{outline:none;border-color:#a98affaa!important;box-shadow:0 0 0 3px #9b72ff20}.image-preview{animation:fadeIn .25s ease both}@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}@media(max-width:760px){.nav a:active{transform:scale(.97)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 
 /* Premium visual pass */
@@ -80,7 +78,23 @@ input:focus,textarea:focus,select:focus{border-color:#ad8aff;box-shadow:0 0 0 4p
 .header-guild-picker{width:auto;min-width:180px;max-width:240px;padding:9px 12px;border-radius:999px;font-size:11px;background:#171528;border-color:var(--line)}.profile-meta #bot-presence{color:var(--green)}@media(max-width:760px){.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;flex-wrap:wrap}.header-guild-picker{flex:1;min-width:150px;max-width:none}.profile-card{min-width:0;flex:1}}
 
 /* Android app polish */
-.brand-mark img,.login-logo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}.brand-mark{background:#090914}.login-logo{padding:0;background:#090914}.brand-mark:after{z-index:2;pointer-events:none}.login-logo:after{content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%);animation:shine 5s ease-in-out infinite}.login-logo{overflow:hidden}.layout{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}.toast{bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px))}.btn,.nav a,.install-app{-webkit-user-select:none;user-select:none;touch-action:manipulation}.brand-mark img{transition:transform .35s cubic-bezier(.2,.8,.2,1)}.brand:hover .brand-mark img{transform:scale(1.08)}@media(max-width:760px){.layout{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}.sidebar{padding-top:10px}.brand-mark{width:39px;height:39px;border-radius:13px}.brand-sub{font-size:9px;letter-spacing:1px}.topbar{gap:8px}.page-title{letter-spacing:-.3px}.install-app{min-height:44px}}@media(prefers-reduced-motion:reduce){.login-logo:after{animation:none}}
+.brand-mark img,.login-logo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}.brand-mark{background:#090914}.login-logo{padding:0;background:#090914}.brand-mark:after{z-index:2;pointer-events:none}.login-logo:after{content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%);animation:shine 5s ease-in-out infinite}.login-logo{overflow:hidden}.layout{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}.toast{bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px))}.btn,.nav a,.brand-mark img{transition:transform .35s cubic-bezier(.2,.8,.2,1)}.brand:hover .brand-mark img{transform:scale(1.08)}@media(max-width:760px){.layout{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}.sidebar{padding-top:10px}.brand-mark{width:39px;height:39px;border-radius:13px}.brand-sub{font-size:9px;letter-spacing:1px}.topbar{gap:8px}.page-title{letter-spacing:-.3px}}@media(prefers-reduced-motion:reduce){.login-logo:after{animation:none}}
+
+/* Smooth searchable dropdowns */
+select.native-select-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.smart-select{position:relative;width:100%;min-width:0;z-index:2}.smart-select.open{z-index:30}
+.smart-select-trigger{width:100%;min-height:46px;padding:10px 13px;border:1px solid #393451;border-radius:12px;background:linear-gradient(145deg,#121120,#0b0b16);color:#f4f0ff;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s,transform .18s}
+.smart-select-trigger:hover,.smart-select.open .smart-select-trigger{border-color:#a98aff;background:#151226;box-shadow:0 0 0 3px #9b72ff18}
+.smart-select-trigger:active{transform:scale(.995)}.smart-select-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.smart-select-arrow{flex:none;color:#bba5ff;font-size:13px;transition:transform .2s}.smart-select.open .smart-select-arrow{transform:rotate(180deg)}
+.smart-select-menu{position:absolute;top:calc(100% + 8px);inset-inline:0;z-index:50;padding:8px;border:1px solid #51436f;border-radius:14px;background:rgba(17,16,31,.98);box-shadow:0 18px 55px #0009,0 0 0 1px #ffffff08;backdrop-filter:blur(22px);opacity:0;visibility:hidden;transform:translateY(-7px) scale(.985);transform-origin:top;transition:opacity .16s ease,transform .18s ease,visibility .18s;max-height:min(310px,48vh);display:flex;flex-direction:column;overflow:hidden}
+.smart-select.open .smart-select-menu{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.smart-select-search{width:100%;min-height:39px;padding:9px 11px;margin-bottom:7px;border-radius:9px;background:#090914;border:1px solid #393451;font-size:11px;flex:none}
+.smart-select-options{overflow:auto;overscroll-behavior:contain;display:grid;gap:3px;scrollbar-width:thin}
+.smart-select-option{width:100%;min-height:39px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:#c9c3dc;text-align:right;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background .14s,color .14s}
+.smart-select-option:hover,.smart-select-option:focus-visible{outline:0;background:#9b72ff20;color:#fff}.smart-select-option[aria-selected="true"]{background:linear-gradient(100deg,#8e65ff30,#8e65ff10);color:#e5d8ff}.smart-select-option[aria-selected="true"]:after{content:"✓";color:#b99aff;font-weight:700}
+.smart-select-empty{padding:14px 9px;text-align:center;color:#8e88a5;font-size:11px}
+@media(max-width:760px){.smart-select-menu{max-height:min(270px,42vh)}.smart-select-trigger{min-height:46px}}
+@media(prefers-reduced-motion:reduce){.smart-select-menu,.smart-select-arrow,.smart-select-trigger,.smart-select-option{transition:none!important}}
 </style>
 </head>
 <body>
@@ -104,7 +118,7 @@ input:focus,textarea:focus,select:focus{border-color:#ad8aff;box-shadow:0 0 0 4p
 <main>
   <header class="topbar">
     <div><div class="eyebrow">Ali System / Dashboard</div><h1 class="page-title">مركز التحكم</h1><div class="page-desc">تحكم بإعدادات بوتك من مكان واحد.</div></div>
-<div class="top-actions"><button class="btn secondary install-app" id="install-app" type="button">تثبيت التطبيق <span>↗</span></button><div class="pill" id="bot-status"><span class="pill-dot" id="bot-status-dot"></span><span id="bot-status-label">جاري التحقق من البوت...</span></div><select id="guild" class="header-guild-picker" aria-label="اختر السيرفر" style="display:none"><option value="">اختر السيرفر</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>مدير اللوحة</span><span id="profile-guilds">0 سيرفر</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">تسجيل خروج</a></div>
+<div class="top-actions"><div class="pill" id="bot-status"><span class="pill-dot" id="bot-status-dot"></span><span id="bot-status-label">جاري التحقق من البوت...</span></div><select id="guild" class="header-guild-picker" aria-label="اختر السيرفر" style="display:none"><option value="">اختر السيرفر</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>مدير اللوحة</span><span id="profile-guilds">0 سيرفر</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">تسجيل خروج</a></div>
   </header>
   <section id="login-view" class="login-card">
     <div class="login-logo"><img src="/app-icon.svg" alt="" /></div><h2>حيّاك في Ali Studio</h2><p>سجّل دخولك بالحساب المصرّح له عشان تفتح لوحة التحكم وتدير إعدادات البوت.</p><a class="btn" href="/auth/discord">تسجيل الدخول باستخدام Discord ↗</a>
@@ -248,12 +262,46 @@ window.addEventListener('beforeunload',event=>{if(ids.some(id=>($(id)?.value.tri
 function initReveal(){const items=document.querySelectorAll('.reveal');if(!('IntersectionObserver'in window)){items.forEach(x=>x.classList.add('visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08});items.forEach(x=>observer.observe(x))}
 const navLinks=[...document.querySelectorAll('.nav a')];navLinks.forEach(a=>a.addEventListener('click',()=>{navLinks.forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
 if('IntersectionObserver'in window){const sectionObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;navLinks.forEach(a=>a.classList.toggle('active',a.hash==='#'+visible.target.id))},{rootMargin:'-18% 0px -65% 0px',threshold:[0,.1,.25,.5]});['overview','bot','tickets','moderation','embed-editor','welcome-section','channels','analytics','history-backups'].forEach(id=>{const section=$(id);if(section)sectionObserver.observe(section)})}
-let deferredInstallPrompt=null;
-const installButton=$('install-app');
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.style.display='inline-flex'});
-window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.textContent='التطبيق مثبت ✓';installButton.disabled=true});
-installButton.addEventListener('click',async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice.outcome==='accepted')installButton.textContent='جاري التثبيت...';return}notify('لتثبيت Ali Studio على أندرويد: افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».')});
-if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));
+
+
+/* Native selects remain the source of truth; this layer adds smooth searchable menus. */
+function enhanceSelect(select){
+ if(select.dataset.smartReady)return;
+ select.dataset.smartReady='1';select.classList.add('native-select-source');
+ const wrap=document.createElement('div');wrap.className='smart-select';wrap.dataset.for=select.id||'select';
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='smart-select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+ const value=document.createElement('span');value.className='smart-select-value';
+ const arrow=document.createElement('span');arrow.className='smart-select-arrow';arrow.textContent='⌄';trigger.append(value,arrow);
+ const menu=document.createElement('div');menu.className='smart-select-menu';
+ const search=document.createElement('input');search.className='smart-select-search';search.type='search';search.placeholder='ابحث بالاسم...';search.setAttribute('aria-label','ابحث في الخيارات');
+ const options=document.createElement('div');options.className='smart-select-options';options.setAttribute('role','listbox');menu.append(search,options);
+ select.parentNode.insertBefore(wrap,select);wrap.append(trigger,menu,select);
+ const close=()=>{wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false')};
+ const refresh=()=>{
+  const current=select.options[select.selectedIndex];value.textContent=current?.textContent||'اختر...';trigger.title=value.textContent;
+  const term=search.value.trim().toLocaleLowerCase();
+  options.replaceChildren();
+  let count=0;
+  [...select.options].forEach((option,index)=>{
+   if(option.disabled)return;
+   if(term&&!option.textContent.toLocaleLowerCase().includes(term))return;
+   count++;const item=document.createElement('button');item.type='button';item.className='smart-select-option';item.textContent=option.textContent;item.setAttribute('role','option');item.setAttribute('aria-selected',String(option.value===select.value));
+   item.addEventListener('click',()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));select.dispatchEvent(new Event('input',{bubbles:true}));refresh();close();trigger.focus()});
+   options.append(item);
+  });
+  if(!count){const empty=document.createElement('div');empty.className='smart-select-empty';empty.textContent='ما لقيت نتيجة';options.append(empty)}
+ };
+ trigger.addEventListener('click',()=>{const opening=!wrap.classList.contains('open');document.querySelectorAll('.smart-select.open').forEach(el=>{el.classList.remove('open');el.querySelector('.smart-select-trigger')?.setAttribute('aria-expanded','false')});if(opening){wrap.classList.add('open');trigger.setAttribute('aria-expanded','true');search.value='';refresh();if(select.options.length>8){search.style.display='block';search.focus()}else search.style.display='none'}});
+ search.addEventListener('input',refresh);
+ search.addEventListener('keydown',event=>{if(event.key==='Escape'){close();trigger.focus()}if(event.key==='Enter'){event.preventDefault();options.querySelector('.smart-select-option')?.click()}});
+ select.addEventListener('change',refresh);
+ new MutationObserver(refresh).observe(select,{childList:true,subtree:true,attributes:true});
+ refresh();
+}
+function initSmartSelects(){document.querySelectorAll('select').forEach(enhanceSelect)}
+document.addEventListener('click',event=>{if(!event.target.closest('.smart-select'))document.querySelectorAll('.smart-select.open').forEach(el=>{el.classList.remove('open');el.querySelector('.smart-select-trigger')?.setAttribute('aria-expanded','false')})});
+initSmartSelects();
+
 boot();
 
 </script>
