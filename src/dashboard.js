@@ -219,7 +219,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
       const guildId=url.searchParams.get('guild');
       if(!guildId || !client.guilds.cache.has(guildId))return send(res,404,{error:'السيرفر غير موجود.'});
       let items=[];
-      if(db)try{items=db.prepare('SELECT action,details,created_at FROM dashboard_audit WHERE guild=? ORDER BY id DESC LIMIT 30').all(guildId).map(item=>({action:item.action,details:JSON.parse(item.details||'[]'),timestamp:item.created_at}));}catch{}
+      if(db)try{items=db.prepare("SELECT action,details,created_at FROM dashboard_audit WHERE guild IN (?, 'global') ORDER BY id DESC LIMIT 40").all(guildId).map(item=>({action:item.action,details:JSON.parse(item.details||'[]'),timestamp:item.created_at}));}catch{}
       return send(res,200,{items});
     }
     if(req.method==='GET' && url.pathname==='/api/backups') {
