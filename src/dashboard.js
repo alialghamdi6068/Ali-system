@@ -126,6 +126,14 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
         try { giveaways=db.prepare("SELECT COUNT(*) AS active FROM giveaways WHERE guild=? AND ended=0").get(guildId)||giveaways; } catch {}
         try { recent=db.prepare("SELECT channel,owner,status,created_at,ticket_number FROM tickets WHERE guild=? ORDER BY created_at DESC LIMIT 8").all(guildId).map(t=>({title:'تذكرة رقم '+(t.ticket_number||'—'),detail:(t.status==='open'?'مفتوحة':'مغلقة')+' · <@'+t.owner+'>',channel:t.channel,timestamp:t.created_at})); } catch {}
       }
+      try {
+        const logId=get(guildId,'logs'),logChannel=logId?await client.channels.fetch(logId).catch(()=>null):null;
+        if(logChannel?.guildId===guildId && logChannel.isTextBased()) {
+          const messages=await logChannel.messages.fetch({limit:8});
+          const logItems=[...messages.values()].map(message=>({title:message.embeds[0]?.title||'نشاط البوت',detail:String(message.content||message.embeds[0]?.description||'تم تسجيل حدث في السيرفر.').slice(0,180),timestamp:message.createdTimestamp}));
+          if(logItems.length)recent=logItems;
+        }
+      } catch {}
       return send(res,200,{guild:{id:guild.id,name:guild.name,members:guild.memberCount||guild.members.cache.size,channels:guild.channels.cache.size,roles:guild.roles.cache.size},tickets:{total:Number(tickets.total||0),open:Number(tickets.open||0),closed:Number(tickets.closed||0)},suggestions:{total:Number(suggestions.total||0),pending:Number(suggestions.pending||0)},giveaways:{active:Number(giveaways.active||0)},recent});
     }
     if(req.method==='GET' && url.pathname==='/api/settings') {
