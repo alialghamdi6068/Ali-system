@@ -3,8 +3,9 @@ const {Client,GatewayIntentBits,Partials,PermissionsBitField,EmbedBuilder,Action
 const commands=require('./commands');
 const {startDashboard}=require('./dashboard');
 const fs=require('node:fs');const path=require('node:path');
-const Database=require('better-sqlite3');const {randomInt}=require('node:crypto');const {parseHexColor,pickWinners,formatTicketNumber}=require('./utils');
+const Database=require('better-sqlite3');const {randomInt,randomBytes}=require('node:crypto');const {parseHexColor,pickWinners,formatTicketNumber}=require('./utils');
 const {createTicketChannel,getTicketPermissionProblem}=require('./ticket-service');
+const {sendDirectMessages}=require('./dm-service');
 const {createConfigurationService}=require('./configuration');
 if(!process.env.DISCORD_TOKEN)throw new Error('حط DISCORD_TOKEN في ملف .env');
 const db=new Database(process.env.DATABASE_PATH||'ali-system.sqlite');db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');db.pragma('busy_timeout = 5000');
@@ -40,6 +41,7 @@ const get=(g,k)=>db.prepare('SELECT value FROM settings WHERE guild=? AND key=?'
 const set=(g,k,v)=>db.prepare('INSERT INTO settings(guild,key,value) VALUES(?,?,?) ON CONFLICT(guild,key) DO UPDATE SET value=excluded.value').run(g,k,String(v));
 const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMembers,GatewayIntentBits.GuildMessages,GatewayIntentBits.GuildModeration,GatewayIntentBits.MessageContent],partials:[Partials.Channel,Partials.Message]});
 const P=PermissionsBitField.Flags,C={main:0x5865F2,ok:0x2ECC71,bad:0xE74C3C,gold:0xF1C40F},ep={flags:MessageFlags.Ephemeral};
+const pendingDmJobs=new Map();
 const has=(i,p)=>i.memberPermissions?.has(p);
 const isStaff=i=>{const role=get(i.guildId,'ticketstaff');return has(i,P.ManageChannels)||!!(role&&(i.member?.roles?.cache?.has(role)||i.member?.roles?.includes?.(role)));};
 function makeCard(title,description,color=C.main){return new EmbedBuilder().setColor(color).setTitle(String(title).slice(0,256)).setDescription(String(description||'').slice(0,4000)).setFooter({text:'Ali System'}).setTimestamp();}
@@ -134,7 +136,19 @@ async function deleteTicket(i){const t=db.prepare('SELECT * FROM tickets WHERE c
 async function showApplicationModal(i){const modal=new ModalBuilder().setCustomId('application_submit').setTitle('تقديم على طاقم السيرفر');modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('experience').setLabel('وش خبرتك؟').setStyle(TextInputStyle.Paragraph).setRequired(true).setMaxLength(900)),new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('why').setLabel('ليش تبي تنضم للطاقم؟').setStyle(TextInputStyle.Paragraph).setRequired(true).setMaxLength(900)),new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('availability').setLabel('متى تكون متواجد؟').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(150)));return i.showModal(modal);}
 client.on('interactionCreate',async i=>{try{
 if(i.isButton()){
-if(i.customId==='ticket_open')return createTicket(i);if(i.customId==='ticket_close')return closeTicket(i);if(i.customId==='ticket_reopen')return reopenTicket(i);if(i.customId==='ticket_delete')return deleteTicket(i);
+if(i.customId.startsWith('dm_confirm:')||i.customId.startsWith('dm_cancel:')){
+  const [action,token]=i.customId.split(':');
+  const job=pendingDmJobs.get(token);
+  if(!job||job.ownerId!==i.user.id||job.guildId!==i.guildId)return replyCard(i,'انتهت صلاحية الطلب','ابدأ أمر /dm من جديد.',C.bad);
+  pendingDmJobs.delete(token);
+  if(action==='dm_cancel')return i.update({content:'تم إلغاء إرسال الرسائل الخاصة.',embeds:[],components:[]});
+  await i.deferUpdate();
+  try{
+   const result=await sendDirectMessages(job.members,job.message,{delayMs:350});
+   return i.editReply({content:'انتهى إرسال الرسائل الخاصة.\\nالمستهدفون: **'+result.total+'**\\nتم الإرسال: **'+result.sent+'**\\nتعذر الإرسال: **'+result.failed+'**',components:[],embeds:[]});
+  }catch(error){console.error('[Ali System] Role DM failed:',error);return i.editReply({content:'توقف إرسال الرسائل بسبب خطأ غير متوقع. ابدأ /dm من جديد إذا احتجت.',components:[],embeds:[]});}
+ }
+ if(i.customId==='ticket_open')return createTicket(i);if(i.customId==='ticket_close')return closeTicket(i);if(i.customId==='ticket_reopen')return reopenTicket(i);if(i.customId==='ticket_delete')return deleteTicket(i);
 if(i.customId==='giveaway_enter'){const g=db.prepare('SELECT ended FROM giveaways WHERE message_id=?').get(i.message.id);if(!g||g.ended)return replyCard(i,'انتهى القيف أواي','ما عاد تقدر تدخل السحب.',C.gold);const old=db.prepare('SELECT 1 FROM giveaway_entries WHERE message_id=? AND user_id=?').get(i.message.id,i.user.id);if(old){db.prepare('DELETE FROM giveaway_entries WHERE message_id=? AND user_id=?').run(i.message.id,i.user.id);return replyCard(i,'تم إلغاء مشاركتك','طلعناك من السحب بنجاح.',C.ok);}db.prepare('INSERT OR IGNORE INTO giveaway_entries(message_id,user_id) VALUES(?,?)').run(i.message.id,i.user.id);return replyCard(i,'تم تسجيل مشاركتك 🎉','بالتوفيق، عسى الفوز من نصيبك!',C.ok);}
 if(i.customId==='application_open')return showApplicationModal(i);
 if(i.customId==='suggest_accept'||i.customId==='suggest_reject'){if(!has(i,P.ManageGuild))return replyCard(i,'للإدارة فقط','هذي الأزرار مخصصة للإدارة.',C.bad);const s=db.prepare('SELECT * FROM suggestions WHERE message_id=?').get(i.message.id);if(!s||s.status!=='pending')return replyCard(i,'تم التعامل مع الاقتراح','سبق وتم قبول الاقتراح أو رفضه.',C.gold);const status=i.customId==='suggest_accept'?'accepted':'rejected';db.prepare('UPDATE suggestions SET status=? WHERE message_id=?').run(status,i.message.id);const e=EmbedBuilder.from(i.message.embeds[0]).setColor(status==='accepted'?C.ok:C.bad).setFooter({text:status==='accepted'?'تم قبول الاقتراح':'تم رفض الاقتراح'});await i.update({embeds:[e],components:[]});return log(i.guild,'تم تحديث اقتراح بواسطة '+i.user);}
@@ -147,7 +161,24 @@ if(i.customId==='application_submit'){const id=get(i.guildId,'applications'),ch=
 if(!i.isChatInputCommand())return;
 const name=i.commandName,g=i.guild;const need=(perm)=>{if(has(i,perm))return true;replyCard(i,'صلاحيات غير كافية','ما عندك الصلاحية المطلوبة لتنفيذ هالأمر.',C.bad).catch(()=>{});return false;};const needModeration=(perm)=>{const role=get(i.guildId,'modrole');if(has(i,perm)||(role&&(i.member?.roles?.cache?.has(role)||i.member?.roles?.includes?.(role))))return true;replyCard(i,'صلاحيات غير كافية','الأمر مخصص للمشرفين أو لمن يملك الصلاحية المطلوبة.',C.bad).catch(()=>{});return false;};
 if(name==='help'){const e=new EmbedBuilder().setColor(C.main).setTitle('Ali System | قائمة الأوامر').setDescription('**الإدارة**\n/ban • /kick • /timeout • /clear • /slowmode • /lock • /unlock • /role\n\n**الإعدادات**\n/welcome • /autorole • /logs • /config • /embed • /announce\n\n**التذاكر والمجتمع**\n/ticketpanel • /ticketdelete • /suggest • /applicationpanel • /giveaway • /reroll • /poll\n\n**المعلومات**\n/userinfo • /serverinfo • /help').setFooter({text:'Ali System | الردود بالعربي'});return i.reply({embeds:[e],...ep});}
-if(name==='dm'){if(!need(P.ManageGuild))return;const user=i.options.getUser('user'),role=i.options.getRole('role'),message=i.options.getString('message');if(Boolean(user)===Boolean(role))return replyCard(i,'حدد المستلم','اختر عضو واحد أو رتبة واحدة فقط.',C.bad);await i.deferReply({flags:MessageFlags.Ephemeral});if(user){try{await user.send({content:message,allowedMentions:{parse:[]}});return replyCard(i,'تم إرسال الخاص','وصلت الرسالة إلى '+user+'.',C.ok,true);}catch{return replyCard(i,'ما قدرت أرسل الخاص','العضو مقفل الخاص أو مانع رسائل السيرفر.',C.bad,true);}}const members=await g.members.fetch();const allTargets=members.filter(m=>m.roles.cache.has(role.id)&&!m.user.bot);const targets=allTargets.first(50);let sent=0,failed=0;for(const member of targets){try{await member.send({content:message,allowedMentions:{parse:[]}});sent++;}catch{failed++;}}return replyCard(i,'انتهى إرسال الخاص','الرتبة: '+role+'\nتم الإرسال: **'+sent+'**\nتعذر الإرسال: **'+failed+'**\n'+(allTargets.size>50?'تم تحديد أول 50 عضو لتجنب الإرسال الجماعي المفرط.':''),C.ok,true);}
+if(name==='dm'){
+ if(!need(P.ManageGuild))return;
+ const user=i.options.getUser('user'),role=i.options.getRole('role'),message=i.options.getString('message');
+ if(Boolean(user)===Boolean(role))return replyCard(i,'حدد المستلم','اختر عضو واحد أو رتبة واحدة فقط.',C.bad);
+ await i.deferReply({flags:MessageFlags.Ephemeral});
+ if(user){try{await user.send({content:message,allowedMentions:{parse:[]}});return replyCard(i,'تم إرسال الخاص','وصلت الرسالة إلى '+user+'.',C.ok,true);}catch{return replyCard(i,'ما قدرت أرسل الخاص','العضو مقفل الخاص أو مانع رسائل السيرفر.',C.bad,true);}}
+ const members=await g.members.fetch();
+ const targets=members.filter(m=>m.roles.cache.has(role.id)&&!m.user.bot);
+ if(!targets.size)return replyCard(i,'ما فيه مستلمين','ما لقيت أعضاء غير البوتات يحملون هالرتبة.',C.gold,true);
+ const token=randomBytes(9).toString('hex');
+ pendingDmJobs.set(token,{ownerId:i.user.id,guildId:i.guildId,members:[...targets.values()],message});
+ const expiry=setTimeout(()=>pendingDmJobs.delete(token),120000);expiry.unref?.();
+ const row=new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId('dm_confirm:'+token).setLabel('تأكيد الإرسال').setStyle(ButtonStyle.Danger),
+  new ButtonBuilder().setCustomId('dm_cancel:'+token).setLabel('إلغاء').setStyle(ButtonStyle.Secondary)
+ );
+ return i.editReply({content:'**تأكيد إرسال رسالة خاصة جماعية**\\nالرتبة: '+role+'\\nعدد الأعضاء: **'+targets.size+'**\\nبيتم الإرسال بالتتابع، وقد يفشل لبعض الأعضاء إذا كانت رسائلهم الخاصة مقفلة. هل تبي تكمل؟',components:[row],allowedMentions:{parse:[]}});
+}
 if(['ban','kick','timeout'].includes(name)){const perm=name==='ban'?P.BanMembers:name==='kick'?P.KickMembers:P.ModerateMembers;if(!needModeration(perm))return;const user=i.options.getUser('user'),m=await g.members.fetch(user.id).catch(()=>null);if(!m)return replyCard(i,'العضو غير موجود','ما لقيت العضو بالسيرفر.',C.bad);if(!m.manageable)return replyCard(i,'ما أقدر أنفّذ الأمر','رتبة البوت لازم تكون أعلى من رتبة العضو.',C.bad);const actor=await g.members.fetch(i.user.id).catch(()=>null);if(!actor)return replyCard(i,'تعذر التحقق من صلاحياتك','أعد المحاولة بعد تحديث قائمة الأعضاء.',C.bad);if(g.ownerId!==i.user.id&&m.roles.highest.comparePositionTo(actor.roles.highest)>=0)return replyCard(i,'ما تقدر تستهدف هالعضو','لازم تكون رتبتك أعلى من رتبته.',C.bad);const reason=i.options.getString('reason')||'بدون سبب';if(name==='ban')await m.ban({reason:reason+' | بواسطة '+i.user.tag});if(name==='kick')await m.kick(reason);if(name==='timeout')await m.timeout(i.options.getInteger('minutes')*60000,reason);await log(g,'🛡️ '+name+' | '+user.tag+' | بواسطة '+i.user.tag+' | '+reason);return replyCard(i,'تم تنفيذ الأمر بنجاح','العضو: '+user+'\nالإجراء: '+name+'\nالسبب: '+reason,C.ok,false);}
 if(name==='clear'){if(!needModeration(P.ManageMessages))return;const n=await i.channel.bulkDelete(i.options.getInteger('amount'),true);return replyCard(i,'تم تنظيف المحادثة','انمسحت **'+n.size+'** رسالة. الرسائل الأقدم من 14 يوم ما يقدر ديسكورد يمسحها بهالطريقة.',C.ok);}
 if(name==='slowmode'){if(!needModeration(P.ManageChannels))return;await i.channel.setRateLimitPerUser(i.options.getInteger('seconds'));return replyCard(i,'تم تحديث وضع الروم','مدة البطء الآن: **'+i.options.getInteger('seconds')+' ثانية**.',C.ok,false);}
