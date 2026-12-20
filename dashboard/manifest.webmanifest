@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Ali System Control Center",
+  "short_name": "Ali System",
+  "description": "لوحة التحكم الخاصة ببوت Ali System",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080811",
+  "theme_color": "#090914",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090914">
-<link rel="icon" type="image/jpeg" href="/favicon.jpg?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ali System">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/app-icon.svg">
+<link rel="apple-touch-icon" href="/app-icon.svg">
 <title>Ali System — Control Center</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
@@ -27,6 +33,7 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
 @media(max-width:1000px){.layout{grid-template-columns:210px minmax(0,1fr);padding:15px;gap:15px}.sidebar{padding:17px 11px}.stats{gap:9px}.stat{padding:12px}}
 @media(max-width:760px){.layout{display:block;padding:12px}.sidebar{position:relative;top:auto;height:auto;min-height:0;margin-bottom:16px;padding:12px;border-radius:17px}.brand{padding:2px 5px 10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex-shrink:0;padding:9px 11px;font-size:11px}.nav-icon{width:auto}.topbar{align-items:flex-start;margin:10px 2px 17px}.top-actions .pill{display:none}.hero{padding:20px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{display:none}.panel{padding:16px}.login-card{margin:35px auto}.page-desc{max-width:250px}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.top-actions .btn{padding:9px 11px;font-size:10px}.hero h2{font-size:19px}.actions .btn{flex:1}.panel-head{align-items:flex-start}}
+.install-app{border-color:#a98aff55;background:linear-gradient(120deg,#7046e8aa,#34245eaa);box-shadow:0 8px 24px #7046e822;transition:transform .22s ease,box-shadow .22s ease}.install-app:hover{transform:translateY(-2px);box-shadow:0 12px 30px #7046e844}.install-app span{margin-inline-start:7px}.nav a{transition:transform .2s ease,background .2s ease,border-color .2s ease}.nav a:hover{transform:translateX(-3px)}.panel,.stat,.metric,.activity-row,.ticket-preview{transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}.panel:hover{border-color:#a98aff35;box-shadow:0 18px 55px #0003}.btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}.btn:active{transform:scale(.97)}input:focus,textarea:focus,select:focus{outline:none;border-color:#a98affaa!important;box-shadow:0 0 0 3px #9b72ff20}.image-preview{animation:fadeIn .25s ease both}@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}@media(max-width:760px){.install-app{order:3;flex:1}.nav a:active{transform:scale(.97)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 
 /* Premium visual pass */
@@ -98,7 +105,7 @@ input:focus,textarea:focus,select:focus{border-color:#ad8aff;box-shadow:0 0 0 4p
 <main>
   <header class="topbar">
     <div><div class="eyebrow">Ali System / Dashboard</div><h1 class="page-title">مركز التحكم</h1><div class="page-desc">تحكم بإعدادات بوتك من مكان واحد.</div></div>
-<div class="top-actions"><div class="pill" id="bot-status"><span class="pill-dot" id="bot-status-dot"></span><span id="bot-status-label">جاري التحقق من البوت...</span></div><select id="guild" class="header-guild-picker" aria-label="اختر السيرفر" style="display:none"><option value="">اختر السيرفر</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>مدير اللوحة</span><span id="profile-guilds">0 سيرفر</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">تسجيل خروج</a></div>
+<div class="top-actions"><button class="btn secondary install-app" id="install-app" type="button">تثبيت التطبيق <span>↗</span></button><div class="pill" id="bot-status"><span class="pill-dot" id="bot-status-dot"></span><span id="bot-status-label">جاري التحقق من البوت...</span></div><select id="guild" class="header-guild-picker" aria-label="اختر السيرفر" style="display:none"><option value="">اختر السيرفر</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>مدير اللوحة</span><span id="profile-guilds">0 سيرفر</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">تسجيل خروج</a></div>
   </header>
   <section id="login-view" class="login-card">
     <div class="login-logo">A</div><h2>حيّاك في Ali System</h2><p>سجّل دخولك بالحساب المصرّح له عشان تفتح لوحة التحكم وتدير إعدادات البوت.</p><a class="btn" href="/auth/discord">تسجيل الدخول باستخدام Discord ↗</a>
@@ -242,6 +249,12 @@ window.addEventListener('beforeunload',event=>{if(ids.some(id=>($(id)?.value.tri
 function initReveal(){const items=document.querySelectorAll('.reveal');if(!('IntersectionObserver'in window)){items.forEach(x=>x.classList.add('visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08});items.forEach(x=>observer.observe(x))}
 const navLinks=[...document.querySelectorAll('.nav a')];navLinks.forEach(a=>a.addEventListener('click',()=>{navLinks.forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
 if('IntersectionObserver'in window){const sectionObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;navLinks.forEach(a=>a.classList.toggle('active',a.hash==='#'+visible.target.id))},{rootMargin:'-18% 0px -65% 0px',threshold:[0,.1,.25,.5]});['overview','bot','tickets','moderation','embed-editor','welcome-section','channels','analytics','history-backups'].forEach(id=>{const section=$(id);if(section)sectionObserver.observe(section)})}
+let deferredInstallPrompt=null;
+const installButton=$('install-app');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.style.display='inline-flex'});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.textContent='التطبيق مثبت ✓';installButton.disabled=true});
+installButton.addEventListener('click',async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice.outcome==='accepted')installButton.textContent='جاري التثبيت...';return}const isApple=/iphone|ipad|ipod/i.test(navigator.userAgent);notify(isApple?'لتثبيت التطبيق: اضغط مشاركة في المتصفح ثم «إضافة إلى الشاشة الرئيسية».':'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».')});
+if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));
 boot();
 
 </script>

@@ -242,6 +242,13 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
         return send(res,200,{ok:true,url:message.url});
       } catch(error) { logger.error('[Dashboard] Ticket panel publish failed:',error);return send(res,500,{error:'تعذر نشر اللوحة. تأكد من صلاحيات البوت.'}); }
     }
+    if(req.method==='GET' && ['/manifest.webmanifest','/service-worker.js','/app-icon.svg'].includes(url.pathname)) {
+      const assets={'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json; charset=utf-8'],'/service-worker.js':['service-worker.js','application/javascript; charset=utf-8'],'/app-icon.svg':['app-icon.svg','image/svg+xml']};
+      const [name,type]=assets[url.pathname],file=path.join(publicDir,name);
+      if(!fs.existsSync(file))return send(res,404,{error:'App asset missing.'});
+      res.writeHead(200,{'content-type':type,'cache-control':name==='service-worker.js'?'no-cache':'public, max-age=3600','x-content-type-options':'nosniff'});
+      return fs.createReadStream(file).pipe(res);
+    }
     if(req.method==='GET' && url.pathname==='/') {
       const file=path.join(publicDir,'index.html');
       if(!fs.existsSync(file))return send(res,500,{error:'Dashboard UI missing.'});
