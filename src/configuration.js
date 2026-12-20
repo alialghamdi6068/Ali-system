@@ -7,7 +7,7 @@ const GLOBAL_KEYS = [
   'giveaway_title', 'giveaway_description', 'giveaway_color', 'giveaway_button_label', 'giveaway_winner_message',
   'suggestion_title', 'suggestion_footer', 'suggestion_color', 'suggestion_accept_label', 'suggestion_reject_label',
   'application_panel_title', 'application_panel_description', 'application_button_label', 'application_title', 'application_color', 'application_accept_label', 'application_reject_label',
-  'logs_title', 'logs_color', 'ticket_close_button_label', 'ticket_reopen_button_label', 'ticket_delete_button_label', 'ticket_closed_title', 'ticket_closed_description', 'ticket_reopen_title', 'ticket_reopen_description',
+  'disabled_commands', 'logs_title', 'logs_color', 'ticket_close_button_label', 'ticket_reopen_button_label', 'ticket_delete_button_label', 'ticket_closed_title', 'ticket_closed_description', 'ticket_reopen_title', 'ticket_reopen_description',
   'welcome_title', 'welcome_description', 'welcome_image', 'welcome_color',
   'ticket_panel_title', 'ticket_panel_description', 'ticket_panel_image', 'ticket_panel_color',
   'ticket_title', 'ticket_description', 'ticket_image', 'ticket_color', 'ticket_button_label'
@@ -37,6 +37,7 @@ const SETTING_REGISTRY = Object.freeze({
   activity_text: stringRule(128),
   activity_type: { ...stringRule(16), defaultValue: 'Playing', validate: v => ['Playing','Listening','Watching','Competing'].includes(v) },
   activity_status: { ...stringRule(16), defaultValue: 'online', validate: v => ['online','idle','dnd','invisible'].includes(v) },
+  disabled_commands: { scope:'global', type:'json', defaultValue:'[]', editable:true, maxLength:4000, validate:value=>{ if(typeof value!=='string'||value.length>4000)return false;try{const parsed=JSON.parse(value);return Array.isArray(parsed)&&parsed.every(name=>typeof name==='string'&&/^[a-z0-9_-]{1,32}$/.test(name));}catch{return false;} } },
   tickets_enabled: booleanRule(),
   welcome_enabled: booleanRule(),
   autorole_enabled: booleanRule(),
