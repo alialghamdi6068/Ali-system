@@ -106,6 +106,7 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
     <a class="active" href="#overview"><span class="nav-icon">◈</span>نظرة عامة</a>
     <a href="#bot"><span class="nav-icon">⌘</span>إعدادات البوت</a>
     <a href="#tickets"><span class="nav-icon">▣</span>نظام التكتات</a>
+    <a href="#giveaways"><span class="nav-icon">🎉</span>القيف أواي</a>
     <a href="#moderation"><span class="nav-icon">♜</span>الإشراف</a>
     <a href="#embed-editor"><span class="nav-icon">✎</span>مصمم الرسائل</a>
     <a href="#welcome-section"><span class="nav-icon">✦</span>الترحيب</a>
@@ -310,7 +311,7 @@ $('export-settings').addEventListener('click',()=>{const data={app:'Ali System',
 window.addEventListener('beforeunload',event=>{if(ids.some(id=>($(id)?.value.trim()||'')!==(baseline[id]||''))){event.preventDefault();event.returnValue=''}});
 function initReveal(){const items=document.querySelectorAll('.reveal');if(!('IntersectionObserver'in window)){items.forEach(x=>x.classList.add('visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08});items.forEach(x=>observer.observe(x))}
 const navLinks=[...document.querySelectorAll('.nav a')];navLinks.forEach(a=>a.addEventListener('click',()=>{navLinks.forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
-if('IntersectionObserver'in window){const sectionObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;navLinks.forEach(a=>a.classList.toggle('active',a.hash==='#'+visible.target.id))},{rootMargin:'-18% 0px -65% 0px',threshold:[0,.1,.25,.5]});['overview','bot','tickets','moderation','embed-editor','welcome-section','channels','analytics','history-backups'].forEach(id=>{const section=$(id);if(section)sectionObserver.observe(section)})}
+if('IntersectionObserver'in window){const sectionObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;navLinks.forEach(a=>a.classList.toggle('active',a.hash==='#'+visible.target.id))},{rootMargin:'-18% 0px -65% 0px',threshold:[0,.1,.25,.5]});['overview','bot','tickets','giveaways','moderation','embed-editor','welcome-section','channels','analytics','history-backups'].forEach(id=>{const section=$(id);if(section)sectionObserver.observe(section)})}
 
 
 /* Native selects remain the source of truth; this layer adds smooth searchable menus. */
