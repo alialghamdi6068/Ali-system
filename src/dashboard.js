@@ -3,6 +3,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { SETTING_REGISTRY } = require('./configuration');
+const { executeModerationAction } = require('./moderation-service');
 
 const sessions = new Map();
 const states = new Map();
@@ -129,6 +130,28 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
         }
       } catch {}
       return send(res,200,{guild:{id:guild.id,name:guild.name,members:guild.memberCount||guild.members.cache.size,channels:guild.channels.cache.size,roles:guild.roles.cache.size},tickets:{total:Number(tickets.total||0),open:Number(tickets.open||0),closed:Number(tickets.closed||0)},suggestions:{total:Number(suggestions.total||0),pending:Number(suggestions.pending||0)},giveaways:{active:Number(giveaways.active||0)},recent});
+    }
+    if(req.method==='GET' && url.pathname==='/api/members') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      const guild=client.guilds.cache.get(url.searchParams.get('guild'));
+      if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+      const query=String(url.searchParams.get('q')||'').trim().slice(0,32);
+      let members=[];
+      try {
+        if(query.length>=2&&typeof guild.members.search==='function')members=[...((await guild.members.search({query,limit:25})).values())];
+        else members=[...guild.members.cache.values()].filter(member=>!query||member.user.tag.toLowerCase().includes(query.toLowerCase())||member.displayName.toLowerCase().includes(query.toLowerCase())).slice(0,25);
+      } catch(error){logger.warn('[Dashboard] Member search failed:',error.message);}
+      return send(res,200,{members:members.filter(member=>!member.user.bot).map(member=>({id:member.id,name:member.displayName,tag:member.user.tag}))});
+    }
+    if(req.method==='POST' && url.pathname==='/api/moderation') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      try {
+        const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
+        if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
+        const result=await executeModerationAction({guild,action:body.action,userId:body.userId,channelId:body.channelId,roleId:body.roleId,minutes:body.minutes,amount:body.amount,seconds:body.seconds,reason:body.reason});
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'moderation_action',JSON.stringify({action:result.action,userId:result.userId||null,channelId:result.channelId||null,roleId:result.roleId||null,deleted:result.deleted??null,seconds:result.seconds??null}),Date.now());
+        return send(res,200,{ok:true,result});
+      } catch(error){logger.error('[Dashboard] Moderation action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ الإجراء.'});}
     }
     if(req.method==='GET' && url.pathname==='/api/config/global') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
