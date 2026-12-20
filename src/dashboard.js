@@ -167,7 +167,7 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       if(!db || !db.name || db.name===':memory:')return send(res,400,{error:'قاعدة البيانات الحالية لا تدعم النسخ الاحتياطي للملفات.'});
       const backupDir=path.join(path.dirname(path.resolve(db.name)),'backups');
-      const items=fs.existsSync(backupDir)?fs.readdirSync(backupDir).filter(name=>/^backup-\\d{13}\\.sqlite$/.test(name)).map(name=>{const stat=fs.statSync(path.join(backupDir,name));return{name,size:stat.size,createdAt:stat.mtimeMs};}).sort((a,b)=>b.createdAt-a.createdAt):[];
+      const items=fs.existsSync(backupDir)?fs.readdirSync(backupDir).filter(name=>/^backup-\d{13}\.sqlite$/.test(name)).map(name=>{const stat=fs.statSync(path.join(backupDir,name));return{name,size:stat.size,createdAt:stat.mtimeMs};}).sort((a,b)=>b.createdAt-a.createdAt):[];
       return send(res,200,{items});
     }
     if(req.method==='POST' && url.pathname==='/api/backups') {
@@ -177,7 +177,7 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
         const backupDir=path.join(path.dirname(path.resolve(db.name)),'backups');fs.mkdirSync(backupDir,{recursive:true});
         const name='backup-'+Date.now()+'.sqlite',destination=path.join(backupDir,name);
         await db.backup(destination);
-        const all=fs.readdirSync(backupDir).filter(file=>/^backup-\\d{13}\\.sqlite$/.test(file)).map(file=>({file,time:Number(file.slice(7,-7))})).sort((a,b)=>b.time-a.time);
+        const all=fs.readdirSync(backupDir).filter(file=>/^backup-\d{13}\.sqlite$/.test(file)).map(file=>({file,time:Number(file.slice(7,-7))})).sort((a,b)=>b.time-a.time);
         for(const old of all.slice(10))fs.unlinkSync(path.join(backupDir,old.file));
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'backup_created',JSON.stringify({name}),Date.now());
         return send(res,200,{ok:true,name});
@@ -186,7 +186,7 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
     if(req.method==='GET' && url.pathname.startsWith('/api/backups/')) {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       const name=path.basename(url.pathname.slice('/api/backups/'.length));
-      if(!/^backup-\\d{13}\\.sqlite$/.test(name) || !db || !db.name)return send(res,404,{error:'النسخة غير موجودة.'});
+      if(!/^backup-\d{13}\.sqlite$/.test(name) || !db || !db.name)return send(res,404,{error:'النسخة غير موجودة.'});
       const file=path.join(path.dirname(path.resolve(db.name)),'backups',name);
       if(!fs.existsSync(file))return send(res,404,{error:'النسخة غير موجودة.'});
       res.writeHead(200,{'content-type':'application/octet-stream','content-disposition':'attachment; filename="'+name+'"','cache-control':'no-store','x-content-type-options':'nosniff'});
