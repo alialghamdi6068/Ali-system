@@ -69,3 +69,16 @@ test('global system switches are shared by every guild and default to enabled', 
     assert.throws(() => config.setGlobal({ tickets_enabled: 'yes' }), /Invalid value/);
   } finally { db.close(); }
 });
+
+test('shared community and giveaway message templates resolve identically in every guild', () => {
+  const { db, config } = fixture();
+  try {
+    config.setGlobal({ giveaway_title: 'Weekly giveaway', suggestion_title: 'Community idea', application_panel_title: 'Join the team' });
+    for (const guildId of ['11111111111111111','33333333333333333']) {
+      const resolved = config.resolveConfig(guildId);
+      assert.equal(resolved.giveaway_title, 'Weekly giveaway');
+      assert.equal(resolved.suggestion_title, 'Community idea');
+      assert.equal(resolved.application_panel_title, 'Join the team');
+    }
+  } finally { db.close(); }
+});
