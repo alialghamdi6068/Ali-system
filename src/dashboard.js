@@ -154,6 +154,12 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
           if(!allowedKeys.has(key))return send(res,400,{error:'إعداد غير مسموح: '+key});
           if(typeof value!=='string' || value.length>4000)return send(res,400,{error:'قيمة غير صالحة: '+key});
           if(['logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff','modrole'].includes(key) && value && !/^\d{17,20}$/.test(value))return send(res,400,{error:'المعرّف غير صالح: '+key});
+          if(value && ['logs','suggestions','applications','welcome','ticketcategory'].includes(key)) {
+            const selected=guild.channels.cache.get(value);
+            const expected=key==='ticketcategory'?4:0;
+            if(!selected || selected.type!==expected)return send(res,400,{error:'اختيار الروم غير صالح أو مو تابع للسيرفر المحدد: '+key});
+          }
+          if(value && ['autorole','ticketstaff','modrole'].includes(key) && !guild.roles.cache.has(value))return send(res,400,{error:'اختيار الرتبة غير صالح أو مو تابعة للسيرفر المحدد: '+key});
           if(key.endsWith('_color') && value && !safeColor(value))return send(res,400,{error:'اللون لازم يكون HEX مثل #5865F2.'});
           if(key.endsWith('_image') && !validImage(value))return send(res,400,{error:'رابط الصورة لازم يبدأ بـ HTTPS.'});
         }
