@@ -55,3 +55,17 @@ test('registry defaults are returned when no value has been saved', () => {
     assert.equal(config.getGuild('11111111111111111', 'logs'), '');
   } finally { db.close(); }
 });
+
+test('global system switches are shared by every guild and default to enabled', () => {
+  const { db, config } = fixture();
+  try {
+    assert.equal(config.getGlobal('tickets_enabled'), 'true');
+    assert.equal(config.resolveConfig('11111111111111111').tickets_enabled, 'true');
+    assert.equal(config.resolveConfig('33333333333333333').tickets_enabled, 'true');
+    config.setGlobal({ tickets_enabled: 'false', welcome_enabled: 'false' });
+    assert.equal(config.resolveConfig('11111111111111111').tickets_enabled, 'false');
+    assert.equal(config.resolveConfig('33333333333333333').tickets_enabled, 'false');
+    assert.equal(config.resolveConfig('33333333333333333').welcome_enabled, 'false');
+    assert.throws(() => config.setGlobal({ tickets_enabled: 'yes' }), /Invalid value/);
+  } finally { db.close(); }
+});
