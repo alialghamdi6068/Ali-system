@@ -59,7 +59,7 @@ function createConfigurationService({ db }) {
 
   function ensureSchema() {
     db.exec('CREATE TABLE IF NOT EXISTS global_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL);' +
-      'CREATE TABLE IF NOT EXISTS configuration_migrations (version TEXT PRIMARY KEY, applied_at INTEGER NOT NULL, details TEXT NOT NULL DEFAULT \\'{}\\');' +
+      "CREATE TABLE IF NOT EXISTS configuration_migrations (version TEXT PRIMARY KEY, applied_at INTEGER NOT NULL, details TEXT NOT NULL DEFAULT '{}');" +
       'CREATE TABLE IF NOT EXISTS configuration_migration_conflicts (key TEXT PRIMARY KEY, selected_guild TEXT NOT NULL, competing_guilds TEXT NOT NULL, selected_value_hash TEXT NOT NULL, detected_at INTEGER NOT NULL);');
   }
 
