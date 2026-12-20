@@ -4,6 +4,7 @@ const commands=require('./commands');
 const {startDashboard}=require('./dashboard');
 const fs=require('node:fs');const path=require('node:path');
 const Database=require('better-sqlite3');const {randomInt}=require('node:crypto');const {parseHexColor,pickWinners,formatTicketNumber}=require('./utils');
+const {createTicketChannel,getTicketPermissionProblem}=require('./ticket-service');
 const {createConfigurationService}=require('./configuration');
 if(!process.env.DISCORD_TOKEN)throw new Error('حط DISCORD_TOKEN في ملف .env');
 const db=new Database(process.env.DATABASE_PATH||'ali-system.sqlite');db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');db.pragma('busy_timeout = 5000');
@@ -71,18 +72,35 @@ async function createTicket(i){
  const category=categoryId?await i.guild.channels.fetch(categoryId).catch(()=>null):null;
  if(categoryId&&(!category||category.type!==ChannelType.GuildCategory))return replyCard(i,'إعداد التذاكر ناقص','تصنيف التذاكر المحدد غير موجود. خل الإدارة تضبطه من /config.',C.bad);
  const botMember=await i.guild.members.fetchMe().catch(()=>null);
- if(!botMember?.permissions.has(P.ManageChannels))return replyCard(i,'صلاحية ناقصة للبوت','لازم تفعّل للبوت صلاحية **Manage Channels** من رتبة البوت في إعدادات السيرفر. ما يحتاج Administrator.',C.bad);
- const staff=get(i.guildId,'ticketstaff');
+ if(!botMember)return replyCard(i,'تعذر التحقق من صلاحيات البوت','أعد المحاولة بعد لحظات.',C.bad);
+ const staffId=get(i.guildId,'ticketstaff');
+ const staffRole=staffId?await i.guild.roles.fetch(staffId).catch(()=>null):null;
+ if(staffId&&!staffRole)return replyCard(i,'رتبة الطاقم غير موجودة','حدّث رتبة طاقم التذاكر من /config.',C.bad);
+ const permissionProblem=getTicketPermissionProblem({
+  canManageChannels:botMember.permissions.has(P.ManageChannels),
+  canManageRoles:botMember.permissions.has(P.ManageRoles),
+  botRoleAboveStaff:!staffRole||botMember.roles.highest.comparePositionTo(staffRole)>0
+ });
+ if(permissionProblem)return replyCard(i,'صلاحيات التكت ناقصة',permissionProblem==='role hierarchy'?'ارفع رتبة البوت فوق رتبة طاقم التذاكر.':'فعّل للبوت صلاحية **'+permissionProblem+'** من إعدادات السيرفر. ما يحتاج Administrator.',C.bad);
+ if(category&&!category.permissionsFor(botMember)?.has(P.ViewChannel))return replyCard(i,'البوت ما يقدر يشوف التصنيف','اسمح لرتبة البوت بمشاهدة تصنيف التذاكر، أو اختر تصنيفًا ثانيًا.',C.bad);
  const number=nextTicketNumber(i.guildId);
  const perms=[{id:i.guild.id,deny:[P.ViewChannel]},{id:i.user.id,allow:[P.ViewChannel,P.SendMessages,P.ReadMessageHistory,P.AttachFiles]},{id:client.user.id,allow:[P.ViewChannel,P.SendMessages,P.ReadMessageHistory,P.ManageChannels,P.AttachFiles]}];
- if(staff)perms.push({id:staff,allow:[P.ViewChannel,P.SendMessages,P.ReadMessageHistory]});
+ if(staffRole)perms.push({id:staffRole.id,allow:[P.ViewChannel,P.SendMessages,P.ReadMessageHistory]});
  let ch;
  try{
   const channelOptions={name:'🎫・'+formatTicketNumber(number),topic:'رقم التذكرة 🎫・'+formatTicketNumber(number),type:ChannelType.GuildText,parent:category?.id,permissionOverwrites:perms,reason:'Ticket #'+number+' opened by '+i.user.tag};
-  try{ch=await i.guild.channels.create(channelOptions);}catch(createError){if(createError.code!==50035)throw createError;ch=await i.guild.channels.create({...channelOptions,name:'ticket-'+number});}
-  db.prepare("INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number) VALUES(?,?,?,'open',?,?)").run(ch.id,i.guildId,i.user.id,Date.now(),number);
-  const ticketTitle=configuration.getGlobal('ticket_title')||'🎫・'+formatTicketNumber(number)+' | الدعم الفني';const ticketDescription=(configuration.getGlobal('ticket_description')||'أهلًا {user} 👋\nاكتب تفاصيل طلبك بشكل واضح، وبيتابع معك فريق الدعم بأقرب وقت.\n\nيرجى عدم فتح أكثر من تذكرة لنفس الطلب.').replaceAll('{user}',i.user.toString()).replaceAll('{number}',String(number));const ticketColor=parseHexColor(configuration.getGlobal('ticket_color')||'#5865F2')??C.main;const welcome=new EmbedBuilder().setColor(ticketColor).setTitle(ticketTitle.replaceAll('{number}',String(number))).setDescription(ticketDescription).addFields({name:'صاحب التذكرة',value:i.user.tag,inline:true},{name:'رقم التذكرة',value:'🎫・'+formatTicketNumber(number),inline:true}).setTimestamp();const ticketImage=configuration.getGlobal('ticket_image');if(ticketImage)welcome.setImage(ticketImage);
-  await ch.send({embeds:[welcome],components:[ticketButtons(false)]});
+  ch=await createTicketChannel({
+   createChannel:async()=>{try{return await i.guild.channels.create(channelOptions);}catch(createError){if(createError.code!==50035)throw createError;return i.guild.channels.create({...channelOptions,name:'ticket-'+number});}},
+   sendInitialMessage:async created=>{
+    const ticketTitle=configuration.getGlobal('ticket_title')||'🎫・'+formatTicketNumber(number)+' | الدعم الفني';
+    const ticketDescription=(configuration.getGlobal('ticket_description')||'أهلًا {user} 👋\\nاكتب تفاصيل طلبك بشكل واضح، وبيتابع معك فريق الدعم بأقرب وقت.\\n\\nيرجى عدم فتح أكثر من تذكرة لنفس الطلب.').replaceAll('{user}',i.user.toString()).replaceAll('{number}',String(number));
+    const ticketColor=parseHexColor(configuration.getGlobal('ticket_color')||'#5865F2')??C.main;
+    const welcome=new EmbedBuilder().setColor(ticketColor).setTitle(ticketTitle.replaceAll('{number}',String(number))).setDescription(ticketDescription).addFields({name:'صاحب التذكرة',value:i.user.tag,inline:true},{name:'رقم التذكرة',value:'🎫・'+formatTicketNumber(number),inline:true}).setTimestamp();
+    const ticketImage=configuration.getGlobal('ticket_image');if(ticketImage)welcome.setImage(ticketImage);
+    await created.send({embeds:[welcome],components:[ticketButtons(false)]});
+   },
+   persist:created=>db.prepare("INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number) VALUES(?,?,?,'open',?,?)").run(created.id,i.guildId,i.user.id,Date.now(),number)
+  });
  }catch(error){
   if(ch)await ch.delete('Ticket setup failed').catch(()=>{});
   console.error('[Ali System] Ticket creation failed:',error);
