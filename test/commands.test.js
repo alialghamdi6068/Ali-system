@@ -31,3 +31,18 @@ test('privileged commands declare default Discord permissions', () => {
     assert.ok(byName.get(name).default_member_permissions, name + ' should have default member permissions');
   }
 });
+
+test('/announce remains a plain text channel announcement separate from /embed', () => {
+  const byName = new Map(commands.map(command => [command.name, command]));
+  const announce = byName.get('announce');
+  assert.ok(announce);
+  assert.deepEqual(announce.options.map(option => option.name), ['channel', 'message']);
+  assert.equal(byName.has('say'), false);
+  assert.ok(byName.has('embed'));
+});
+
+test('/dm supports exactly one user or one role recipient', () => {
+  const dm = commands.find(command => command.name === 'dm');
+  assert.ok(dm);
+  assert.deepEqual(dm.options.map(option => option.name), ['message', 'user', 'role']);
+});
