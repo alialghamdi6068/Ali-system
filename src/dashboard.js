@@ -45,6 +45,7 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
   }
 
   const publicDir = path.join(__dirname, '..', 'dashboard');
+  if (db) db.exec('CREATE TABLE IF NOT EXISTS dashboard_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, user_id TEXT NOT NULL, action TEXT NOT NULL, details TEXT NOT NULL DEFAULT \'{}\', created_at INTEGER NOT NULL)');
   const server = http.createServer(async (req,res)=>{
     const url = new URL(req.url, 'http://localhost');
     if (req.method==='GET' && url.pathname==='/auth/discord') {
@@ -149,9 +150,47 @@ async function startDashboard({client, get, set, db=null, applySettings=()=>{}, 
           if(key.endsWith('_image') && !validImage(value))return send(res,400,{error:'رابط الصورة لازم يبدأ بـ HTTPS.'});
         }
         for(const [key,value] of entries) set(guildId,key,value);
+        if(db) db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'settings_updated',JSON.stringify(entries.map(([key])=>key)),Date.now());
         applySettings(guildId,values);
         return send(res,200,{ok:true,message:'انحفظت الإعدادات.'});
       } catch(error) { return send(res,400,{error:error.message}); }
+    }
+    if(req.method==='GET' && url.pathname==='/api/history') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      const guildId=url.searchParams.get('guild');
+      if(!guildId || !client.guilds.cache.has(guildId))return send(res,404,{error:'السيرفر غير موجود.'});
+      let items=[];
+      if(db)try{items=db.prepare('SELECT action,details,created_at FROM dashboard_audit WHERE guild=? ORDER BY id DESC LIMIT 30').all(guildId).map(item=>({action:item.action,details:JSON.parse(item.details||'[]'),timestamp:item.created_at}));}catch{}
+      return send(res,200,{items});
+    }
+    if(req.method==='GET' && url.pathname==='/api/backups') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!db || !db.name || db.name===':memory:')return send(res,400,{error:'قاعدة البيانات الحالية لا تدعم النسخ الاحتياطي للملفات.'});
+      const backupDir=path.join(path.dirname(path.resolve(db.name)),'backups');
+      const items=fs.existsSync(backupDir)?fs.readdirSync(backupDir).filter(name=>/^backup-\\d{13}\\.sqlite$/.test(name)).map(name=>{const stat=fs.statSync(path.join(backupDir,name));return{name,size:stat.size,createdAt:stat.mtimeMs};}).sort((a,b)=>b.createdAt-a.createdAt):[];
+      return send(res,200,{items});
+    }
+    if(req.method==='POST' && url.pathname==='/api/backups') {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!db || !db.name || db.name===':memory:')return send(res,400,{error:'قاعدة البيانات الحالية لا تدعم النسخ الاحتياطي للملفات.'});
+      try {
+        const backupDir=path.join(path.dirname(path.resolve(db.name)),'backups');fs.mkdirSync(backupDir,{recursive:true});
+        const name='backup-'+Date.now()+'.sqlite',destination=path.join(backupDir,name);
+        await db.backup(destination);
+        const all=fs.readdirSync(backupDir).filter(file=>/^backup-\\d{13}\\.sqlite$/.test(file)).map(file=>({file,time:Number(file.slice(7,-7))})).sort((a,b)=>b.time-a.time);
+        for(const old of all.slice(10))fs.unlinkSync(path.join(backupDir,old.file));
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'backup_created',JSON.stringify({name}),Date.now());
+        return send(res,200,{ok:true,name});
+      } catch(error){logger.error('[Dashboard] Backup failed:',error);return send(res,500,{error:'تعذر إنشاء النسخة الاحتياطية.'});}
+    }
+    if(req.method==='GET' && url.pathname.startsWith('/api/backups/')) {
+      if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      const name=path.basename(url.pathname.slice('/api/backups/'.length));
+      if(!/^backup-\\d{13}\\.sqlite$/.test(name) || !db || !db.name)return send(res,404,{error:'النسخة غير موجودة.'});
+      const file=path.join(path.dirname(path.resolve(db.name)),'backups',name);
+      if(!fs.existsSync(file))return send(res,404,{error:'النسخة غير موجودة.'});
+      res.writeHead(200,{'content-type':'application/octet-stream','content-disposition':'attachment; filename="'+name+'"','cache-control':'no-store','x-content-type-options':'nosniff'});
+      return fs.createReadStream(file).pipe(res);
     }
     if(req.method==='POST' && url.pathname==='/api/publish-ticket') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
