@@ -2,19 +2,13 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { SETTING_REGISTRY } = require('./configuration');
 
 const sessions = new Map();
 const states = new Map();
 const SESSION_TTL = 6 * 60 * 60 * 1000;
 const ALLOWED_DASHBOARD_USER_ID = '1293157778030071920';
-const allowedKeys = new Set([
-  'activity_text','activity_type','activity_status',
-  'welcome_title','welcome_description','welcome_image','welcome_color',
-  'ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color',
-  'ticket_title','ticket_description','ticket_image','ticket_color',
-  'ticket_button_label','ticketcategory','ticketstaff','modrole',
-  'logs','suggestions','applications','welcome','autorole'
-]);
+const allowedKeys = new Set(Object.keys(SETTING_REGISTRY));
 
 function send(res, status, body, type='application/json; charset=utf-8') {
   res.writeHead(status, {'content-type': type, 'cache-control': 'no-store', 'x-content-type-options':'nosniff'});
@@ -165,7 +159,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, ap
         const body=await readBody(req),guildId=String(body.guildId||''),values=body.settings||{},guild=client.guilds.cache.get(guildId);
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         for(const [key,value] of Object.entries(values)) {
-          const rule=require('./configuration').SETTING_REGISTRY[key];
+          const rule=SETTING_REGISTRY[key];
           if(!rule||rule.scope!=='guild'||!rule.validate(value))return send(res,400,{error:'إعداد أو قيمة غير صالحة: '+key});
           if(!value)continue;
           if(rule.type==='discord-channel'||rule.type==='discord-channel-category') {
