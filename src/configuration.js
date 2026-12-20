@@ -2,6 +2,8 @@
 
 const GLOBAL_KEYS = [
   'activity_text', 'activity_type', 'activity_status',
+  'tickets_enabled', 'welcome_enabled', 'autorole_enabled', 'logs_enabled', 'moderation_enabled',
+  'suggestions_enabled', 'applications_enabled', 'giveaways_enabled', 'dm_enabled', 'embed_enabled', 'announce_enabled',
   'welcome_title', 'welcome_description', 'welcome_image', 'welcome_color',
   'ticket_panel_title', 'ticket_panel_description', 'ticket_panel_image', 'ticket_panel_color',
   'ticket_title', 'ticket_description', 'ticket_image', 'ticket_color', 'ticket_button_label'
@@ -15,6 +17,10 @@ const stringRule = (maxLength, extra = {}) => ({
   scope: 'global', type: 'string', defaultValue: '', editable: true,
   maxLength, validate: value => typeof value === 'string' && value.length <= maxLength && (!extra.pattern || extra.pattern.test(value))
 });
+const booleanRule = () => ({
+  scope: 'global', type: 'boolean', defaultValue: 'true', editable: true,
+  maxLength: 5, validate: value => value === 'true' || value === 'false'
+});
 const colorRule = () => ({
   scope: 'global', type: 'color', defaultValue: '#5865F2', editable: true,
   maxLength: 7, validate: value => typeof value === 'string' && /^#?[0-9a-fA-F]{6}$/.test(value)
@@ -27,6 +33,18 @@ const SETTING_REGISTRY = Object.freeze({
   activity_text: stringRule(128),
   activity_type: { ...stringRule(16), defaultValue: 'Playing', validate: v => ['Playing','Listening','Watching','Competing'].includes(v) },
   activity_status: { ...stringRule(16), defaultValue: 'online', validate: v => ['online','idle','dnd','invisible'].includes(v) },
+  tickets_enabled: booleanRule(),
+  welcome_enabled: booleanRule(),
+  autorole_enabled: booleanRule(),
+  logs_enabled: booleanRule(),
+  moderation_enabled: booleanRule(),
+  suggestions_enabled: booleanRule(),
+  applications_enabled: booleanRule(),
+  giveaways_enabled: booleanRule(),
+  dm_enabled: booleanRule(),
+  embed_enabled: booleanRule(),
+  announce_enabled: booleanRule(),
+
   welcome_title: stringRule(256),
   welcome_description: stringRule(4000),
   welcome_image: imageRule(),
