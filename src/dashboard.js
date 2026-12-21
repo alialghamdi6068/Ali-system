@@ -44,7 +44,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
   }
 
   const publicDir = path.join(__dirname, '..', 'dashboard');
-  if (db) db.exec('CREATE TABLE IF NOT EXISTS dashboard_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, user_id TEXT NOT NULL, action TEXT NOT NULL, details TEXT NOT NULL DEFAULT \'{}\', created_at INTEGER NOT NULL)');
+  if (db) db.exec('CREATE TABLE IF NOT EXISTS dashboard_managers (user_id TEXT PRIMARY KEY, added_by TEXT NOT NULL, added_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dashboard_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, user_id TEXT NOT NULL, action TEXT NOT NULL, details TEXT NOT NULL DEFAULT \'{}\', created_at INTEGER NOT NULL)');
   const server = http.createServer(async (req,res)=>{
     const url = new URL(req.url, 'http://localhost');
     if (req.method==='GET' && url.pathname==='/auth/discord') {
@@ -62,20 +62,49 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         if(!tokenResponse.ok) throw new Error('OAuth token exchange failed');
         const userResponse=await fetch('https://discord.com/api/users/@me',{headers:{authorization:'Bearer '+token.access_token}});
         const user=await userResponse.json();
-        if(!userResponse.ok || user.id!==ALLOWED_DASHBOARD_USER_ID) { logger.warn('[Dashboard] Rejected OAuth login for an unauthorized Discord account.'); return send(res,403,{error:'هالحساب غير مصرح له باستخدام لوحة التحكم.'}); }
-        const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,expires:Date.now()+SESSION_TTL});
+        const isOwner=user.id===ALLOWED_DASHBOARD_USER_ID, manager=db?.prepare('SELECT user_id FROM dashboard_managers WHERE user_id=?').get(user.id);
+        if(!userResponse.ok || (!isOwner&&!manager)) { logger.warn('[Dashboard] Rejected OAuth login for an unauthorized Discord account.'); return send(res,403,{error:'هالحساب غير مصرح له باستخدام لوحة التحكم.'}); }
+        const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,role:isOwner?'owner':'manager',expires:Date.now()+SESSION_TTL});
         res.writeHead(302,{location:'/', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=21600'+(process.env.NODE_ENV==='production'?'; Secure':'')});return res.end();
       } catch(error) { logger.error('[Dashboard] OAuth failed:',error);return send(res,502,{error:'تعذر تسجيل الدخول عبر Discord.'}); }
     }
     const cookies=parseCookies(req.headers.cookie);
     const sid=cookies.ali_dashboard, session=sid&&sessions.get(sid);
     if(session && session.expires<Date.now()) sessions.delete(sid);
-    const authenticated=!!(session && session.expires>Date.now() && session.userId===ALLOWED_DASHBOARD_USER_ID);
+    const isOwner=!!(session&&session.userId===ALLOWED_DASHBOARD_USER_ID), isManager=!!(session&&(isOwner||db?.prepare('SELECT 1 FROM dashboard_managers WHERE user_id=?').get(session.userId))), authenticated=!!(session&&session.expires>Date.now()&&isManager), canManageBot=!!(authenticated&&(isOwner||session.role==='manager'));
     if(req.method==='GET' && url.pathname==='/logout') { if(sid)sessions.delete(sid);res.writeHead(302,{location:'/','set-cookie':'ali_dashboard=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});return res.end(); }
+    if(req.method==='GET' && url.pathname==='/api/managers') {
+      if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
+      if(!isOwner)return send(res,403,{error:'إدارة المدراء متاحة لمالك اللوحة فقط.'});
+      const managers=db?db.prepare('SELECT user_id AS userId,added_at AS addedAt FROM dashboard_managers ORDER BY added_at ASC').all():[];
+      return send(res,200,{managers});
+    }
+    if(req.method==='POST' && url.pathname==='/api/managers') {
+      if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
+      if(!isOwner)return send(res,403,{error:'إضافة المدراء متاحة لمالك اللوحة فقط.'});
+      try {
+        const body=await readBody(req),userId=String(body.userId||'').trim();
+        if(!/^\\d{17,20}$/.test(userId))return send(res,400,{error:'اكتب Discord User ID صحيح.'});
+        if(userId===ALLOWED_DASHBOARD_USER_ID)return send(res,400,{error:'مالك اللوحة موجود بصلاحية أعلى.'});
+        db.prepare('INSERT OR IGNORE INTO dashboard_managers(user_id,added_by,added_at) VALUES(?,?,?)').run(userId,session.userId,Date.now());
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('dashboard',session.userId,'manager_added',JSON.stringify({userId}),Date.now());
+        return send(res,200,{ok:true,managers:db.prepare('SELECT user_id AS userId,added_at AS addedAt FROM dashboard_managers ORDER BY added_at ASC').all()});
+      } catch(error) { return send(res,400,{error:error.message}); }
+    }
+    if(req.method==='DELETE' && url.pathname.startsWith('/api/managers/')) {
+      if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
+      if(!isOwner)return send(res,403,{error:'إزالة المدراء متاحة لمالك اللوحة فقط.'});
+      const userId=decodeURIComponent(url.pathname.slice('/api/managers/'.length));
+      if(!/^\\d{17,20}$/.test(userId)||userId===ALLOWED_DASHBOARD_USER_ID)return send(res,400,{error:'معرّف المدير غير صالح.'});
+      const removed=db.prepare('DELETE FROM dashboard_managers WHERE user_id=?').run(userId).changes;
+      if(removed&&db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('dashboard',session.userId,'manager_removed',JSON.stringify({userId}),Date.now());
+      for(const [activeSid,activeSession] of sessions)if(activeSession.userId===userId)sessions.delete(activeSid);
+      return send(res,200,{ok:true,removed});
+    }
     if(req.method==='GET' && url.pathname==='/api/state') {
       if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
       const guilds=[...client.guilds.cache.values()].map(g=>({id:g.id,name:g.name,icon:g.iconURL()}));
-      return send(res,200,{userId:ALLOWED_DASHBOARD_USER_ID,user:{username:session.username,avatar:session.avatar},bot:{online:client.isReady(),username:client.user?.username||null,ping:client.ws?.ping??null},guilds});
+      return send(res,200,{userId:session.userId,role:isOwner?'owner':'manager',isOwner,user:{username:session.username,avatar:session.avatar},bot:{online:client.isReady(),username:client.user?.username||null,ping:client.ws?.ping??null},guilds});
     }
     if(req.method==='POST' && url.pathname==='/api/upload-image') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
@@ -238,11 +267,13 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     }
     if(req.method==='GET' && url.pathname==='/api/config/global') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!canManageBot)return send(res,403,{error:'إعدادات البوت تتطلب صلاحية Manager في الداشبورد.'});
       if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
       return send(res,200,{settings:configuration.getAllGlobal()});
     }
     if(req.method==='POST' && url.pathname==='/api/config/global') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
+      if(!canManageBot)return send(res,403,{error:'إعدادات البوت تتطلب صلاحية Manager في الداشبورد.'});
       if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
       try {
         const body=await readBody(req), values=body.settings||{};
@@ -309,6 +340,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
           } else if(rule.type==='discord-role'&&!guild.roles.cache.has(value))return send(res,400,{error:'اختيار الرتبة غير صالح أو مو تابعة للسيرفر المحدد: '+key});
         }
         db.transaction(()=>{
+          if(Object.keys(globalValues).length&&!canManageBot)throw new Error('إعدادات البوت تتطلب صلاحية Manager في الداشبورد.');
           if(Object.keys(globalValues).length)configuration.setGlobal(globalValues);
           if(Object.keys(guildValues).length)configuration.setGuild(guildId,guildValues);
         })();
