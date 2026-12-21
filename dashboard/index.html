@@ -97,6 +97,28 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
 @media(max-width:760px){.smart-select-menu{max-height:min(270px,42vh)}.smart-select-trigger{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.smart-select-menu,.smart-select-arrow,.smart-select-trigger,.smart-select-option{transition:none!important}}
 .command-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px}.command-toggle>span{display:grid;gap:4px;min-width:0}.command-toggle small{opacity:.68;font-size:12px;line-height:1.5}.command-toggle input[type=checkbox]{width:20px;min-width:20px;height:20px;accent-color:#8b5cf6;cursor:pointer}
+
+/* Page-based dashboard layout */
+.layout{grid-template-columns:258px minmax(0,1fr);gap:26px;padding:28px;max-width:1540px}
+.sidebar{top:20px;height:calc(100vh - 40px);min-height:0;overflow:hidden;padding:20px 14px}
+.nav{overflow-y:auto;overflow-x:hidden;align-content:start;gap:6px;padding:2px 1px 12px;scrollbar-width:thin;scrollbar-color:#51416f transparent}
+.nav a{min-height:43px;padding:11px 12px;font-size:12px}
+.nav a.active{font-weight:700}
+main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
+.topbar{position:relative;align-items:center;margin-bottom:26px;padding:8px 2px 20px}
+.top-actions{flex-wrap:wrap;justify-content:flex-end}
+.header-guild-picker{min-width:180px;max-width:240px}
+.content{display:block;min-height:420px}
+.content>.panel{display:none;max-width:100%;margin:0;animation:pageEnter .28s ease both}
+.content>.panel:not([hidden]){display:block}
+#overview:not([hidden]){display:flex}
+#overview[hidden],.stats[hidden],.content>.panel[hidden]{display:none!important}
+#dashboard-access[hidden]{display:none!important}
+.page-desc{line-height:1.7}
+@keyframes pageEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(max-width:1000px){.layout{grid-template-columns:220px minmax(0,1fr);padding:16px;gap:16px}.sidebar{top:16px;height:calc(100vh - 32px)}}
+@media(max-width:760px){.layout{display:block;padding:12px}.sidebar{position:sticky;z-index:15;top:0;height:auto;min-height:0;margin-bottom:16px;padding:10px;border-radius:16px;overflow:visible}.brand{padding:2px 5px 10px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto;overflow-y:hidden;padding:0 0 3px}.nav a{white-space:nowrap;flex-shrink:0;min-height:39px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;justify-content:flex-start}.header-guild-picker{max-width:100%;min-width:0;flex:1}.content{min-height:300px}.panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){.content>.panel{animation:none}}
 </style>
 </head>
 <body>
@@ -424,8 +446,44 @@ $('refresh-commands').addEventListener('click',()=>loadCommandSettings().then(()
 $('export-settings').addEventListener('click',()=>{const data={app:'Ali System',guildId,exportedAt:new Date().toISOString(),settings:currentValues()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ali-system-'+guildId+'-settings.json';a.click();URL.revokeObjectURL(url);notify('تم تصدير إعدادات السيرفر ✓')});
 window.addEventListener('beforeunload',event=>{if(ids.some(id=>($(id)?.value.trim()||'')!==(baseline[id]||''))){event.preventDefault();event.returnValue=''}});
 function initReveal(){const items=document.querySelectorAll('.reveal');if(!('IntersectionObserver'in window)){items.forEach(x=>x.classList.add('visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08});items.forEach(x=>observer.observe(x))}
-const navLinks=[...document.querySelectorAll('.nav a')];navLinks.forEach(a=>a.addEventListener('click',()=>{navLinks.forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
-if('IntersectionObserver'in window){const sectionObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;navLinks.forEach(a=>a.classList.toggle('active',a.hash==='#'+visible.target.id))},{rootMargin:'-18% 0px -65% 0px',threshold:[0,.1,.25,.5]});['overview','dashboard-access','bot','commands-center','tickets','giveaways','suggestions-center','applications-center','moderation','embed-editor','announce-editor','welcome-section','channels','analytics','history-backups'].forEach(id=>{const section=$(id);if(section)sectionObserver.observe(section)})}
+const navLinks=[...document.querySelectorAll('.nav a')];
+const pageSections=[...document.querySelectorAll('.content > section[id]')];
+const pageTitles={
+ overview:['نظرة عامة','ملخص البوت والسيرفر المحدد'],
+ 'dashboard-access':['مدراء الداشبورد','إدارة الحسابات المصرح لها فقط'],
+ bot:['إعدادات البوت','الحالة والنشاط والتحكم العام'],
+ 'commands-center':['إدارة الأوامر','التحكم بأوامر البوت واختصاراتها'],
+ tickets:['نظام التكتات','تصميم التكتات وإدارة الطلبات'],
+ giveaways:['القيف أواي','إدارة السحوبات والفائزين'],
+ 'suggestions-center':['الاقتراحات','مراجعة اقتراحات الأعضاء'],
+ 'applications-center':['التقديمات','إدارة طلبات الانضمام'],
+ moderation:['الإشراف','إجراءات الإشراف على أعضاء السيرفر'],
+ 'embed-editor':['مصمم الرسائل','إنشاء وتخصيص رسائل Embed'],
+ 'announce-editor':['الإعلانات','إرسال إعلان نصي للسيرفر'],
+ 'welcome-section':['الترحيب','تخصيص رسائل الترحيب'],
+ channels:['الرومات والرتب','تحديد موارد السيرفر المحدد'],
+ analytics:['الإحصائيات والنشاط','متابعة نشاط البوت والسيرفر'],
+ 'history-backups':['النسخ والسجل','سجل التغييرات والنسخ الاحتياطية']
+};
+function showDashboardPage(id,updateHash=true){
+ const target=id==='overview'?$('overview'):$(id);
+ if(!target|| (id==='dashboard-access'&&$('dashboard-access').hidden))id='overview';
+ const active=id==='overview'?$('overview'):$(id);
+ $('overview').hidden=id!=='overview';
+ document.querySelector('.stats').hidden=id!=='overview';
+ pageSections.forEach(section=>{section.hidden=section.id!==id});
+ navLinks.forEach(link=>link.classList.toggle('active',link.hash==='#'+id));
+ const meta=pageTitles[id]||pageTitles.overview;
+ $('.page-title').textContent=meta[0];
+ $('.page-desc').textContent=meta[1];
+ if(updateHash&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+navLinks.forEach(link=>link.addEventListener('click',event=>{
+ event.preventDefault();
+ showDashboardPage(link.hash.slice(1));
+}));
+
 
 
 /* Native selects remain the source of truth; this layer adds smooth searchable menus. */
