@@ -12,10 +12,11 @@ function fixture(rows = []) {
   return { db, config: createConfigurationService({ db }) };
 }
 
-test('migration picks a deterministic global value and records conflicts without changing legacy rows', () => {
+test('migration moves only bot-wide legacy values and preserves all old guild rows', () => {
   const rows = [
-    ['33333333333333333', 'ticket_panel_title', 'Third server title'],
-    ['11111111111111111', 'ticket_panel_title', 'First server title'],
+    ['33333333333333333', 'activity_text', 'Third server activity'],
+    ['11111111111111111', 'activity_text', 'First server activity'],
+    ['22222222222222222', 'ticket_panel_title', 'Server-specific title'],
     ['22222222222222222', 'logs', '55555555555555555']
   ];
   const { db, config } = fixture(rows);
@@ -23,33 +24,39 @@ test('migration picks a deterministic global value and records conflicts without
     const before = db.prepare('SELECT guild,key,value FROM settings ORDER BY guild,key').all();
     const result = config.migrateLegacySettings();
     const after = db.prepare('SELECT guild,key,value FROM settings ORDER BY guild,key').all();
-    assert.equal(config.getGlobal('ticket_panel_title'), 'First server title');
+    assert.equal(config.getGlobal('activity_text'), 'First server activity');
     assert.equal(result.migratedKeys, 1);
     assert.equal(result.conflicts, 1);
     assert.deepEqual(after, before);
-    const conflict = db.prepare('SELECT selected_guild,competing_guilds FROM configuration_migration_conflicts WHERE key=?').get('ticket_panel_title');
+    assert.equal(config.getGuild('22222222222222222', 'ticket_panel_title'), 'Server-specific title');
+    const conflict = db.prepare('SELECT selected_guild,competing_guilds FROM configuration_migration_conflicts WHERE key=?').get('activity_text');
     assert.equal(conflict.selected_guild, '11111111111111111');
     assert.deepEqual(JSON.parse(conflict.competing_guilds), ['33333333333333333']);
   } finally { db.close(); }
 });
 
 test('migration is idempotent', () => {
-  const { db, config } = fixture([['11111111111111111', 'welcome_title', 'Welcome']]);
+  const { db, config } = fixture([['11111111111111111', 'activity_text', 'Legacy status']]);
   try {
     const first = config.migrateLegacySettings();
     const second = config.migrateLegacySettings();
     assert.equal(first.alreadyApplied, false);
     assert.equal(second.alreadyApplied, true);
-    assert.equal(config.getGlobal('welcome_title'), 'Welcome');
+    assert.equal(config.getGlobal('activity_text'), 'Legacy status');
   } finally { db.close(); }
 });
 
-test('existing global values are not overwritten by legacy values', () => {
-  const { db, config } = fixture([['11111111111111111', 'ticket_title', 'Legacy']]);
+test('legacy shared feature settings seed each guild without overwriting existing custom values', () => {
+  const { db, config } = fixture([['11111111111111111', 'ticket_panel_title', 'Custom A']]);
   try {
-    config.setGlobal({ ticket_title: 'Already configured' });
-    config.migrateLegacySettings();
-    assert.equal(config.getGlobal('ticket_title'), 'Already configured');
+    db.prepare('INSERT INTO global_settings(key,value,updated_at) VALUES(?,?,?)').run('ticket_panel_title', 'Legacy shared panel', Date.now());
+    db.prepare('INSERT INTO global_settings(key,value,updated_at) VALUES(?,?,?)').run('giveaway_title', 'Legacy giveaway', Date.now());
+    const inserted = config.seedGuildFromGlobal(['11111111111111111', '22222222222222222']);
+    assert.equal(inserted, 3);
+    assert.equal(config.getGuild('11111111111111111', 'ticket_panel_title'), 'Custom A');
+    assert.equal(config.getGuild('22222222222222222', 'ticket_panel_title'), 'Legacy shared panel');
+    assert.equal(config.getGuild('11111111111111111', 'giveaway_title'), 'Legacy giveaway');
+    assert.equal(config.getGuild('22222222222222222', 'giveaway_title'), 'Legacy giveaway');
   } finally { db.close(); }
 });
 
