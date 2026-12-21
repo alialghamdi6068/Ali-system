@@ -135,7 +135,7 @@ async function reopenTicket(i){
  try{
   await i.channel.permissionOverwrites.edit(t.owner,{ViewChannel:true,SendMessages:true,ReadMessageHistory:true});
   db.prepare("UPDATE tickets SET status='open' WHERE channel=? AND guild=?").run(i.channelId,i.guildId);
-  await i.update({embeds:[makeCard(configuration.getGuild(i.guildId,'ticket_reopen_title')||'🔓 التذكرة رجعت مفتوحة',(configuration.getGuild(i.guildId,'ticket_reopen_description')||'رقم التذكرة: **{number}**').replaceAll('{number}',formatTicketNumber(t.ticket_number)),C.ok)],content:null,components:[ticketButtons(false)]});
+  await i.update({embeds:[makeCard(configuration.getGuild(i.guildId,'ticket_reopen_title')||'🔓 التذكرة رجعت مفتوحة',(configuration.getGuild(i.guildId,'ticket_reopen_description')||'رقم التذكرة: **{number}**').replaceAll('{number}',formatTicketNumber(t.ticket_number)),C.ok)],content:null,components:[ticketButtons(false,i.guildId)]});
   await log(i.guild,'🔓 أعاد '+i.user+' فتح التذكرة 🎫・'+formatTicketNumber(t.ticket_number)+' | '+i.channel);
  }catch(error){console.error('[Ali System] Ticket reopen failed:',error);if(!i.replied&&!i.deferred)await replyCard(i,'تعذر فتح التذكرة','تأكد من صلاحيات البوت وحاول مرة ثانية.',C.bad).catch(()=>{});}
 }
