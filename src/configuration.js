@@ -1,43 +1,41 @@
 'use strict';
 
-const GLOBAL_KEYS = [
-  'activity_text', 'activity_type', 'activity_status',
+const GLOBAL_KEYS = ['activity_text', 'activity_type', 'activity_status'];
+const GUILD_KEYS = [
   'tickets_enabled', 'welcome_enabled', 'autorole_enabled', 'logs_enabled', 'moderation_enabled',
   'suggestions_enabled', 'applications_enabled', 'giveaways_enabled', 'dm_enabled', 'embed_enabled', 'announce_enabled',
   'giveaway_title', 'giveaway_description', 'giveaway_color', 'giveaway_button_label', 'giveaway_winner_message',
   'suggestion_title', 'suggestion_footer', 'suggestion_color', 'suggestion_accept_label', 'suggestion_reject_label',
   'application_panel_title', 'application_panel_description', 'application_button_label', 'application_title', 'application_color', 'application_accept_label', 'application_reject_label',
-  'disabled_commands', 'logs_title', 'logs_color', 'ticket_close_button_label', 'ticket_reopen_button_label', 'ticket_delete_button_label', 'ticket_closed_title', 'ticket_closed_description', 'ticket_reopen_title', 'ticket_reopen_description',
+  'disabled_commands', 'command_shortcuts', 'logs_title', 'logs_color', 'ticket_close_button_label', 'ticket_reopen_button_label', 'ticket_delete_button_label', 'ticket_closed_title', 'ticket_closed_description', 'ticket_reopen_title', 'ticket_reopen_description',
   'welcome_title', 'welcome_description', 'welcome_image', 'welcome_color',
   'ticket_panel_title', 'ticket_panel_description', 'ticket_panel_image', 'ticket_panel_color',
-  'ticket_title', 'ticket_description', 'ticket_image', 'ticket_color', 'ticket_button_label'
-];
-const GUILD_KEYS = [
-  'ticketcategory', 'ticketstaff', 'modrole', 'logs', 'suggestions',
-  'applications', 'welcome', 'autorole'
+  'ticket_title', 'ticket_description', 'ticket_image', 'ticket_color', 'ticket_button_label',
+  'ticketcategory', 'ticketstaff', 'modrole', 'logs', 'suggestions', 'applications', 'welcome', 'autorole'
 ];
 
-const stringRule = (maxLength, extra = {}) => ({
-  scope: 'global', type: 'string', defaultValue: '', editable: true,
+const stringRule = (maxLength, extra = {}, scope = 'guild') => ({
+  scope, type: 'string', defaultValue: '', editable: true,
   maxLength, validate: value => typeof value === 'string' && value.length <= maxLength && (!extra.pattern || extra.pattern.test(value))
 });
-const booleanRule = () => ({
-  scope: 'global', type: 'boolean', defaultValue: 'true', editable: true,
+const booleanRule = (scope = 'guild') => ({
+  scope, type: 'boolean', defaultValue: 'true', editable: true,
   maxLength: 5, validate: value => value === 'true' || value === 'false'
 });
-const colorRule = () => ({
-  scope: 'global', type: 'color', defaultValue: '#5865F2', editable: true,
+const colorRule = (scope = 'guild') => ({
+  scope, type: 'color', defaultValue: '#5865F2', editable: true,
   maxLength: 7, validate: value => typeof value === 'string' && /^#?[0-9a-fA-F]{6}$/.test(value)
 });
-const imageRule = () => ({
-  scope: 'global', type: 'url', defaultValue: '', editable: true,
+const imageRule = (scope = 'guild') => ({
+  scope, type: 'url', defaultValue: '', editable: true,
   maxLength: 500, validate: value => typeof value === 'string' && value.length <= 500 && (!value || /^https?:\/\/.{8,}/i.test(value))
 });
 const SETTING_REGISTRY = Object.freeze({
-  activity_text: stringRule(128),
-  activity_type: { ...stringRule(16), defaultValue: 'Playing', validate: v => ['Playing','Listening','Watching','Competing'].includes(v) },
-  activity_status: { ...stringRule(16), defaultValue: 'online', validate: v => ['online','idle','dnd','invisible'].includes(v) },
-  disabled_commands: { scope:'global', type:'json', defaultValue:'[]', editable:true, maxLength:4000, validate:value=>{ if(typeof value!=='string'||value.length>4000)return false;try{const parsed=JSON.parse(value);return Array.isArray(parsed)&&parsed.every(name=>typeof name==='string'&&/^[a-z0-9_-]{1,32}$/.test(name));}catch{return false;} } },
+  activity_text: stringRule(128, {}, 'global'),
+  activity_type: { ...stringRule(16, {}, 'global'), defaultValue: 'Playing', validate: v => ['Playing','Listening','Watching','Competing'].includes(v) },
+  activity_status: { ...stringRule(16, {}, 'global'), defaultValue: 'online', validate: v => ['online','idle','dnd','invisible'].includes(v) },
+  disabled_commands: { scope:'guild', type:'json', defaultValue:'[]', editable:true, maxLength:4000, validate:value=>{ if(typeof value!=='string'||value.length>4000)return false;try{const parsed=JSON.parse(value);return Array.isArray(parsed)&&parsed.every(name=>typeof name==='string'&&/^[a-z0-9_-]{1,32}$/.test(name));}catch{return false;} } },
+  command_shortcuts: { scope:'guild', type:'json', defaultValue:'[]', editable:true, maxLength:4000, validate:value=>{ if(typeof value!=='string'||value.length>4000)return false;try{const parsed=JSON.parse(value);return Array.isArray(parsed)&&parsed.length<=100&&parsed.every(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.alias==='string'&&/^[a-z][a-z0-9_-]{0,15}$/.test(item.alias)&&typeof item.command==='string'&&/^[a-z][a-z0-9_-]{0,31}$/.test(item.command)&&typeof item.enabled==='boolean');}catch{return false;} } },
   tickets_enabled: booleanRule(),
   welcome_enabled: booleanRule(),
   autorole_enabled: booleanRule(),
@@ -180,6 +178,21 @@ function createConfigurationService({ db }) {
     return { ...getAllGlobal(), ...getAllGuild(guildId) };
   }
 
+  function seedGuildFromGlobal(guildIds) {
+    if (!Array.isArray(guildIds)) throw new TypeError('Guild IDs must be an array.');
+    const seed = db.transaction(() => {
+      let inserted = 0;
+      const rows = globalAll.all().filter(row => SETTING_REGISTRY[row.key]?.scope === 'guild');
+      const insert = db.prepare('INSERT OR IGNORE INTO settings(guild,key,value) VALUES(?,?,?)');
+      for (const guildId of new Set(guildIds.map(String))) {
+        if (!/^\\d{17,20}$/.test(guildId)) continue;
+        for (const row of rows) inserted += insert.run(guildId, row.key, row.value).changes;
+      }
+      return inserted;
+    });
+    return seed();
+  }
+
   function migrateLegacySettings() {
     ensureSchema();
     const alreadyApplied = db.prepare('SELECT version FROM configuration_migrations WHERE version=?').get(MIGRATION_VERSION);
@@ -223,7 +236,7 @@ function createConfigurationService({ db }) {
     return migrate();
   }
 
-  return { getGlobal, getAllGlobal, setGlobal, getGuild, getAllGuild, setGuild, resolveConfig, migrateLegacySettings };
+  return { getGlobal, getAllGlobal, setGlobal, getGuild, getAllGuild, setGuild, resolveConfig, seedGuildFromGlobal, migrateLegacySettings };
 }
 
 module.exports = { createConfigurationService, SETTING_REGISTRY, GLOBAL_KEYS, GUILD_KEYS };
