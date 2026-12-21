@@ -37,7 +37,10 @@ test('dashboard includes a global slash command control panel', () => {
 test('dashboard manager controls are owner-only and use Discord account IDs', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
   const server = fs.readFileSync(path.join(__dirname, '..', 'src', 'dashboard.js'), 'utf8');
-  assert.match(html, /id="dashboard-access"/);
+  assert.match(html, /id="dashboard-access" hidden/);
+  assert.match(html, /id="manager-nav"[^>]*hidden/);
+  assert.match(html, /\[hidden\]\{display:none!important\}/);
+  assert.match(html, /const isOwner=data\.isOwner===true/);
   assert.match(html, /id="manager-user-id"/);
   assert.match(html, /id="add-manager"/);
   assert.match(html, /data-remove-manager/);
