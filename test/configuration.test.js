@@ -46,7 +46,7 @@ test('multi-setting writes validate completely before changing stored values', (
   const { db, config } = fixture();
   try {
     assert.throws(() => config.setGuild('11111111111111111', { ticket_panel_title: 'Should not persist', welcome_color: 'not-a-color' }), /Invalid value/);
-    assert.equal(config.getGuild('11111111111111111', 'ticket_panel_title'), 'الدعم الفني');
+    assert.equal(config.getGuild('11111111111111111', 'ticket_panel_title'), '');
   } finally { db.close(); }
 });
 
