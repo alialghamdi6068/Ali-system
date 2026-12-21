@@ -180,6 +180,8 @@ function createConfigurationService({ db }) {
 
   function seedGuildFromGlobal(guildIds) {
     if (!Array.isArray(guildIds)) throw new TypeError('Guild IDs must be an array.');
+    const version = 'legacy-global-to-guild-v2';
+    if (db.prepare('SELECT 1 FROM configuration_migrations WHERE version=?').get(version)) return 0;
     const seed = db.transaction(() => {
       let inserted = 0;
       const rows = globalAll.all().filter(row => SETTING_REGISTRY[row.key]?.scope === 'guild');
@@ -188,6 +190,8 @@ function createConfigurationService({ db }) {
         if (!/^\d{17,20}$/.test(guildId)) continue;
         for (const row of rows) inserted += insert.run(guildId, row.key, row.value).changes;
       }
+      db.prepare('INSERT INTO configuration_migrations(version,applied_at,details) VALUES(?,?,?)')
+        .run(version, Date.now(), JSON.stringify({ inserted, guilds: guildIds.length }));
       return inserted;
     });
     return seed();
