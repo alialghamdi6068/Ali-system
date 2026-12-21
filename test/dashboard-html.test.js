@@ -33,3 +33,18 @@ test('dashboard includes a global slash command control panel', () => {
   assert.match(html, /id="command-list"/);
   assert.match(html, /id="save-commands"/);
 });
+
+test('dashboard manager controls are owner-only and use Discord account IDs', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
+  const server = fs.readFileSync(path.join(__dirname, '..', 'src', 'dashboard.js'), 'utf8');
+  assert.match(html, /id="dashboard-access"/);
+  assert.match(html, /id="manager-user-id"/);
+  assert.match(html, /id="add-manager"/);
+  assert.match(html, /data-remove-manager/);
+  assert.match(html, /if\(data\.isOwner\)/);
+  assert.match(server, /CREATE TABLE IF NOT EXISTS dashboard_managers/);
+  assert.match(server, /req\.method==='POST' && url\.pathname==='\/api\/managers'/);
+  assert.match(server, /if\(!isOwner\)return send\(res,403/);
+  assert.match(server, /req\.method==='DELETE' && url\.pathname\.startsWith\('\/api\/managers\/'\)/);
+  assert.match(server, /role:isOwner\?'owner':'manager'/);
+});
