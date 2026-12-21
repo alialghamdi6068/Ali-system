@@ -53,6 +53,7 @@ test('legacy shared feature settings seed each guild without overwriting existin
     db.prepare('INSERT INTO global_settings(key,value,updated_at) VALUES(?,?,?)').run('giveaway_title', 'Legacy giveaway', Date.now());
     const inserted = config.seedGuildFromGlobal(['11111111111111111', '22222222222222222']);
     assert.equal(inserted, 3);
+    assert.equal(config.seedGuildFromGlobal(['33333333333333333']), 0);
     assert.equal(config.getGuild('11111111111111111', 'ticket_panel_title'), 'Custom A');
     assert.equal(config.getGuild('22222222222222222', 'ticket_panel_title'), 'Legacy shared panel');
     assert.equal(config.getGuild('11111111111111111', 'giveaway_title'), 'Legacy giveaway');
