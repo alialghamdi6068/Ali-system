@@ -124,7 +124,7 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
 </aside>
 <main>
   <header class="topbar">
-    <div><div class="eyebrow">Ali System / Dashboard</div><h1 class="page-title">مركز التحكم</h1><div class="page-desc">حالة البوت وإعداداته العامة بصلاحية Manager، وإعدادات الأنظمة منفصلة لكل سيرفر.</div></div>
+    <div><div class="eyebrow">Ali System / Dashboard</div><h1 class="page-title">مركز التحكم</h1><div class="page-desc">حالة البوت موحدة لكل السيرفرات بصلاحية Manager، وموارد خاصة بالسيرفر المحدد.</div></div>
 <div class="top-actions"><div class="pill" id="bot-status"><span class="pill-dot" id="bot-status-dot"></span><span id="bot-status-label">جاري التحقق من البوت...</span></div><select id="guild" class="header-guild-picker" aria-label="اختر السيرفر لتعديل موارده" style="display:none"><option value="">اختر السيرفر</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>مدير اللوحة</span><span id="profile-guilds">0 سيرفر</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">تسجيل خروج</a></div>
   </header>
   <section id="login-view" class="login-card">
@@ -150,7 +150,7 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
         <div id="manager-list" class="activity-feed" style="margin-top:14px"><div class="empty-state">جاري تحميل المدراء...</div></div>
       </section>
       <section class="panel reveal" id="bot">
-        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⌘</div><div><h2>إعدادات البوت</h2><div class="panel-sub">حالة ونشاط البوت — هذي الإعدادات عامة وتتطلب صلاحية Manager</div></div></div></div>
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⌘</div><div><h2>إعدادات البوت</h2><div class="panel-sub">حالة البوت موحدة لكل السيرفرات — تتطلب صلاحية Manager؛ إعدادات الأنظمة تتبع السيرفر المحدد</div></div></div></div>
         
         <div class="grid" style="margin-top:14px">
           <div class="field"><label for="activity_text">نص النشاط</label><input id="activity_text" placeholder="مثال: Ali System | /help"></div>
