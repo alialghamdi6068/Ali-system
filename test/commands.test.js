@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const commands = require('../src/commands');
 
 test('slash command definitions are valid and uniquely named', () => {
@@ -45,4 +47,12 @@ test('/dm supports exactly one user or one role recipient', () => {
   const dm = commands.find(command => command.name === 'dm');
   assert.ok(dm);
   assert.deepEqual(dm.options.map(option => option.name), ['message', 'user', 'role']);
+});
+
+
+test('/announce allows mentions and checks the bot mention permission', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.match(source, /allowedMentions:\{parse:\['users','roles','everyone'\]\}/);
+  assert.match(source, /P\.MentionEveryone/);
+  assert.doesNotMatch(source, /channel\.send\(\{content:message,allowedMentions:\{parse:\[\]\}\}\)/);
 });
