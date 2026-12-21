@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="/app-icon.svg">
 <title>Ali Studio — Control Center</title>
 <style>
+[hidden]{display:none!important}
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--bg:#080811;--surface:#10101d;--surface2:#151526;--surface3:#1b1a30;--line:rgba(180,165,255,.13);--text:#f7f5ff;--muted:#9995b2;--purple:#9b72ff;--purple2:#7046e8;--cyan:#5ee7df;--green:#63dfae;--shadow:0 24px 70px rgba(0,0,0,.34)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,rgba(111,65,213,.23),transparent 38%),radial-gradient(ellipse at 0% 70%,rgba(45,116,150,.09),transparent 32%),var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:hidden}
@@ -105,7 +106,7 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
   <div class="nav-label">القائمة الرئيسية</div>
   <nav class="nav">
     <a class="active" href="#overview"><span class="nav-icon">◈</span>نظرة عامة</a>
-    <a id="manager-nav" href="#dashboard-access" style="display:none"><span class="nav-icon">♙</span>مدراء الداشبورد</a>
+    <a id="manager-nav" href="#dashboard-access" hidden><span class="nav-icon">♙</span>مدراء الداشبورد</a>
     <a href="#bot"><span class="nav-icon">⌘</span>إعدادات البوت</a>
     <a href="#commands-center"><span class="nav-icon">☷</span>إدارة الأوامر</a>
     <a href="#tickets"><span class="nav-icon">▣</span>نظام التكتات</a>
@@ -140,7 +141,7 @@ select.native-select-source{position:absolute!important;width:1px!important;heig
       <div class="stat"><div class="stat-icon">⌁</div><div><strong id="open-ticket-count">—</strong><small>تكتات مفتوحة</small></div></div>
     </div>
     <div class="content">
-      <section class="panel reveal" id="dashboard-access" style="display:none">
+      <section class="panel reveal" id="dashboard-access" hidden>
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">♙</div><div><h2>مدراء الداشبورد</h2><div class="panel-sub">إضافة أو إزالة أشخاص يقدرون يدخلون لوحة التحكم بصلاحية Manager</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="manager-user-id">Discord User ID</label><input id="manager-user-id" inputmode="numeric" autocomplete="off" placeholder="مثال: 123456789012345678"></div>
@@ -380,7 +381,7 @@ $('manager-list').addEventListener('click',async event=>{
  try{await api('/api/managers/'+encodeURIComponent(userId),{method:'DELETE'});await loadManagers();notify('تمت إزالة Manager ✓')}
  catch(error){notify(error.message,true);button.disabled=false}
 });
-async function boot(){try{const data=await api('/api/state');$('logout').style.display='inline-flex';$('login-view').style.display='none';$('app').style.display='block';$('guild-count').textContent=data.guilds.length;$('profile-card').style.display='flex';$('owner-name').textContent=data.user?.username||'Dashboard user';$('owner-avatar').src=data.user?.avatar||'';$('profile-guilds').textContent=(data.role==='owner'?'Owner':'Manager')+' · '+data.guilds.length+' Servers';if(data.isOwner){$('manager-nav').style.display='flex';$('dashboard-access').style.display='block';await loadManagers()}const select=$('guild');select.innerHTML=data.guilds.map(g=>'<option value="'+safeText(g.id)+'">'+safeText(g.name)+'</option>').join('');select.style.display=data.guilds.length?'block':'none';$('bot-status-label').textContent=data.bot?.online?'البوت متصل':'البوت غير متصل';$('bot-status-dot').style.background=data.bot?.online?'var(--green)':'#ff6b7d';$('bot-presence').textContent=data.bot?.online?'متصل':'غير متصل';if(data.guilds.length){guildId=data.guilds[0].id;await load()}else setStatus('البوت مو موجود بأي سيرفر.','error');initReveal()}catch(e){$('login-view').style.display='block';setStatus(e.message,'error')}}
+async function boot(){try{const data=await api('/api/state');$('logout').style.display='inline-flex';$('login-view').style.display='none';$('app').style.display='block';$('guild-count').textContent=data.guilds.length;$('profile-card').style.display='flex';$('owner-name').textContent=data.user?.username||'Dashboard user';$('owner-avatar').src=data.user?.avatar||'';$('profile-guilds').textContent=(data.role==='owner'?'Owner':'Manager')+' · '+data.guilds.length+' Servers';const isOwner=data.isOwner===true;$('manager-nav').hidden=!isOwner;$('dashboard-access').hidden=!isOwner;if(isOwner)await loadManagers();const select=$('guild');select.innerHTML=data.guilds.map(g=>'<option value="'+safeText(g.id)+'">'+safeText(g.name)+'</option>').join('');select.style.display=data.guilds.length?'block':'none';$('bot-status-label').textContent=data.bot?.online?'البوت متصل':'البوت غير متصل';$('bot-status-dot').style.background=data.bot?.online?'var(--green)':'#ff6b7d';$('bot-presence').textContent=data.bot?.online?'متصل':'غير متصل';if(data.guilds.length){guildId=data.guilds[0].id;await load()}else setStatus('البوت مو موجود بأي سيرفر.','error');initReveal()}catch(e){$('login-view').style.display='block';setStatus(e.message,'error')}}
 async function load(){const nextGuild=$('guild').value;if(guildId&&nextGuild!==guildId&&ids.some(id=>($(id).value.trim()||'')!==(baseline[id]||''))&&!confirm('عندك تعديلات ما انحفظت. تبي تبدّل السيرفر وتفقدها؟')){$('guild').value=guildId;return}guildId=nextGuild;const {settings}=await api('/api/settings?guild='+encodeURIComponent(guildId));for(const id of ids)$(id).value=settings[id]||'';baseline=currentValues();await Promise.all([loadResources(),loadOverview(),loadHistory(),searchModerationMembers(''),loadTickets(),loadGiveaways(),loadSuggestions(),loadApplications(),loadCommandSettings()]);for(const id of ['ticket_panel_image','ticket_image','welcome_image','embed-image']){const preview=$(id+'_preview'),url=$(id).value;if(url){preview.src=url;preview.style.display='block'}else{preview.removeAttribute('src');preview.style.display='none'}}updatePreview();updateEmbedPreview();updateDirty();setStatus('تم تحميل الإعدادات العامة وموارد السيرفر المحدد.','success')}
 let guildSwitching=false;
  $('guild').addEventListener('change',async()=>{
