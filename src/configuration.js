@@ -185,7 +185,7 @@ function createConfigurationService({ db }) {
       const rows = globalAll.all().filter(row => SETTING_REGISTRY[row.key]?.scope === 'guild');
       const insert = db.prepare('INSERT OR IGNORE INTO settings(guild,key,value) VALUES(?,?,?)');
       for (const guildId of new Set(guildIds.map(String))) {
-        if (!/^\\d{17,20}$/.test(guildId)) continue;
+        if (!/^\d{17,20}$/.test(guildId)) continue;
         for (const row of rows) inserted += insert.run(guildId, row.key, row.value).changes;
       }
       return inserted;
