@@ -6,7 +6,7 @@ const Database = require('better-sqlite3');
 const { startDashboard } = require('../src/dashboard');
 const { createConfigurationService } = require('../src/configuration');
 
-test('dashboard separates global configuration from guild resource bindings', async t => {
+test('dashboard keeps feature settings per guild and restricts manager administration to owner', async t => {
   const previous = {
     CLIENT_ID: process.env.CLIENT_ID,
     CLIENT_SECRET: process.env.CLIENT_SECRET,
@@ -20,9 +20,12 @@ test('dashboard separates global configuration from guild resource bindings', as
   process.env.DASHBOARD_PORT = '0';
 
   const originalFetch = global.fetch;
+  const ownerId = '1293157778030071920';
+  const managerId = '987654321098765432';
+  let activeUserId = ownerId;
   global.fetch = async (url, options) => {
     if (String(url).includes('/api/oauth2/token')) return new Response(JSON.stringify({ access_token: 'test-access-token' }), { status: 200 });
-    if (String(url).includes('/api/users/@me')) return new Response(JSON.stringify({ id: '1293157778030071920', username: 'owner', global_name: 'Owner' }), { status: 200 });
+    if (String(url).includes('/api/users/@me')) return new Response(JSON.stringify({ id: activeUserId, username: activeUserId===ownerId?'owner':'manager', global_name: activeUserId===ownerId?'Owner':'Manager' }), { status: 200 });
     return originalFetch(url, options);
   };
 
@@ -58,37 +61,64 @@ test('dashboard separates global configuration from guild resource bindings', as
   });
 
   const base = 'http://127.0.0.1:' + server.address().port;
-  const login = await originalFetch(base + '/auth/discord', { redirect: 'manual' });
-  const state = new URL(login.headers.get('location')).searchParams.get('state');
-  const callback = await originalFetch(base + '/auth/callback?state=' + encodeURIComponent(state) + '&code=test-code', { redirect: 'manual' });
-  assert.equal(callback.status, 302);
-  const cookie = callback.headers.get('set-cookie').split(';')[0];
-  const request = (url, options = {}) => originalFetch(base + url, {
+  const login = async () => {
+    const response = await originalFetch(base + '/auth/discord', { redirect: 'manual' });
+    const state = new URL(response.headers.get('location')).searchParams.get('state');
+    const callback = await originalFetch(base + '/auth/callback?state=' + encodeURIComponent(state) + '&code=test-code', { redirect: 'manual' });
+    assert.equal(callback.status, 302);
+    return callback.headers.get('set-cookie').split(';')[0];
+  };
+  const ownerCookie = await login();
+  const request = (cookie, url, options = {}) => originalFetch(base + url, {
     ...options,
     headers: { cookie, ...(options.headers || {}) }
   });
-  const post = (url, body) => request(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const post = (cookie, url, body) => request(cookie, url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
-  const globalSave = await post('/api/config/global', { settings: { ticket_panel_title: 'Shared ticket panel' } });
+  const globalSave = await post(ownerCookie, '/api/config/global', { settings: { activity_text: 'Ali System' } });
   assert.equal(globalSave.status, 200);
-  const compatibilitySave = await post('/api/settings', { guildId: guildA.id, settings: { ticket_panel_title: 'Updated through old API', logs: channelA.id } });
+  const invalidGlobalScope = await post(ownerCookie, '/api/config/global', { settings: { ticket_panel_title: 'Wrong scope' } });
+  assert.equal(invalidGlobalScope.status, 400);
+
+  const compatibilitySave = await post(ownerCookie, '/api/settings', { guildId: guildA.id, settings: { ticket_panel_title: 'Server A panel', logs: channelA.id } });
   assert.equal(compatibilitySave.status, 200);
-  const guildASave = await post('/api/config/guild', { guildId: guildA.id, settings: { logs: channelA.id, ticketstaff: roleA.id } });
-  const guildBSave = await post('/api/config/guild', { guildId: guildB.id, settings: { logs: channelB.id, ticketstaff: roleB.id } });
+  const guildASave = await post(ownerCookie, '/api/config/guild', { guildId: guildA.id, settings: { logs: channelA.id, ticketstaff: roleA.id } });
+  const guildBSave = await post(ownerCookie, '/api/config/guild', { guildId: guildB.id, settings: { logs: channelB.id, ticketstaff: roleB.id, ticket_panel_title: 'Server B panel' } });
   assert.equal(guildASave.status, 200);
   assert.equal(guildBSave.status, 200);
 
-  const mergedA = await (await request('/api/settings?guild=' + guildA.id)).json();
-  const mergedB = await (await request('/api/settings?guild=' + guildB.id)).json();
-  assert.equal(mergedA.settings.ticket_panel_title, 'Updated through old API');
-  assert.equal(mergedB.settings.ticket_panel_title, 'Updated through old API');
+  const mergedA = await (await request(ownerCookie, '/api/settings?guild=' + guildA.id)).json();
+  const mergedB = await (await request(ownerCookie, '/api/settings?guild=' + guildB.id)).json();
+  assert.equal(mergedA.settings.activity_text, 'Ali System');
+  assert.equal(mergedB.settings.activity_text, 'Ali System');
+  assert.equal(mergedA.settings.ticket_panel_title, 'Server A panel');
+  assert.equal(mergedB.settings.ticket_panel_title, 'Server B panel');
   assert.equal(mergedA.settings.logs, channelA.id);
   assert.equal(mergedB.settings.logs, channelB.id);
 
-  const wrongScope = await post('/api/config/guild', { guildId: guildA.id, settings: { ticket_panel_title: 'Wrong scope' } });
+  const wrongScope = await post(ownerCookie, '/api/config/guild', { guildId: guildA.id, settings: { activity_text: 'Wrong scope' } });
   assert.equal(wrongScope.status, 400);
-  const invalidChannel = await post('/api/config/guild', { guildId: guildA.id, settings: { logs: channelB.id } });
+  const invalidChannel = await post(ownerCookie, '/api/config/guild', { guildId: guildA.id, settings: { logs: channelB.id } });
   assert.equal(invalidChannel.status, 400);
   const unauthorized = await originalFetch(base + '/api/config/global');
   assert.equal(unauthorized.status, 401);
+
+  const added = await post(ownerCookie, '/api/managers', { userId: managerId });
+  assert.equal(added.status, 200);
+  const managerList = await (await request(ownerCookie, '/api/managers')).json();
+  assert.equal(managerList.managers.length, 1);
+  assert.equal(managerList.managers[0].userId, managerId);
+
+  activeUserId = managerId;
+  const managerCookie = await login();
+  const managerState = await (await request(managerCookie, '/api/state')).json();
+  assert.equal(managerState.role, 'manager');
+  assert.equal(managerState.isOwner, false);
+  assert.equal((await request(managerCookie, '/api/managers')).status, 403);
+  assert.equal((await post(managerCookie, '/api/config/global', { settings: { activity_status: 'idle' } })).status, 200);
+
+  activeUserId = ownerId;
+  const removed = await request(ownerCookie, '/api/managers/' + managerId, { method: 'DELETE' });
+  assert.equal(removed.status, 200);
+  assert.equal((await request(managerCookie, '/api/state')).status, 401);
 });
