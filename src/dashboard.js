@@ -84,7 +84,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       if(!isOwner)return send(res,403,{error:'إضافة المدراء متاحة لمالك اللوحة فقط.'});
       try {
         const body=await readBody(req),userId=String(body.userId||'').trim();
-        if(!/^\\d{17,20}$/.test(userId))return send(res,400,{error:'اكتب Discord User ID صحيح.'});
+        if(!/^\d{17,20}$/.test(userId))return send(res,400,{error:'اكتب Discord User ID صحيح.'});
         if(userId===ALLOWED_DASHBOARD_USER_ID)return send(res,400,{error:'مالك اللوحة موجود بصلاحية أعلى.'});
         db.prepare('INSERT OR IGNORE INTO dashboard_managers(user_id,added_by,added_at) VALUES(?,?,?)').run(userId,session.userId,Date.now());
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('dashboard',session.userId,'manager_added',JSON.stringify({userId}),Date.now());
@@ -95,7 +95,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
       if(!isOwner)return send(res,403,{error:'إزالة المدراء متاحة لمالك اللوحة فقط.'});
       const userId=decodeURIComponent(url.pathname.slice('/api/managers/'.length));
-      if(!/^\\d{17,20}$/.test(userId)||userId===ALLOWED_DASHBOARD_USER_ID)return send(res,400,{error:'معرّف المدير غير صالح.'});
+      if(!/^\d{17,20}$/.test(userId)||userId===ALLOWED_DASHBOARD_USER_ID)return send(res,400,{error:'معرّف المدير غير صالح.'});
       const removed=db.prepare('DELETE FROM dashboard_managers WHERE user_id=?').run(userId).changes;
       if(removed&&db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('dashboard',session.userId,'manager_removed',JSON.stringify({userId}),Date.now());
       for(const [activeSid,activeSession] of sessions)if(activeSession.userId===userId)sessions.delete(activeSid);
