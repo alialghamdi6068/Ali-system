@@ -31,3 +31,12 @@ test('homepage only reveals dashboard link after server confirms an active sessi
   assert.match(home, /dashboard-action/);
   assert.match(home, /auth_error/);
 });
+
+test('Qevora uses the uploaded brand logo and wide social preview image', () => {
+  const home = fs.readFileSync(path.join(root, 'dashboard', 'home.html'), 'utf8');
+  assert.match(home, /property="og:image" content="http:\/\/92\.6\.87\.12:1748\/social-banner\.jpg"/);
+  assert.match(home, /name="twitter:image" content="http:\/\/92\.6\.87\.12:1748\/social-banner\.jpg"/);
+  assert.match(home, /src="\/brand\.jpg"/);
+  assert.match(server, /'\/brand\.jpg':'1797938608796\.jpg'/);
+  assert.match(server, /'\/social-banner\.jpg':'1797938795405\.jpg'/);
+});
