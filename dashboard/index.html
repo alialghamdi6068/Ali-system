@@ -202,7 +202,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
       <section class="panel reveal" id="commands-center">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⌘</div><div><h2>إدارة الأوامر</h2><div class="panel-sub">فعّل أو أوقف أوامر السلاش لهذا السيرفر فقط</div></div></div><button class="btn secondary" id="refresh-commands" type="button">تحديث ↻</button></div>
         <div id="command-list" class="grid"><div class="empty-state">جاري تحميل الأوامر...</div></div>
-        <div class="actions"><button class="btn" id="save-commands" type="button">حفظ الأوامر</button><span class="hint">تغييرات الأوامر تطبق على السيرفر المحدد فقط، وما تحذف بيانات أي نظام.</span></div>
+        <div class="actions"><button class="btn" id="save-commands" type="button">حفظ تغييرات الأوامر لهذا السيرفر</button><span class="hint">تغييرات الأوامر تطبق على السيرفر المحدد فقط، وما تحذف بيانات أي نظام.</span></div>
       </section>
       <section class="panel reveal" id="tickets">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">▣</div><div><h2>نظام التكتات</h2><div class="panel-sub">تصميم ورسائل التكت خاصة بالسيرفر المحدد، وموارده مستقلة عن بقية السيرفرات</div></div></div></div>
@@ -266,7 +266,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div id="applications-list" class="activity-feed"><div class="empty-state">جاري تحميل التقديمات...</div></div>
       </section>
       <section class="panel reveal" id="welcome-section">
-        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>نظام الترحيب</h2><div class="panel-sub">نص وصورة ولون الترحيب مشتركة بين كل السيرفرات</div></div></div></div>
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>نظام الترحيب</h2><div class="panel-sub">نص وصورة ولون الترحيب خاصة بالسيرفر المحدد</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="welcome_title">عنوان الترحيب</label><input id="welcome_title" placeholder="يا هلا والله!"></div>
           <div class="field"><label for="welcome_color">لون الترحيب HEX</label><input id="welcome_color" placeholder="#5865F2"></div>
@@ -346,8 +346,8 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="activity-head">آخر تغييرات الإعدادات</div><div id="history-list" class="activity-feed"><div class="empty-state">ما فيه تغييرات مسجلة للحين.</div></div>
       </section>
       <section class="panel reveal">
-        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✓</div><div><h2>حفظ ونشر</h2><div class="panel-sub">النشاط عام للبوت؛ إعدادات الأنظمة والموارد والأوامر تخص السيرفر المحدد</div></div></div></div>
-        <div class="actions"><span class="dirty-state saved" id="dirty-state">كل التعديلات محفوظة</span><button class="btn" id="save">حفظ التعديلات <span>↗</span></button><select id="publish-channel" aria-label="روم نشر لوحة التكتات"><option value="">اختر روم النشر</option></select><button class="btn secondary" id="publish">نشر لوحة التكتات</button><button class="btn secondary" id="export-settings" type="button">تصدير الإعدادات ↓</button></div>
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✓</div><div><h2>حفظ ونشر</h2><div class="panel-sub">النشاط عام للبوت؛ إعدادات السيرفر تُحفظ هنا، وأوامر السلاش تُحفظ من قسم إدارة الأوامر</div></div></div></div>
+        <div class="actions"><span class="dirty-state saved" id="dirty-state">كل التعديلات محفوظة</span><button class="btn" id="save">حفظ الإعدادات <span>↗</span></button><select id="publish-channel" aria-label="روم نشر لوحة التكتات"><option value="">اختر روم النشر</option></select><button class="btn secondary" id="publish">نشر لوحة التكتات</button><button class="btn secondary" id="export-settings" type="button">تصدير الإعدادات ↓</button></div>
         <div id="status" class="status" role="status" aria-live="polite"></div>
       </section>
     </div>
