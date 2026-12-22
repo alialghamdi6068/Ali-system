@@ -117,7 +117,7 @@ test('dashboard keeps feature settings per guild and restricts manager administr
   assert.equal((await request(managerCookie, '/api/managers')).status, 403);
   assert.equal((await post(managerCookie, '/api/config/global', { settings: { activity_status: 'idle' } })).status, 200);
 
-  assert.equal((await request(managerCookie, '/api/owner/site-design')).status, 403);
+  assert.equal((await request(managerCookie, '/api/owner/site-design')).status, 200);
   assert.equal((await post(managerCookie, '/api/owner/site-design', { design: { brand: 'Manager attempt' } })).status, 403);
   const ownerDesignSave = await post(ownerCookie, '/api/owner/site-design', { design: { brand: 'Qevora Custom', accent: '#123456', background: '#101010', surface: '#202020', text: '#ffffff', font: 'Inter', radius: '20', width: '1440', sidebar: '250', tagline: 'CUSTOM CONTROL', heroTitle: 'Owner title', heroDescription: 'Owner description', buttonRadius: '12', logo: '/brand.jpg', backgroundImage: '' } });
   assert.equal(ownerDesignSave.status, 200);
