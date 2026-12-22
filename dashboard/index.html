@@ -211,7 +211,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>Owner Studio</h2><div class="panel-sub">Full website appearance controls. Only the bot owner can access this studio.</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="studio-brand">Brand name</label><input id="studio-brand" maxlength="40" placeholder="𝗤𝗲𝘃𝗼𝗿𝗮"></div>
-          <div class="field"><label for="studio-logo">Logo image URL</label><input id="studio-logo" maxlength="500" placeholder="https://example.com/logo.png"></div>
+          <div class="field"><label for="studio-logo">Logo image URL</label><input id="studio-logo" maxlength="500" placeholder="https://example.com/logo.png"><input id="studio-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload logo image"></div>
           <div class="field"><label for="studio-accent">Accent color</label><input id="studio-accent" type="color" value="#ad8aff"></div>
           <div class="field"><label for="studio-background">Page background</label><input id="studio-background" type="color" value="#080811"></div>
           <div class="field"><label for="studio-surface">Panel surface</label><input id="studio-surface" type="color" value="#18172a"></div>
@@ -224,7 +224,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
           <div class="field"><label for="studio-hero-title">Dashboard hero title</label><input id="studio-hero-title" maxlength="90" placeholder="Everything under your control."></div>
           <div class="field wide"><label for="studio-hero-description">Dashboard hero description</label><textarea id="studio-hero-description" maxlength="240" placeholder="Customize the bot and your servers from one place."></textarea></div>
           <div class="field"><label for="studio-button-radius">Button corner radius</label><input id="studio-button-radius" type="range" min="6" max="24" value="12"></div>
-          <div class="field"><label for="studio-background-image">Background image URL (HTTPS)</label><input id="studio-background-image" maxlength="500" placeholder="https://example.com/background.jpg"></div>
+          <div class="field"><label for="studio-background-image">Background image URL (HTTPS)</label><input id="studio-background-image" maxlength="500" placeholder="https://example.com/background.jpg"><input id="studio-background-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload background image"></div>
         </div>
         <div class="hint">Changes apply to the entire dashboard. They are stored separately from bot and server settings.</div>
         <div class="actions"><button class="btn" id="studio-save" type="button">Save website design</button><button class="btn secondary" id="studio-reset" type="button">Reset appearance</button><span class="status" id="studio-status"></span></div>
@@ -447,6 +447,10 @@ async function loadStudio(){const data=await api('/api/owner/site-design');const
 $('studio-save').addEventListener('click',async()=>{const button=$('studio-save');button.disabled=true;try{const result=await api('/api/owner/site-design',{method:'POST',body:JSON.stringify({design:studioValues()})});applyStudio(result.design);$('studio-status').textContent='Website appearance saved.';notify('Website design saved.')}catch(error){$('studio-status').textContent=error.message;notify(error.message,true)}finally{button.disabled=false}});
 $('studio-reset').addEventListener('click',async()=>{const button=$('studio-reset');button.disabled=true;try{const result=await api('/api/owner/site-design',{method:'POST',body:JSON.stringify({design:defaultStudio})});for(const [key,id] of Object.entries({brand:'studio-brand',logo:'studio-logo',accent:'studio-accent',background:'studio-background',surface:'studio-surface',text:'studio-text',font:'studio-font',radius:'studio-radius',width:'studio-width',sidebar:'studio-sidebar',tagline:'studio-tagline',heroTitle:'studio-hero-title',heroDescription:'studio-hero-description',buttonRadius:'studio-button-radius',backgroundImage:'studio-background-image'}))$(id).value=result.design[key];applyStudio(result.design);$('studio-status').textContent='Default appearance restored.';notify('Website appearance reset.')}catch(error){notify(error.message,true)}finally{button.disabled=false}});
 for(const id of ['studio-accent','studio-background','studio-surface','studio-text','studio-font','studio-radius','studio-width','studio-sidebar','studio-brand','studio-logo','studio-tagline','studio-hero-title','studio-hero-description','studio-button-radius','studio-background-image'])$(id).addEventListener('input',()=>applyStudio(studioValues()));
+async function uploadStudioImage(file,target){if(!file)return;if(file.size>8*1024*1024){notify('Image exceeds the 8 MB limit.',true);return}if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){notify('Unsupported image type.',true);return}try{const response=await fetch('/api/upload-image',{method:'POST',headers:{'content-type':file.type},body:file,credentials:'same-origin'});const result=await response.json();if(!response.ok)throw new Error(result.error||'Unable to upload image.');$(target).value=result.url;applyStudio(studioValues());notify('Studio image uploaded ✓')}catch(error){notify(error.message,true)}}
+$('studio-logo-file').addEventListener('change',event=>uploadStudioImage(event.target.files[0],'studio-logo'));
+$('studio-background-file').addEventListener('change',event=>uploadStudioImage(event.target.files[0],'studio-background-image'));
+
 
 async function boot(){
  try{
