@@ -5,7 +5,7 @@
 ## التشغيل
 1. استخدم Node.js 22 LTS.
 2. ثبّت الحزم باستخدام `npm install`.
-3. أضف `DISCORD_TOKEN` و`CLIENT_ID` و`CLIENT_SECRET` و`DASHBOARD_REDIRECT_URI` في Startup. ما تحتاج `DASHBOARD_OWNER_ID`؛ الوصول محصور برقم Discord المصرح به داخل الكود. المنفذ الافتراضي 3000.
+3. أضف `DISCORD_TOKEN` و`CLIENT_ID` و`CLIENT_SECRET` و`DASHBOARD_REDIRECT_URI` في Startup. تقدر تحدد حساب المالك عبر `DASHBOARD_OWNER_ID`؛ إذا تركته فاضي يستخدم المعرّف الافتراضي الموجود بالكود. ما تحتاج `DASHBOARD_OWNER_ID`؛ الوصول محصور برقم Discord المصرح به داخل الكود. المنفذ الافتراضي 3000.
 4. من Discord Developer Portal > Bot فعّل **Server Members Intent** و **Message Content Intent**. هذي مطلوبة للترحيب والرتب التلقائية وسجلات الرسائل.
 5. تأكد أن البوت مضاف للسيرفر بنطاقي OAuth2: `bot` و `applications.commands`.
 6. شغّل `npm start`. يسجّل أوامر Slash العامة أولًا ثم يشغّل البوت. أوامر Global قد تحتاج بعض الوقت حتى تظهر في Discord.
@@ -14,7 +14,7 @@
 ## لوحة التحكم
 - شغّل اللوحة مع البوت على نفس الخدمة، وافتح رابط الخدمة على المنفذ المحدد في `DASHBOARD_PORT` (الافتراضي 3000).
 - في Discord Developer Portal > OAuth2 أضف Redirect URL مطابقًا تمامًا لقيمة `DASHBOARD_REDIRECT_URI`.
-- الدخول مسموح فقط لحساب Discord ID `1293157778030071920`. أي حساب ثاني يُرفض حتى لو كان مالك تطبيق البوت أو مدير سيرفر. لا تشارك `CLIENT_SECRET` أو `DISCORD_TOKEN`.
+- الدخول مسموح فقط لحساب المالك المحدد في `DASHBOARD_OWNER_ID` (أو المعرّف الافتراضي `1293157778030071920`) والحسابات اللي يضيفها المالك كـ Manager. أعضاء السيرفر العاديون ما يقدرون يدخلون. لا تشارك `CLIENT_SECRET` أو `DISCORD_TOKEN`.
 - رابط الدخول: `https://YOUR-HOST/auth/discord` بعد ربط نطاق/منفذ اللوحة. استخدم HTTPS في الإنتاج.
 - تعديلات الحالة/النشاط عامة على البوت كله، أما إعدادات الرسائل والرومات فهي مستقلة لكل سيرفر.
 - صفحة النظرة العامة تعرض أرقام السيرفر المحدد، التكتات، الاقتراحات، القيف أواي، وأحدث التكتات من قاعدة البيانات الحالية بدون إعادة تهيئتها.
