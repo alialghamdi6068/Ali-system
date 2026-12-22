@@ -439,7 +439,10 @@ async function boot(){
   $('logout').style.display='none';
   $('profile-card').style.display='none';
   $('login-view').style.display='block';
-  setStatus(e.message,'error');
+  const authError=new URLSearchParams(location.search).get('auth_error');
+  const authMessages={unauthorized:'هذا حساب Discord غير مضاف كمالك أو Manager. ادخل بالحساب الصحيح أو خلّ المالك يضيف حسابك.',cancelled:'تم إلغاء تسجيل الدخول من Discord.',invalid_state:'انتهت جلسة تسجيل الدخول. حدّث الصفحة وحاول مرة ثانية.',oauth_failed:'Discord ما أكمل تسجيل الدخول. تأكد من Client ID وClient Secret وRedirect URI.'};
+  if(authError)history.replaceState(null,'',location.pathname+location.hash);
+  setStatus(authMessages[authError]||e.message,'error');
  }
 }
 async function load(){const nextGuild=$('guild').value;if(guildId&&nextGuild!==guildId&&ids.some(id=>($(id).value.trim()||'')!==(baseline[id]||''))&&!confirm('عندك تعديلات ما انحفظت. تبي تبدّل السيرفر وتفقدها؟')){$('guild').value=guildId;return}guildId=nextGuild;const {settings}=await api('/api/settings?guild='+encodeURIComponent(guildId));for(const id of ids)$(id).value=settings[id]||'';baseline=currentValues();await Promise.all([loadResources(),loadOverview(),loadHistory(),searchModerationMembers(''),loadTickets(),loadGiveaways(),loadSuggestions(),loadApplications(),loadCommandSettings()]);for(const id of ['ticket_panel_image','ticket_image','welcome_image','embed-image']){const preview=$(id+'_preview'),url=$(id).value;if(url){preview.src=url;preview.style.display='block'}else{preview.removeAttribute('src');preview.style.display='none'}}updatePreview();updateEmbedPreview();updateDirty();setStatus('تم تحميل الإعدادات العامة وموارد السيرفر المحدد.','success')}
