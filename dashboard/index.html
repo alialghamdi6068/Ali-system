@@ -128,7 +128,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
   <div class="nav-label">القائمة الرئيسية</div>
   <nav class="nav">
     <a class="active" href="#overview"><span class="nav-icon">◈</span>نظرة عامة</a>
-    <a id="manager-nav" href="#dashboard-access" hidden><span class="nav-icon">♙</span>مدراء الداشبورد</a>
+    <a id="manager-nav" class="owner-only" href="#dashboard-access" hidden><span class="nav-icon">♙</span>مدراء الداشبورد</a>
     <a href="#bot"><span class="nav-icon">⌘</span>إعدادات البوت</a>
     <a href="#commands-center"><span class="nav-icon">☷</span>إدارة الأوامر</a>
     <a href="#tickets"><span class="nav-icon">▣</span>نظام التكتات</a>
@@ -163,7 +163,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
       <div class="stat"><div class="stat-icon">⌁</div><div><strong id="open-ticket-count">—</strong><small>تكتات مفتوحة</small></div></div>
     </div>
     <div class="content">
-      <section class="panel reveal" id="dashboard-access" hidden>
+      <section class="panel reveal owner-only" id="dashboard-access" hidden>
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">♙</div><div><h2>مدراء الداشبورد</h2><div class="panel-sub">إضافة أو إزالة أشخاص يقدرون يدخلون لوحة التحكم بصلاحية Manager</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="manager-user-id">Discord User ID</label><input id="manager-user-id" inputmode="numeric" autocomplete="off" placeholder="مثال: 123456789012345678"></div>
@@ -355,10 +355,10 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
 <script>
 
 const ids=['activity_text','activity_type','activity_status','tickets_enabled','welcome_enabled','autorole_enabled','logs_enabled','moderation_enabled','suggestions_enabled','applications_enabled','giveaways_enabled','dm_enabled','embed_enabled','announce_enabled','giveaway_title','giveaway_description','giveaway_color','giveaway_button_label','giveaway_winner_message','suggestion_title','suggestion_footer','suggestion_color','suggestion_accept_label','suggestion_reject_label','ticket_close_button_label','ticket_reopen_button_label','ticket_delete_button_label','application_panel_title','application_panel_description','application_button_label','application_title','application_color','application_accept_label','application_reject_label','logs_title','logs_color','ticket_closed_title','ticket_closed_description','ticket_reopen_title','ticket_reopen_description','ticket_panel_title','ticket_panel_description','ticket_panel_image','ticket_panel_color','ticket_title','ticket_description','ticket_image','ticket_color','ticket_button_label','welcome_title','welcome_description','welcome_image','welcome_color','logs','suggestions','applications','welcome','autorole','ticketcategory','ticketstaff','modrole'];
-const $=id=>document.getElementById(id);let guildId='',toastTimer,moderationSearchTimer,baseline={},resources={channels:[],roles:[]};
+const $=id=>document.getElementById(id);let guildId='',toastTimer,moderationSearchTimer,baseline={},resources={channels:[],roles:[]},dashboardIsOwner=false;
 function notify(message,error=false){const el=$('toast');el.textContent=message;el.style.borderColor=error?'#ff829044':'#a68aff44';el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3600)}
 function setStatus(message,type=''){const el=$('status');el.textContent=message;el.className='status '+type}
-async function api(url,options={}){const r=await fetch(url,{...options,headers:{'content-type':'application/json',...(options.headers||{})}});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||'صار خطأ، حاول مرة ثانية');return data}
+async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options,headers:{'content-type':'application/json',...(options.headers||{})}});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||'صار خطأ، حاول مرة ثانية');return data}
 function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function currentValues(){return Object.fromEntries(ids.map(id=>[id,$(id).value.trim()]))}
 function updateDirty(){const changed=ids.some(id=>($(id)?.value.trim()||'')!==(baseline[id]||''));const state=$('dirty-state');state.textContent=changed?'عندك تعديلات ما انحفظت':'كل التعديلات محفوظة';state.className='dirty-state '+(changed?'unsaved':'saved');$('save').disabled=!changed}
@@ -403,7 +403,45 @@ $('manager-list').addEventListener('click',async event=>{
  try{await api('/api/managers/'+encodeURIComponent(userId),{method:'DELETE'});await loadManagers();notify('تمت إزالة Manager ✓')}
  catch(error){notify(error.message,true);button.disabled=false}
 });
-async function boot(){try{const data=await api('/api/state');$('logout').style.display='inline-flex';$('login-view').style.display='none';$('app').style.display='block';$('guild-count').textContent=data.guilds.length;$('profile-card').style.display='flex';$('owner-name').textContent=data.user?.username||'Dashboard user';$('owner-avatar').src=data.user?.avatar||'';$('profile-guilds').textContent=(data.role==='owner'?'Owner':'Manager')+' · '+data.guilds.length+' Servers';const isOwner=data.isOwner===true;$('manager-nav').hidden=!isOwner;$('dashboard-access').hidden=!isOwner;if(data.isOwner)await loadManagers();showDashboardPage(location.hash.slice(1)||'overview',false);const select=$('guild');select.innerHTML=data.guilds.map(g=>'<option value="'+safeText(g.id)+'">'+safeText(g.name)+'</option>').join('');select.style.display=data.guilds.length?'block':'none';$('bot-status-label').textContent=data.bot?.online?'البوت متصل':'البوت غير متصل';$('bot-status-dot').style.background=data.bot?.online?'var(--green)':'#ff6b7d';$('bot-presence').textContent=data.bot?.online?'متصل':'غير متصل';if(data.guilds.length){guildId=data.guilds[0].id;await load()}else setStatus('البوت مو موجود بأي سيرفر.','error');initReveal()}catch(e){$('login-view').style.display='block';setStatus(e.message,'error')}}
+async function boot(){
+ try{
+  const data=await api('/api/state');
+  dashboardIsOwner=data.isOwner===true;
+  document.querySelectorAll('.owner-only').forEach(element=>{
+   element.hidden=!dashboardIsOwner;
+   element.setAttribute('aria-hidden',String(!dashboardIsOwner));
+  });
+  $('logout').style.display='inline-flex';
+  $('login-view').style.display='none';
+  $('app').style.display='block';
+  $('guild-count').textContent=data.guilds.length;
+  $('profile-card').style.display='flex';
+  $('owner-name').textContent=data.user?.username||'Dashboard user';
+  $('owner-avatar').src=data.user?.avatar||'';
+  $('profile-guilds').textContent=(dashboardIsOwner?'Owner':'Manager')+' · '+data.guilds.length+' Servers';
+  $('manager-nav').hidden=!dashboardIsOwner;
+  $('dashboard-access').hidden=!dashboardIsOwner;
+  if(dashboardIsOwner)await loadManagers();
+  showDashboardPage(location.hash.slice(1)||'overview',false);
+  const select=$('guild');
+  select.innerHTML=data.guilds.map(g=>'<option value="'+safeText(g.id)+'">'+safeText(g.name)+'</option>').join('');
+  select.style.display=data.guilds.length?'block':'none';
+  $('bot-status-label').textContent=data.bot?.online?'البوت متصل':'البوت غير متصل';
+  $('bot-status-dot').style.background=data.bot?.online?'var(--green)':'#ff6b7d';
+  $('bot-presence').textContent=data.bot?.online?'متصل':'غير متصل';
+  if(data.guilds.length){guildId=data.guilds[0].id;await load()}
+  else setStatus('البوت مو موجود بأي سيرفر.','error');
+  initReveal();
+ }catch(e){
+  dashboardIsOwner=false;
+  document.querySelectorAll('.owner-only').forEach(element=>{element.hidden=true;element.setAttribute('aria-hidden','true')});
+  $('app').style.display='none';
+  $('logout').style.display='none';
+  $('profile-card').style.display='none';
+  $('login-view').style.display='block';
+  setStatus(e.message,'error');
+ }
+}
 async function load(){const nextGuild=$('guild').value;if(guildId&&nextGuild!==guildId&&ids.some(id=>($(id).value.trim()||'')!==(baseline[id]||''))&&!confirm('عندك تعديلات ما انحفظت. تبي تبدّل السيرفر وتفقدها؟')){$('guild').value=guildId;return}guildId=nextGuild;const {settings}=await api('/api/settings?guild='+encodeURIComponent(guildId));for(const id of ids)$(id).value=settings[id]||'';baseline=currentValues();await Promise.all([loadResources(),loadOverview(),loadHistory(),searchModerationMembers(''),loadTickets(),loadGiveaways(),loadSuggestions(),loadApplications(),loadCommandSettings()]);for(const id of ['ticket_panel_image','ticket_image','welcome_image','embed-image']){const preview=$(id+'_preview'),url=$(id).value;if(url){preview.src=url;preview.style.display='block'}else{preview.removeAttribute('src');preview.style.display='none'}}updatePreview();updateEmbedPreview();updateDirty();setStatus('تم تحميل الإعدادات العامة وموارد السيرفر المحدد.','success')}
 let guildSwitching=false;
  $('guild').addEventListener('change',async()=>{
@@ -467,7 +505,7 @@ const pageTitles={
 };
 function showDashboardPage(id,updateHash=true){
  const target=id==='overview'?$('overview'):$(id);
- if(!target|| (id==='dashboard-access'&&$('dashboard-access').hidden))id='overview';
+ if(!target||(id==='dashboard-access'&&!dashboardIsOwner))id='overview';
  const active=id==='overview'?$('overview'):$(id);
  $('overview').hidden=id!=='overview';
  document.querySelector('.stats').hidden=id!=='overview';
