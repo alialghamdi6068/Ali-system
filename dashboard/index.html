@@ -133,7 +133,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
   <div class="brand"><div class="brand-mark"><img src="/brand.jpg" alt="" /></div><div><div class="brand-name">𝗤𝗲𝘃𝗼𝗿𝗮</div><div class="brand-sub">ANDROID CONTROL APP</div></div></div>
   <div class="nav-label">MAIN MENU</div>
   <nav class="nav">
-    <a class="active" href="#overview"><span class="nav-icon">◈</span>نظرة عامة</a>
+    <a class="active" href="#overview"><span class="nav-icon">◈</span>Overview</a>
     <a id="manager-nav" class="manager-access" href="#manager-area" hidden><span class="nav-icon">⌘</span>Manager Area</a>
     <a id="owner-studio-nav" class="owner-only" href="#owner-studio" hidden><span class="nav-icon">✦</span>Owner Studio</a>
     <a href="#tickets"><span class="nav-icon">▣</span>Tickets</a>
@@ -153,14 +153,14 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
 <main>
   <header class="topbar">
     <div><div class="eyebrow">𝗤𝗲𝘃𝗼𝗿𝗮 / Dashboard</div><h1 class="page-title">Control Center</h1><div class="page-desc">Bot presence is global; system settings are isolated per server.</div></div>
-<div class="top-actions"><select id="guild" class="header-guild-picker" aria-label="Select a server to manage its resources" style="display:none"><option value="">اختر السيرفر</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>Dashboard Manager</span><span id="profile-guilds">0 Servers</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">Log out</a></div>
+<div class="top-actions"><select id="guild" class="header-guild-picker" aria-label="Select a server to manage its resources" style="display:none"><option value="">Select server</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>Dashboard Manager</span><span id="profile-guilds">0 Servers</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">Log out</a></div>
   </header>
   <section id="login-view" class="login-card">
     <div class="login-logo"><img src="/brand.jpg" alt="" /></div><h2>Welcome to 𝗤𝗲𝘃𝗼𝗿𝗮</h2><p>Sign in with an authorized Discord account to manage the bot dashboard.</p><a class="btn" href="/auth/discord">Continue with Discord ↗</a>
   </section>
   <div id="app">
     <section class="hero" id="overview">
-      <div class="hero-content"><span class="hero-tag"><span class="pill-dot"></span> PRIVATE ADMINISTRATION</span><h2>Everything under your control.</h2><p>خصص تجربة سيرفرك، عدّل رسائل Welcome والتكتات، واضبط Channels & Roles. اختر السيرفر وابدأ التعديل.</p>
+      <div class="hero-content"><span class="hero-tag"><span class="pill-dot"></span> PRIVATE ADMINISTRATION</span><h2>Everything under your control.</h2><p>Customize your server, update welcome and ticket messages, and manage channels and roles. Select a server to get started.</p>
     </section>
     <div class="stats">
       <div class="stat"><div class="stat-icon">◉</div><div><strong id="guild-count">—</strong><small>Available Servers</small></div></div>
@@ -411,9 +411,9 @@ async function loadHistory(){
  const [history,backups]=await Promise.all([api('/api/history?guild='+encodeURIComponent(guildId)),api('/api/backups')]);
  $('history-list').innerHTML=history.items.length?history.items.map(item=>{
   const details=item.details||{},keys=Array.isArray(details)?details:(details.keys||[]);
-  const title=item.action==='global_settings_updated'?'تحديث إعدادات عامة':item.action==='guild_settings_updated'?'تحديث موارد السيرفر':item.action==='settings_updated'?'تحديث إعدادات':'عملية أخرى';
-  const scope=details.scope==='global'?' · كل السيرفرات':details.scope==='guild'?' · السيرفر المحدد':'';
-  return '<div class="activity-row"><div><strong>'+safeText(title)+'</strong><small>'+safeText(keys.join('، ')+scope)+'</small></div><time>'+new Date(item.timestamp).toLocaleString('en-US')+'</time></div>';
+  const title=item.action==='global_settings_updated'?'Updated global settings':item.action==='guild_settings_updated'?'Updated server resources':item.action==='settings_updated'?'Updated settings':'Other activity';
+  const scope=details.scope==='global'?' · All servers':details.scope==='guild'?' · Selected server':'';
+  return '<div class="activity-row"><div><strong>'+safeText(title)+'</strong><small>'+safeText(keys.join(', ')+scope)+'</small></div><time>'+new Date(item.timestamp).toLocaleString('en-US')+'</time></div>';
  }).join(''):'<div class="empty-state">No changes recorded yet.</div>';
  $('backup-list').innerHTML=backups.items.length?backups.items.map(item=>'<div class="activity-row"><div><strong>'+safeText(item.name)+'</strong><small>'+(item.size/1024/1024).toFixed(2)+' MB</small></div><a class="btn secondary" href="/api/backups/'+encodeURIComponent(item.name)+'">Download</a></div>').join(''):'<div class="empty-state">No backups available yet.</div>';
 }
