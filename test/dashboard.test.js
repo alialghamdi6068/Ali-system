@@ -75,7 +75,8 @@ test('dashboard sessions persist securely in the database across restarts', () =
   assert.match(dashboardSource, /createHash\(['"]sha256['"]\)/);
   assert.match(dashboardSource, /INSERT INTO dashboard_sessions/);
   assert.match(dashboardSource, /SELECT user_id AS userId,[\s\S]*?FROM dashboard_sessions/);
-  assert.match(dashboardSource, /Max-Age=2592000/);
+  assert.match(dashboardSource, /const SESSION_COOKIE_MAX_AGE = 30 \* 24 \* 60 \* 60/);
+  assert.match(dashboardSource, /Max-Age='\+SESSION_COOKIE_MAX_AGE/);
 });
 
 test('authenticated visitors are redirected from the homepage to the dashboard', () => {
