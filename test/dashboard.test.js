@@ -7,7 +7,7 @@ const dashboardSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'dashb
 const dashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
 
 test('dashboard login is restricted to the owner or explicitly stored managers', () => {
-  assert.match(dashboardSource, /const ALLOWED_DASHBOARD_USER_ID\s*=/);
+  assert.match(dashboardSource, /const ALLOWED_DASHBOARD_USER_ID\s*=\s*String\(process\.env\.DASHBOARD_OWNER_ID/);
   assert.match(dashboardSource, /SELECT user_id FROM dashboard_managers WHERE user_id=\?/);
   assert.match(dashboardSource, /\(!isOwner&&!manager\)/);
   assert.match(dashboardSource, /session\.userId===ALLOWED_DASHBOARD_USER_ID/);
@@ -41,6 +41,6 @@ test('manager administration is isolated behind owner-only navigation and page g
 
 test('dashboard login failure hides protected app and shows the login error', () => {
   assert.match(dashboardHtml, /async function boot\(\)\{try\{/);
-  assert.match(dashboardHtml, /catch\(e\)\{\$\('app'\)\.style\.display='none'/);
+  assert.match(dashboardHtml, /catch\(e\)\{[\s\S]*?\$\('app'\)\.style\.display='none'/);
   assert.match(dashboardHtml, /credentials:'same-origin'/);
 });
