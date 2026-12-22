@@ -30,11 +30,11 @@ test('dashboard exposes real controls for every implemented bot system', () => {
   }
 });
 
-test('dashboard includes a global slash command control panel', () => {
+test('dashboard has one system control surface and no duplicate command editor', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
-  assert.match(html, /id="commands-center"/);
-  assert.match(html, /id="command-list"/);
-  assert.match(html, /id="save-commands"/);
+  assert.doesNotMatch(html, /commands-center|save-commands|command-list/);
+  assert.match(html, /id="giveaways_enabled"/);
+  assert.match(html, /id="tickets_enabled"/);
 });
 
 test('dashboard manager controls are owner-only and use Discord account IDs', () => {
