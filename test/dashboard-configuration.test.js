@@ -124,6 +124,8 @@ test('dashboard keeps feature settings per guild and restricts manager administr
   const ownerDesign = await (await request(ownerCookie, '/api/owner/site-design')).json();
   assert.equal(ownerDesign.design.brand, 'Qevora Custom');
   assert.equal(ownerDesign.design.accent, '#123456');
+  const managerPublishedDesign = await (await request(managerCookie, '/api/owner/site-design')).json();
+  assert.equal(managerPublishedDesign.design.brand, 'Qevora Custom');
 
   activeUserId = ownerId;
   const removed = await request(ownerCookie, '/api/managers/' + managerId, { method: 'DELETE' });
