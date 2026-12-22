@@ -53,7 +53,12 @@ test('guild-scoped dashboard settings never use global configuration accessors',
   assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'announce_enabled'\)/);
   assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'embed_enabled'\)/);
   assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'tickets_enabled'\)/);
-  assert.match(dashboardSource, /configuration\.getGuild\(guildId,'ticket_panel_title'\)/);
+  assert.match(dashboardSource, /configuration\.getGuild\(guild\.id,'ticket_panel_title'\)/);
   assert.match(dashboardHtml, /\/api\/commands\?guild=/);
   assert.match(dashboardHtml, /body:JSON\.stringify\(\{guildId,disabled\}\)/);
+});
+
+test('dashboard uses the configured public endpoint without requiring port or redirect environment variables', () => {
+  assert.match(dashboardSource, /const DASHBOARD_PORT\s*=\s*1748/);
+  assert.match(dashboardSource, /const DASHBOARD_REDIRECT_URI\s*=\s*'http:\/\/92\.6\.87\.12:1748\/auth\/callback'/);
 });
