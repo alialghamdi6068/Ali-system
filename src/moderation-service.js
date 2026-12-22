@@ -22,7 +22,7 @@ async function fetchTextChannel(guild, channelId) {
   return channel;
 }
 
-async function executeModerationAction({ guild, action, userId, channelId, roleId, minutes, amount, seconds, reason = 'إجراء من لوحة Ali Studio' }) {
+async function executeModerationAction({ guild, action, userId, channelId, roleId, minutes, amount, seconds, reason = 'إجراء من لوحة 𝗤𝗲𝘃𝗼𝗿𝗮' }) {
   if (!guild?.id) throw new Error('السيرفر غير موجود.');
   const safeReason = String(reason || 'بدون سبب').slice(0, 500);
   if (action === 'ban' || action === 'kick' || action === 'timeout') {
