@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,10 +9,10 @@
 <style>
 [hidden]{display:none!important}
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-:root{color-scheme:dark;--bg:#080811;--surface:#10101d;--surface2:#151526;--surface3:#1b1a30;--line:rgba(180,165,255,.13);--text:#f7f5ff;--muted:#9995b2;--purple:#9b72ff;--purple2:#7046e8;--cyan:#5ee7df;--green:#63dfae;--shadow:0 24px 70px rgba(0,0,0,.34)}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,rgba(111,65,213,.23),transparent 38%),radial-gradient(ellipse at 0% 70%,rgba(45,116,150,.09),transparent 32%),var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:hidden}
+:root{color-scheme:dark;--site-width:1440px;--sidebar-width:250px;--site-radius:19px;--site-accent:#ad8aff;--site-surface:#18172a;--site-text:#f7f5ff;--bg:#080811;--surface:#10101d;--surface2:#151526;--surface3:#1b1a30;--line:rgba(180,165,255,.13);--text:#f7f5ff;--muted:#9995b2;--purple:#9b72ff;--purple2:#7046e8;--cyan:#5ee7df;--green:#63dfae;--shadow:0 24px 70px rgba(0,0,0,.34)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;min-height:100vh;color:var(--site-text);background:radial-gradient(ellipse at 80% -10%,rgba(111,65,213,.23),transparent 38%),radial-gradient(ellipse at 0% 70%,rgba(45,116,150,.09),transparent 32%),var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
-button,input,textarea,select{font:inherit}button,a,select{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.layout{width:min(1440px,100%);margin:auto;padding:24px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;position:relative}
+button,input,textarea,select{font:inherit}button,a,select{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.layout{width:min(var(--site-width,1440px),100%);margin:auto;padding:24px;display:grid;grid-template-columns:var(--sidebar-width,250px) minmax(0,1fr);gap:22px;position:relative}
 .sidebar{position:sticky;top:24px;height:calc(100vh - 48px);min-height:650px;border:1px solid var(--line);border-radius:24px;background:rgba(15,15,27,.78);backdrop-filter:blur(22px);padding:22px 16px;display:flex;flex-direction:column;box-shadow:var(--shadow);animation:slideIn .7s cubic-bezier(.2,.8,.2,1) both}
 .brand{display:flex;align-items:center;gap:12px;padding:4px 8px 26px}.brand-mark{width:43px;height:43px;border-radius:15px;background:linear-gradient(140deg,#b28cff,#6741db);display:grid;place-items:center;font:700 20px 'Space Grotesk';box-shadow:0 8px 28px #8558ff55;position:relative;overflow:hidden}.brand-mark:after{content:"";position:absolute;inset:-40%;background:linear-gradient(110deg,transparent 35%,#ffffff70 50%,transparent 65%);transform:translateX(-100%);animation:shine 4s ease-in-out infinite}.brand-name{font:700 18px 'Space Grotesk';letter-spacing:-.5px}.brand-sub{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:1.3px}
 .nav-label{font-size:10px;font-weight:700;color:#77728f;letter-spacing:1.4px;padding:12px 12px 8px}.nav{display:grid;gap:5px}.nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:#aaa6c0;font-size:13px;transition:.25s ease;border:1px solid transparent}.nav a:hover,.nav a.active{color:white;background:linear-gradient(100deg,rgba(142,101,255,.18),rgba(142,101,255,.05));border-color:rgba(163,128,255,.15);transform:translateX(-3px)}.nav a.active .nav-icon{color:#c5aaff}.nav-icon{width:20px;text-align:center;font-size:16px;color:#77718f}.side-bottom{margin-top:auto}.secure-note{padding:13px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:14px;color:var(--muted);font-size:11px;line-height:1.8}.secure-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-left:7px;box-shadow:0 0 12px #63dfae}
@@ -20,7 +20,7 @@ main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-b
 .btn{border:0;border-radius:12px;padding:11px 17px;background:linear-gradient(120deg,#a27aff,#7448e8);color:white;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px #8053e733;transition:transform .2s,filter .2s,box-shadow .2s;min-height:42px}.btn:hover{transform:translateY(-2px);filter:brightness(1.1);box-shadow:0 12px 28px #8053e755}.btn:active{transform:translateY(0) scale(.98)}.btn.secondary{background:#211f35;border:1px solid var(--line);box-shadow:none;color:#d5d0e6}.btn:disabled{opacity:.55;cursor:wait;transform:none}
 .hero{border:1px solid rgba(166,132,255,.2);border-radius:22px;padding:25px 27px;background:linear-gradient(115deg,rgba(115,74,214,.2),rgba(30,27,52,.72) 52%,rgba(28,61,78,.2));position:relative;overflow:hidden;box-shadow:var(--shadow);animation:rise .7s .14s both}.hero:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#8d5cff20;filter:blur(4px);left:-60px;top:-150px;animation:float 8s ease-in-out infinite}.hero:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;border:1px solid #c5aaff18;left:80px;top:-95px;box-shadow:0 0 0 25px #c5aaff08,0 0 0 50px #c5aaff05}.hero-content{position:relative;z-index:1;max-width:650px}.hero-tag{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:99px;background:#b28cff17;border:1px solid #b28cff2b;color:#d5c2ff;font-size:10px}.hero h2{font-size:22px;margin:13px 0 7px}.hero p{color:#b4afca;font-size:12px;line-height:1.9;margin:0;max-width:520px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:17px 0 22px}.stat{padding:15px 17px;border-radius:17px;border:1px solid var(--line);background:linear-gradient(145deg,#141426,#10101b);display:flex;align-items:center;gap:12px;animation:rise .6s both}.stat:nth-child(2){animation-delay:.08s}.stat:nth-child(3){animation-delay:.16s}.stat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#9c72ff1a;color:#c3a7ff;font-size:17px}.stat strong{display:block;font:600 15px 'Space Grotesk';direction:ltr;text-align:right}.stat small{color:var(--muted);font-size:10px}
-#app{display:none}.content{display:grid;gap:17px}.panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(21,21,38,.94),rgba(14,14,25,.96));padding:21px;box-shadow:0 15px 40px #0002;scroll-margin-top:20px;animation:rise .55s both}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.panel-title{display:flex;align-items:center;gap:11px}.panel-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#9b72ff18;color:#c7adff;font-size:16px}.panel h2{font-size:15px;margin:0}.panel-sub{font-size:10px;color:var(--muted);margin-top:3px}.count{font:600 10px 'Space Grotesk';color:#827b9e;background:#ffffff08;padding:5px 8px;border-radius:7px}
+#app{display:none}.content{display:grid;gap:17px}.panel{border:1px solid var(--line);border-radius:var(--site-radius,19px);background:linear-gradient(145deg,rgba(21,21,38,.94),rgba(14,14,25,.96));padding:21px;box-shadow:0 15px 40px #0002;scroll-margin-top:20px;animation:rise .55s both}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.panel-title{display:flex;align-items:center;gap:11px}.panel-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#9b72ff18;color:#c7adff;font-size:16px}.panel h2{font-size:15px;margin:0}.panel-sub{font-size:10px;color:var(--muted);margin-top:3px}.count{font:600 10px 'Space Grotesk';color:#827b9e;background:#ffffff08;padding:5px 8px;border-radius:7px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.wide{grid-column:1/-1}label{font-size:11px;color:#c8c3d8;font-weight:600}input,textarea,select{width:100%;min-width:0;border:1px solid #302d48;background:#0b0b16;color:#f5f2ff;border-radius:11px;padding:11px 12px;outline:none;font-size:12px;transition:border .2s,box-shadow .2s,background .2s}input:hover,textarea:hover,select:hover{border-color:#554775}input:focus,textarea:focus,select:focus{border-color:#9a72ff;box-shadow:0 0 0 3px #9a72ff1c;background:#10101e}input::placeholder,textarea::placeholder{color:#625e76}textarea{min-height:82px;resize:vertical;line-height:1.7}select{cursor:pointer}option{background:#151526}.hint{font-size:10px;color:#89849e;line-height:1.8;margin-top:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px;padding-top:17px;border-top:1px solid var(--line)}.status{min-height:20px;margin-top:11px;color:#bca4ff;font-size:11px}.status.error{color:#ff8f9d}.status.success{color:#76e4b7}
 .login-card{max-width:600px;margin:80px auto;text-align:center;padding:42px 25px;border:1px solid var(--line);border-radius:24px;background:#131322e8;box-shadow:var(--shadow)}.login-logo{width:65px;height:65px;border-radius:21px;margin:0 auto 20px;display:grid;place-items:center;background:linear-gradient(140deg,#b28cff,#6741db);font:700 28px 'Space Grotesk';box-shadow:0 12px 35px #8558ff55}.login-card h2{margin:0 0 8px;font-size:23px}.login-card p{color:var(--muted);font-size:12px;line-height:1.9;margin:0 auto 23px;max-width:400px}.footer{text-align:center;color:#68647b;font-size:10px;padding:24px 0 10px}.toast{position:fixed;bottom:24px;left:24px;z-index:20;max-width:min(420px,calc(100vw - 48px));padding:13px 17px;border:1px solid #a68aff44;border-radius:13px;background:#19162a;box-shadow:var(--shadow);font-size:12px;color:#e7ddff;opacity:0;transform:translateY(15px);pointer-events:none;transition:.3s}.toast.show{opacity:1;transform:translateY(0)}
 .reveal{opacity:0;transform:translateY(15px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}.reveal.visible{opacity:1;transform:none}
@@ -132,8 +132,8 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
   <div class="nav-label">القائمة الرئيسية</div>
   <nav class="nav">
     <a class="active" href="#overview"><span class="nav-icon">◈</span>نظرة عامة</a>
-    <a id="manager-nav" class="owner-only" href="#dashboard-access" hidden><span class="nav-icon">♙</span>مدراء الداشبورد</a>
-    <a href="#bot"><span class="nav-icon">⌘</span>إعدادات البوت</a>
+    <a id="manager-nav" class="manager-access" href="#manager-area" hidden><span class="nav-icon">⌘</span>Manager Area</a>
+    <a id="owner-studio-nav" class="owner-only" href="#owner-studio" hidden><span class="nav-icon">✦</span>Owner Studio</a>
     <a href="#tickets"><span class="nav-icon">▣</span>نظام التكتات</a>
     <a href="#giveaways"><span class="nav-icon">🎉</span>القيف أواي</a>
     <a href="#suggestions-center"><span class="nav-icon">✦</span>الاقتراحات</a>
@@ -166,7 +166,8 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
       <div class="stat"><div class="stat-icon">⌁</div><div><strong id="open-ticket-count">—</strong><small>تكتات مفتوحة</small></div></div>
     </div>
     <div class="content">
-      <section class="panel reveal owner-only" id="dashboard-access" hidden>
+      <section class="panel reveal manager-access" id="manager-area" hidden>
+<div class="panel reveal manager-access" id="manager-bot-status"><div class="panel-head"><div class="panel-title"><div class="panel-symbol">●</div><div><h2>Bot Status</h2><div class="panel-sub">Live connection and presence</div></div></div><div class="pill"><span class="pill-dot" id="bot-status-dot"></span><span id="bot-status-label">Checking bot status…</span></div></div><div class="analytics-grid"><div class="metric"><span>Bot username</span><strong id="manager-bot-username">—</strong></div><div class="metric"><span>Gateway ping</span><strong id="manager-bot-ping">—</strong></div><div class="metric"><span>Presence</span><strong id="manager-bot-presence">—</strong></div></div></div>      <section class="panel reveal owner-only" id="dashboard-access" hidden>
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">♙</div><div><h2>مدراء الداشبورد</h2><div class="panel-sub">إضافة أو إزالة أشخاص يقدرون يدخلون لوحة التحكم بصلاحية Manager</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="manager-user-id">Discord User ID</label><input id="manager-user-id" inputmode="numeric" autocomplete="off" placeholder="مثال: 123456789012345678"></div>
@@ -175,8 +176,8 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="hint">مالك اللوحة فقط يقدر يدير المدراء. لا تستخدم IDs السيرفرات أو الرتب؛ المطلوب User ID لحساب Discord.</div>
         <div id="manager-list" class="activity-feed" style="margin-top:14px"><div class="empty-state">جاري تحميل المدراء...</div></div>
       </section>
-      <section class="panel reveal" id="bot">
-        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⌘</div><div><h2>إعدادات البوت</h2><div class="panel-sub">النشاط عام للبوت — إعدادات الأنظمة خاصة بالسيرفر المحدد</div></div></div></div>
+      <section class="panel reveal manager-access" id="bot">
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⌘</div><div><h2>إعدادات البوت</h2><div class="panel-sub">Global bot presence and per-server system controls</div></div></div></div>
         
         <div class="grid" style="margin-top:14px">
           <div class="field"><label for="activity_text">نص النشاط</label><input id="activity_text" placeholder="مثال: 𝗤𝗲𝘃𝗼𝗿𝗮 | /help"></div>
@@ -197,6 +198,24 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
           <div class="field"><label for="announce_enabled">الإعلانات</label><select id="announce_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
         </div>
         <div class="hint">نص النشاط وحالة البوت عامة؛ أما الأنظمة هنا فتخص السيرفر المحدد. عند إيقاف نظام تختفي أوامره وصفحته من هذا السيرفر، وترجع عند تفعيله. إعداداته وبياناته تبقى محفوظة.</div>
+      </section>
+      </section>
+      <section class="panel reveal owner-only" id="owner-studio" hidden>
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>Owner Studio</h2><div class="panel-sub">Full website appearance controls. Only the bot owner can access this studio.</div></div></div></div>
+        <div class="grid">
+          <div class="field"><label for="studio-brand">Brand name</label><input id="studio-brand" maxlength="40" placeholder="𝗤𝗲𝘃𝗼𝗿𝗮"></div>
+          <div class="field"><label for="studio-logo">Logo image URL</label><input id="studio-logo" maxlength="500" placeholder="https://example.com/logo.png"></div>
+          <div class="field"><label for="studio-accent">Accent color</label><input id="studio-accent" type="color" value="#ad8aff"></div>
+          <div class="field"><label for="studio-background">Page background</label><input id="studio-background" type="color" value="#080811"></div>
+          <div class="field"><label for="studio-surface">Panel surface</label><input id="studio-surface" type="color" value="#18172a"></div>
+          <div class="field"><label for="studio-text">Main text color</label><input id="studio-text" type="color" value="#f7f5ff"></div>
+          <div class="field"><label for="studio-font">Font family</label><select id="studio-font"><option value="Inter">Inter</option><option value="Space Grotesk">Space Grotesk</option><option value="system-ui">System UI</option><option value="Arial">Arial</option></select></div>
+          <div class="field"><label for="studio-radius">Corner radius</label><input id="studio-radius" type="range" min="8" max="32" value="19"></div>
+          <div class="field"><label for="studio-width">Content width</label><input id="studio-width" type="range" min="1100" max="1600" step="10" value="1440"></div>
+          <div class="field"><label for="studio-sidebar">Sidebar width</label><input id="studio-sidebar" type="range" min="190" max="340" step="5" value="250"></div>
+        </div>
+        <div class="hint">Changes apply to the entire dashboard. They are stored separately from bot and server settings.</div>
+        <div class="actions"><button class="btn" id="studio-save" type="button">Save website design</button><button class="btn secondary" id="studio-reset" type="button">Reset appearance</button><span class="status" id="studio-status"></span></div>
       </section>
       <section class="panel reveal" id="tickets">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">▣</div><div><h2>نظام التكتات</h2><div class="panel-sub">تصميم ورسائل التكت خاصة بالسيرفر المحدد، وموارده مستقلة عن بقية السيرفرات</div></div></div></div>
@@ -400,6 +419,15 @@ $('manager-list').addEventListener('click',async event=>{
  try{await api('/api/managers/'+encodeURIComponent(userId),{method:'DELETE'});await loadManagers();notify('تمت إزالة Manager ✓')}
  catch(error){notify(error.message,true);button.disabled=false}
 });
+
+const defaultStudio={brand:'𝗤𝗲𝘃𝗼𝗿𝗮',logo:'/brand.jpg',accent:'#ad8aff',background:'#080811',surface:'#18172a',text:'#f7f5ff',font:'Inter',radius:'19',width:'1440',sidebar:'250'};
+function studioValues(){return {brand:$('studio-brand').value.trim(),logo:$('studio-logo').value.trim(),accent:$('studio-accent').value,background:$('studio-background').value,surface:$('studio-surface').value,text:$('studio-text').value,font:$('studio-font').value,radius:$('studio-radius').value,width:$('studio-width').value,sidebar:$('studio-sidebar').value}}
+function applyStudio(values={}){const v={...defaultStudio,...values},root=document.documentElement;root.style.setProperty('--site-accent',v.accent);root.style.setProperty('--purple',v.accent);root.style.setProperty('--bg',v.background);root.style.setProperty('--site-surface',v.surface);root.style.setProperty('--site-text',v.text);root.style.setProperty('--site-radius',v.radius+'px');root.style.setProperty('--site-width',v.width+'px');root.style.setProperty('--sidebar-width',v.sidebar+'px');document.body.style.fontFamily='"'+v.font+'",system-ui,sans-serif';document.querySelectorAll('.brand-name').forEach(el=>el.textContent=v.brand);document.querySelectorAll('.brand-mark img,.login-logo img').forEach(el=>el.src=v.logo||'/brand.jpg')}
+async function loadStudio(){const data=await api('/api/owner/site-design');const v={...defaultStudio,...data.design};for(const [key,id] of Object.entries({brand:'studio-brand',logo:'studio-logo',accent:'studio-accent',background:'studio-background',surface:'studio-surface',text:'studio-text',font:'studio-font',radius:'studio-radius',width:'studio-width',sidebar:'studio-sidebar'}))$(id).value=v[key];applyStudio(v)}
+$('studio-save').addEventListener('click',async()=>{const button=$('studio-save');button.disabled=true;try{const result=await api('/api/owner/site-design',{method:'POST',body:JSON.stringify({design:studioValues()})});applyStudio(result.design);$('studio-status').textContent='Website appearance saved.';notify('Website design saved.')}catch(error){$('studio-status').textContent=error.message;notify(error.message,true)}finally{button.disabled=false}});
+$('studio-reset').addEventListener('click',async()=>{for(const [key,id] of Object.entries({brand:'studio-brand',logo:'studio-logo',accent:'studio-accent',background:'studio-background',surface:'studio-surface',text:'studio-text',font:'studio-font',radius:'studio-radius',width:'studio-width',sidebar:'studio-sidebar'}))$(id).value=defaultStudio[key];applyStudio(defaultStudio)});
+for(const id of ['studio-accent','studio-background','studio-surface','studio-text','studio-font','studio-radius','studio-width','studio-sidebar','studio-brand','studio-logo'])$(id).addEventListener('input',()=>applyStudio(studioValues()));
+
 async function boot(){
  try{
   const data=await api('/api/state');
@@ -416,9 +444,15 @@ async function boot(){
   $('owner-name').textContent=data.user?.username||'Dashboard user';
   $('owner-avatar').src=data.user?.avatar||'';
   $('profile-guilds').textContent=(dashboardIsOwner?'Owner':'Manager')+' · '+data.guilds.length+' Servers';
-  $('manager-nav').hidden=!dashboardIsOwner;
+  $('manager-nav').hidden=false;
+  $('owner-studio-nav').hidden=!dashboardIsOwner;
   $('dashboard-access').hidden=!dashboardIsOwner;
-  if(dashboardIsOwner)await loadManagers();
+  $('owner-studio').hidden=!dashboardIsOwner;
+  $('manager-area').hidden=false;
+  $('manager-bot-username').textContent=data.bot?.username||'—';
+  $('manager-bot-ping').textContent=data.bot?.ping==null?'—':data.bot.ping+' ms';
+  $('manager-bot-presence').textContent=data.bot?.online?'Online':'Offline';
+  if(dashboardIsOwner){await loadManagers();await loadStudio()}
   showDashboardPage(location.hash.slice(1)||'overview',false);
   const select=$('guild');
   select.innerHTML=data.guilds.map(g=>'<option value="'+safeText(g.id)+'">'+safeText(g.name)+'</option>').join('');
@@ -494,8 +528,8 @@ const navLinks=[...document.querySelectorAll('.nav a')];
 const pageSections=[...document.querySelectorAll('.content > section[id]')];
 const pageTitles={
  overview:['نظرة عامة','ملخص البوت والسيرفر المحدد'],
- 'dashboard-access':['مدراء الداشبورد','إدارة الحسابات المصرح لها فقط'],
- bot:['إعدادات البوت','الحالة والنشاط والتحكم العام'],
+ 'manager-area':['Manager Area','Bot status, presence and system controls'],
+ 'owner-studio':['Owner Studio','Full website appearance and branding controls'],
  tickets:['نظام التكتات','تصميم التكتات وإدارة الطلبات'],
  giveaways:['القيف أواي','إدارة السحوبات والفائزين'],
  'suggestions-center':['الاقتراحات','مراجعة اقتراحات الأعضاء'],
@@ -510,7 +544,7 @@ const pageTitles={
 };
 function showDashboardPage(id,updateHash=true){
  const target=id==='overview'?$('overview'):$(id);
- if(!target||(id==='dashboard-access'&&!dashboardIsOwner))id='overview';
+ if(!target||((id==='dashboard-access'||id==='owner-studio')&&!dashboardIsOwner)||(id==='manager-area'&&!document.getElementById('manager-area')))id='overview';
  const active=id==='overview'?$('overview'):$(id);
  $('overview').hidden=id!=='overview';
  document.querySelector('.stats').hidden=id!=='overview';
