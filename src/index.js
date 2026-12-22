@@ -148,16 +148,30 @@ async function createTicket(i){
  await log(i.guild,'🎫 انفتحت التذكرة #'+number+' | '+ch+' | بواسطة '+i.user);
  return replyCard(i,'تم فتح تذكرتك بنجاح 🎫','رقم التذكرة: **'+formatTicketNumber(number)+'**\nروم الدعم: '+ch+'\n\nاكتب تفاصيل طلبك داخل الروم، وفريق الدعم بيرد عليك.',C.ok);
 }
-async function closeTicket(i){
+async function requestTicketClose(i){
  const t=db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
  if(!t||t.status!=='open')return replyCard(i,'التذكرة غير متاحة','هذي التذكرة مقفلة أو غير مسجلة.',C.bad);
  if(t.owner!==i.user.id&&!isStaff(i))return replyCard(i,'ما عندك صلاحية','صاحب التذكرة أو أحد أفراد الطاقم يقدر يقفلها.',C.bad);
+ const row=new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId('ticket_close_confirm:'+i.message.id).setLabel('تأكيد القفل').setStyle(ButtonStyle.Danger),
+  new ButtonBuilder().setCustomId('ticket_close_cancel').setLabel('إلغاء').setStyle(ButtonStyle.Secondary)
+ );
+ return i.reply({embeds:[makeCard('تأكيد قفل التذكرة؟','تأكد إنك تبي تقفل التذكرة. تقدر ترجع تفتحها لاحقًا.',C.gold)],components:[row],...ep});
+}
+async function closeTicket(i,messageId){
+ const t=db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
+ if(!t||t.status!=='open')return replyCard(i,'التذكرة غير متاحة','هذي التذكرة مقفلة أو غير مسجلة.',C.bad);
+ if(t.owner!==i.user.id&&!isStaff(i))return replyCard(i,'ما عندك صلاحية','صاحب التذكرة أو أحد أفراد الطاقم يقدر يقفلها.',C.bad);
+ await i.deferUpdate();
  try{
+  const original=await i.channel.messages.fetch(messageId).catch(()=>null);
+  if(!original)throw new Error('رسالة التذكرة الأصلية غير موجودة.');
   await i.channel.permissionOverwrites.edit(t.owner,{SendMessages:false});
   db.prepare("UPDATE tickets SET status='closed' WHERE channel=? AND guild=?").run(i.channelId,i.guildId);
-  await i.update({embeds:[makeCard(configuration.getGuild(i.guildId,'ticket_closed_title')||'تم إغلاق التذكرة 🔒',configuration.getGuild(i.guildId,'ticket_closed_description')||'تم إغلاق هذه التذكرة بنجاح. شكرًا لتواصلكم.',C.gold)],content:null,components:[ticketButtons(true,i.guildId)]});
+  await original.edit({embeds:[makeCard(configuration.getGuild(i.guildId,'ticket_closed_title')||'تم إغلاق التذكرة 🔒',configuration.getGuild(i.guildId,'ticket_closed_description')||'تم إغلاق هذه التذكرة بنجاح. شكرًا لتواصلكم.',C.gold)],content:null,components:[ticketButtons(true,i.guildId)]});
+  await i.editReply({content:'تم قفل التذكرة بنجاح.',embeds:[],components:[]});
   await log(i.guild,'🔒 تقفلت التذكرة 🎫・'+formatTicketNumber(t.ticket_number)+' | '+i.channel+' | بواسطة '+i.user);
- }catch(error){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Ticket close failed:',error);if(!i.replied&&!i.deferred)await replyCard(i,'تعذر قفل التذكرة','تأكد من صلاحيات البوت وحاول مرة ثانية.',C.bad).catch(()=>{});}
+ }catch(error){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Ticket close failed:',error);await i.followUp({embeds:[makeCard('تعذر قفل التذكرة','تأكد من صلاحيات البوت وحاول مرة ثانية.',C.bad)],...ep}).catch(()=>{});}
 }
 async function reopenTicket(i){
  const t=db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
@@ -185,7 +199,7 @@ if(i.customId.startsWith('dm_confirm:')||i.customId.startsWith('dm_cancel:')){
    return i.editReply({content:'انتهى إرسال الرسائل الخاصة.\nالمستهدفون: **'+result.total+'**\nتم الإرسال: **'+result.sent+'**\nتعذر الإرسال: **'+result.failed+'**',components:[],embeds:[]});
   }catch(error){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Role DM failed:',error);return i.editReply({content:'توقف إرسال الرسائل بسبب خطأ غير متوقع. ابدأ /dm من جديد إذا احتجت.',components:[],embeds:[]});}
  }
- if(i.customId==='ticket_open')return createTicket(i);if(i.customId==='ticket_close')return closeTicket(i);if(i.customId==='ticket_reopen')return reopenTicket(i);if(i.customId==='ticket_delete')return deleteTicket(i);
+ if(i.customId==='ticket_open')return createTicket(i);if(i.customId==='ticket_close')return requestTicketClose(i);if(i.customId==='ticket_close_cancel')return i.update({content:'تم إلغاء العملية.',embeds:[],components:[]});if(i.customId.startsWith('ticket_close_confirm:'))return closeTicket(i,i.customId.slice('ticket_close_confirm:'.length));if(i.customId==='ticket_reopen')return reopenTicket(i);if(i.customId==='ticket_delete')return deleteTicket(i);
 if(i.customId==='giveaway_enter'){if(configuration.getGuild(i.guildId,'giveaways_enabled')==='false')return replyCard(i,'القيف أواي متوقف','تم إيقاف نظام القيف أواي من لوحة التحكم.',C.gold);const g=db.prepare('SELECT ended FROM giveaways WHERE message_id=?').get(i.message.id);if(!g||g.ended)return replyCard(i,'انتهى القيف أواي','ما عاد تقدر تدخل السحب.',C.gold);const old=db.prepare('SELECT 1 FROM giveaway_entries WHERE message_id=? AND user_id=?').get(i.message.id,i.user.id);if(old){db.prepare('DELETE FROM giveaway_entries WHERE message_id=? AND user_id=?').run(i.message.id,i.user.id);return replyCard(i,'تم إلغاء مشاركتك','طلعناك من السحب بنجاح.',C.ok);}db.prepare('INSERT OR IGNORE INTO giveaway_entries(message_id,user_id) VALUES(?,?)').run(i.message.id,i.user.id);return replyCard(i,'تم تسجيل مشاركتك 🎉','بالتوفيق، عسى الفوز من نصيبك!',C.ok);}
 if(i.customId==='application_open')return showApplicationModal(i);
 if(i.customId==='suggest_accept'||i.customId==='suggest_reject'){if(!has(i,P.ManageGuild))return replyCard(i,'للإدارة فقط','هذي الأزرار مخصصة للإدارة.',C.bad);const s=db.prepare('SELECT * FROM suggestions WHERE message_id=?').get(i.message.id);if(!s||s.status!=='pending')return replyCard(i,'تم التعامل مع الاقتراح','سبق وتم قبول الاقتراح أو رفضه.',C.gold);const status=i.customId==='suggest_accept'?'accepted':'rejected';db.prepare('UPDATE suggestions SET status=? WHERE message_id=? AND guild=?').run(status,i.message.id,i.guildId);const e=EmbedBuilder.from(i.message.embeds[0]).setColor(status==='accepted'?C.ok:C.bad).setFooter({text:status==='accepted'?'تم قبول الاقتراح':'تم رفض الاقتراح'});await i.update({embeds:[e],components:[]});return log(i.guild,'تم تحديث اقتراح بواسطة '+i.user);}
