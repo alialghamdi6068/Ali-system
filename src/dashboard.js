@@ -12,6 +12,8 @@ const { normalizeDisabledCommands } = require('./command-settings');
 const sessions = new Map();
 const states = new Map();
 const SESSION_TTL = 6 * 60 * 60 * 1000;
+const DASHBOARD_PORT = 1748;
+const DASHBOARD_REDIRECT_URI = 'http://92.6.87.12:1748/auth/callback';
 const ALLOWED_DASHBOARD_USER_ID = String(process.env.DASHBOARD_OWNER_ID || '1293157778030071920').trim();
 const allowedKeys = new Set(Object.keys(SETTING_REGISTRY));
 
@@ -34,10 +36,10 @@ function safeColor(value) { return /^#?[0-9a-fA-F]{6}$/.test(String(value||''));
 function validImage(value) { return !value || (/^https?:\/\/.{8,}/i.test(value) && value.length<=500); }
 
 async function startDashboard({client, get, set, db=null, configuration=null, commands=[], applySettings=()=>{}, manageGiveaway: finishGiveaway=null, logger=console}) {
-  const port = Number(process.env.DASHBOARD_PORT || 3000);
+  const port = DASHBOARD_PORT;
   const clientId = process.env.CLIENT_ID;
   const clientSecret = process.env.CLIENT_SECRET;
-  const redirectUri = process.env.DASHBOARD_REDIRECT_URI;
+  const redirectUri = DASHBOARD_REDIRECT_URI;
   if (!clientId || !clientSecret || !redirectUri) {
     logger.warn('[Dashboard] Disabled: set CLIENT_ID, CLIENT_SECRET and DASHBOARD_REDIRECT_URI.');
     return null;
