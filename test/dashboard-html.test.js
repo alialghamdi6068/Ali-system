@@ -18,7 +18,7 @@ test('dashboard clearly separates global activity from guild-specific settings',
   assert.match(html, /إعدادات الأنظمة خاصة بالسيرفر المحدد/);
   assert.match(html, /نص وصورة ولون الترحيب خاصة بالسيرفر المحدد/);
   assert.match(html, /حفظ الإعدادات/);
-  assert.match(html, /حفظ تغييرات الأوامر لهذا السيرفر/);
+  assert.match(html, /تشغيل وإيقاف الأنظمة في السيرفر المحدد/);
   assert.match(html, /id="ticketcategory"/);
   assert.match(html, /id="ticketstaff"/);
 });
