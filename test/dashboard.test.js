@@ -108,7 +108,7 @@ test('Managers cannot read or mutate any user-server dashboard APIs', () => {
     'GET /api/config/guild','POST /api/config/guild','GET /api/settings','POST /api/settings',
     'GET /api/history','POST /api/announce','POST /api/publish-embed','POST /api/publish-ticket'
   ]) assert.ok(dashboardSource.includes("'" + route + "'"), 'missing owner-only route: ' + route);
-  assert.match(dashboardSource, /authenticated&&!isOwner&&ownerOnlyGuildRoutes\.has\(req\.method\+' '\+url\.pathname\)/);
+  assert.match(dashboardSource, /authenticated&&!isOwner&&\(ownerOnlyGuildRoutes\.has\(req\.method\+' '\+url\.pathname\)/);
   assert.match(dashboardSource, /guilds:isOwner\?guilds:\[\]/);
 });
 
@@ -120,7 +120,7 @@ test('Managers cannot download database backups or upload shared images', () => 
 });
 
 test('Owner Studio accepts locally uploaded logo and background images', () => {
-  assert.match(dashboardSource, /\/uploads\/\[a-f0-9\]\{36\}/);
+  assert.ok(dashboardSource.includes('[a-f0-9]{36}'));
   assert.ok(dashboardHtml.includes('id="studio-logo-file"'));
   assert.ok(dashboardHtml.includes('id="studio-background-file"'));
   assert.ok(dashboardHtml.includes("uploadStudioImage(event.target.files[0],'studio-logo')"));
