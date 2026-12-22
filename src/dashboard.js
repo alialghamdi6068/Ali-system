@@ -57,10 +57,10 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       const state=url.searchParams.get('state'), created=states.get(state);states.delete(state);
       if(!created || Date.now()-created.createdAt>10*60*1000 || !url.searchParams.get('code')) { const reason=url.searchParams.has('error')?'cancelled':'invalid_state';res.writeHead(302,{location:'/?auth_error='+reason,'cache-control':'no-store'});return res.end(); }
       try {
-        const tokenResponse=await fetch('https://discord.com/api/v10/oauth2/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:'authorization_code',code:url.searchParams.get('code'),redirect_uri:redirectUri})});
+        const tokenResponse=await fetch('https://discord.com/api/oauth2/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:'authorization_code',code:url.searchParams.get('code'),redirect_uri:redirectUri})});
         const token=await tokenResponse.json();
         if(!tokenResponse.ok || !token.access_token) throw new Error('OAuth token exchange failed');
-        const userResponse=await fetch('https://discord.com/api/v10/users/@me',{headers:{authorization:'Bearer '+token.access_token}});
+        const userResponse=await fetch('https://discord.com/api/users/@me',{headers:{authorization:'Bearer '+token.access_token}});
         const user=await userResponse.json();
         if(!userResponse.ok || !/^\\d{17,20}$/.test(String(user.id||''))) throw new Error('Discord user lookup failed');
         const isOwner=user.id===ALLOWED_DASHBOARD_USER_ID, manager=db?.prepare('SELECT user_id FROM dashboard_managers WHERE user_id=?').get(user.id);
