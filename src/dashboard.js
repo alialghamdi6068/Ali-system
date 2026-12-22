@@ -11,7 +11,22 @@ const { normalizeDisabledCommands } = require('./command-settings');
 
 const sessions = new Map();
 const states = new Map();
-const SESSION_TTL = 6 * 60 * 60 * 1000;
+const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;
+const SESSION_COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
+function hashSessionToken(token) { return crypto.createHash('sha256').update(String(token)).digest('hex'); }
+function getDashboardSession(db, token) {
+  if (!token) return null;
+  if (db) {
+    const tokenHash = hashSessionToken(token);
+    const session = db.prepare('SELECT user_id AS userId, username, avatar, role, expires_at AS expires FROM dashboard_sessions WHERE token_hash=?').get(tokenHash);
+    if (!session) return null;
+    if (session.expires <= Date.now()) { db.prepare('DELETE FROM dashboard_sessions WHERE token_hash=?').run(tokenHash); return null; }
+    return session;
+  }
+  const session = sessions.get(token);
+  if (!session || session.expires <= Date.now()) { sessions.delete(token); return null; }
+  return session;
+}
 const DASHBOARD_PORT = 1748;
 const DASHBOARD_REDIRECT_URI = 'http://92.6.87.12:1748/auth/callback';
 const ALLOWED_DASHBOARD_USER_ID = String(process.env.DASHBOARD_OWNER_ID || '1293157778030071920').trim();
@@ -46,7 +61,8 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
   }
 
   const publicDir = path.join(__dirname, '..', 'dashboard');
-  if (db) db.exec('CREATE TABLE IF NOT EXISTS dashboard_managers (user_id TEXT PRIMARY KEY, added_by TEXT NOT NULL, added_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dashboard_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, user_id TEXT NOT NULL, action TEXT NOT NULL, details TEXT NOT NULL DEFAULT \'{}\', created_at INTEGER NOT NULL)');
+  if (db) db.exec('CREATE TABLE IF NOT EXISTS dashboard_managers (user_id TEXT PRIMARY KEY, added_by TEXT NOT NULL, added_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dashboard_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, username TEXT NOT NULL, avatar TEXT NOT NULL, role TEXT NOT NULL, expires_at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS idx_dashboard_sessions_user ON dashboard_sessions(user_id); CREATE TABLE IF NOT EXISTS dashboard_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, user_id TEXT NOT NULL, action TEXT NOT NULL, details TEXT NOT NULL DEFAULT \'{}\', created_at INTEGER NOT NULL)');
+  if (db) db.prepare('DELETE FROM dashboard_sessions WHERE expires_at<=?').run(Date.now());
   const server = http.createServer(async (req,res)=>{
     const url = new URL(req.url, 'http://localhost');
     if (req.method==='GET' && url.pathname==='/auth/discord') {
@@ -69,15 +85,17 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         if(!userResponse.ok || !/^\d{17,20}$/.test(String(user.id||''))) throw new Error('Discord user lookup failed');
         const isOwner=user.id===ALLOWED_DASHBOARD_USER_ID, manager=db?.prepare('SELECT user_id FROM dashboard_managers WHERE user_id=?').get(user.id);
         if(!isOwner&&!manager) { logger.warn('[Dashboard] Rejected OAuth login for an unauthorized Discord account: '+user.id);res.writeHead(302,{location:'/?auth_error=unauthorized','cache-control':'no-store'});return res.end(); }
-        const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,role:isOwner?'owner':'manager',expires:Date.now()+SESSION_TTL});
-        const forwardedProtocol=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim();const secure=forwardedProtocol==='https'||!!req.socket.encrypted||process.env.NODE_ENV==='production';res.writeHead(302,{location:'/dashboard', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=21600'+(secure?'; Secure':'')});return res.end();
+        const sid=crypto.randomBytes(32).toString('hex'),session={userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,role:isOwner?'owner':'manager',expires:Date.now()+SESSION_TTL};
+        sessions.set(sid,session);
+        if(db)db.prepare('INSERT INTO dashboard_sessions(token_hash,user_id,username,avatar,role,expires_at) VALUES(?,?,?,?,?,?)').run(hashSessionToken(sid),session.userId,session.username,session.avatar,session.role,session.expires);
+        const forwardedProtocol=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim();const secure=forwardedProtocol==='https'||!!req.socket.encrypted;res.writeHead(302,{location:'/dashboard', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age='+SESSION_COOKIE_MAX_AGE+(secure?'; Secure':'')});return res.end();
       } catch(error) { logger.error('[Dashboard] OAuth failed:',error);res.writeHead(302,{location:'/?auth_error=oauth_failed','cache-control':'no-store'});return res.end(); }
     }
     const cookies=parseCookies(req.headers.cookie);
-    const sid=cookies.ali_dashboard, session=sid&&sessions.get(sid);
-    if(session && session.expires<Date.now()) sessions.delete(sid);
+    const sid=cookies.ali_dashboard, session=getDashboardSession(db,sid);
+    if(session && session.expires<Date.now()) { sessions.delete(sid); if(db)db.prepare('DELETE FROM dashboard_sessions WHERE token_hash=?').run(hashSessionToken(sid)); }
     const isOwner=!!(session&&session.userId===ALLOWED_DASHBOARD_USER_ID), isManager=!!(session&&(isOwner||db?.prepare('SELECT 1 FROM dashboard_managers WHERE user_id=?').get(session.userId))), authenticated=!!(session&&session.expires>Date.now()&&isManager), canManageBot=!!(authenticated&&(isOwner||session.role==='manager'));
-    if(req.method==='GET' && url.pathname==='/logout') { if(sid)sessions.delete(sid);res.writeHead(302,{location:'/','set-cookie':'ali_dashboard=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});return res.end(); }
+    if(req.method==='GET' && url.pathname==='/logout') { if(sid){sessions.delete(sid);if(db)db.prepare('DELETE FROM dashboard_sessions WHERE token_hash=?').run(hashSessionToken(sid));}res.writeHead(302,{location:'/','set-cookie':'ali_dashboard=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});return res.end(); }
     if(req.method==='GET' && url.pathname==='/api/managers') {
       if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
       if(!isOwner)return send(res,403,{error:'إدارة المدراء متاحة لمالك اللوحة فقط.'});
@@ -104,6 +122,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       const removed=db.prepare('DELETE FROM dashboard_managers WHERE user_id=?').run(userId).changes;
       if(removed&&db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('dashboard',session.userId,'manager_removed',JSON.stringify({userId}),Date.now());
       for(const [activeSid,activeSession] of sessions)if(activeSession.userId===userId)sessions.delete(activeSid);
+      if(db)db.prepare('DELETE FROM dashboard_sessions WHERE user_id=?').run(userId);
       return send(res,200,{ok:true,removed});
     }
     if(req.method==='GET' && url.pathname==='/api/state') {
@@ -463,6 +482,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       return send(res,200,fs.readFileSync(file,'utf8'),'text/html; charset=utf-8');
     }
     if(req.method==='GET' && url.pathname==='/') {
+      if(authenticated){res.writeHead(302,{location:'/dashboard','cache-control':'no-store'});return res.end();}
       const file=path.join(publicDir,'home.html');
       if(!fs.existsSync(file))return send(res,500,{error:'Homepage UI missing.'});
       return send(res,200,fs.readFileSync(file,'utf8'),'text/html; charset=utf-8');
