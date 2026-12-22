@@ -150,7 +150,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
 </aside>
 <main>
   <header class="topbar">
-    <div><div class="eyebrow">𝗤𝗲𝘃𝗼𝗿𝗮 / Dashboard</div><h1 class="page-title">مركز التحكم</h1><div class="page-desc">النشاط موحد على مستوى البوت، وإعدادات الأنظمة مستقلة لكل سيرفر.</div></div>
+    <div><div class="eyebrow">𝗤𝗲𝘃𝗼𝗿𝗮 / Dashboard</div><h1 class="page-title">مركز التحكم</h1><div class="page-desc">Bot presence is global; system settings are isolated per server.</div></div>
 <div class="top-actions"><select id="guild" class="header-guild-picker" aria-label="اختر السيرفر لتعديل موارده" style="display:none"><option value="">اختر السيرفر</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>مدير اللوحة</span><span id="profile-guilds">0 سيرفر</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">تسجيل خروج</a></div>
   </header>
   <section id="login-view" class="login-card">
@@ -197,8 +197,13 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
           <div class="field"><label for="embed_enabled">مصمم الإيمبد</label><select id="embed_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
           <div class="field"><label for="announce_enabled">الإعلانات</label><select id="announce_enabled"><option value="true">مفعل</option><option value="false">متوقف</option></select></div>
         </div>
-        <div class="hint">نص النشاط وحالة البوت عامة؛ أما الأنظمة هنا فتخص السيرفر المحدد. عند إيقاف نظام تختفي أوامره وصفحته من هذا السيرفر، وترجع عند تفعيله. إعداداته وبياناته تبقى محفوظة.</div>
+        <div class="hint">Activity text and bot status are global. Systems apply only to the selected server. Disabled systems hide their slash commands and dashboard pages; enabling them restores both. Existing settings and data are preserved.</div>
       </section>
+<section class="panel reveal manager-access" id="manager-save">
+ <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✓</div><div><h2>Save Bot & Server Settings</h2><div class="panel-sub">Save global bot presence and settings for the selected server.</div></div></div></div>
+ <div class="actions"><span class="dirty-state saved" id="dirty-state">All changes saved</span><button class="btn" id="save">Save settings <span>↗</span></button><button class="btn secondary" id="export-settings" type="button">Export settings ↓</button></div>
+ <div id="status" class="status" role="status" aria-live="polite"></div>
+</section>
       </section>
       <section class="panel reveal owner-only" id="owner-studio" hidden>
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>Owner Studio</h2><div class="panel-sub">Full website appearance controls. Only the bot owner can access this studio.</div></div></div></div>
@@ -240,8 +245,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="hint">🌐 Ticket panel, messages, category and staff role are specific to this server.</div>
         <div class="preview-wrap"><div class="preview-label">Live ticket panel preview</div><div class="ticket-preview"><div class="preview-accent" id="ticket-preview-accent"></div><div class="preview-body"><div class="preview-title" id="ticket-preview-title">الدعم الفني</div><div class="preview-description" id="ticket-preview-description">Need help? Open a ticket and our team will assist you.</div><img id="ticket-preview-image" alt="صورة لوحة التكت" style="display:none"><div class="preview-button" id="ticket-preview-button">🎫 Open a Ticket</div></div></div></div>
         <div class="activity-head">Manage open and closed tickets</div><div id="ticket-list" class="activity-feed"><div class="empty-state">Loading tickets…</div></div>
-      </section>
-      <section class="panel reveal" id="giveaways">
+      <div class="actions"><label for="publish-channel">Ticket panel publishing channel</label><select id="publish-channel" aria-label="Ticket panel publishing channel"><option value="">Select a publishing channel</option></select><button class="btn secondary" id="publish" type="button">Publish ticket panel</button></div></section><section class="panel reveal" id="giveaways">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">🎉</div><div><h2>Giveaway Management</h2><div class="panel-sub">Track active and ended giveaways, end them or reroll winners.</div></div></div><button class="btn secondary" id="refresh-giveaways" type="button">Refresh ↻</button></div>
         <div class="grid">
           <div class="field"><label for="giveaway_title">Giveaway title</label><input id="giveaway_title" maxlength="256"></div>
@@ -358,11 +362,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="activity-head">Backups (latest 10)</div><div id="backup-list" class="activity-feed"><div class="empty-state">No backups available yet.</div></div>
         <div class="activity-head">Latest settings changes</div><div id="history-list" class="activity-feed"><div class="empty-state">No changes recorded yet.</div></div>
       </section>
-      <section class="panel reveal">
-        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✓</div><div><h2>حفظ ونشر</h2><div class="panel-sub">Bot activity is global. Server settings are saved here.</div></div></div></div>
-        <div class="actions"><span class="dirty-state saved" id="dirty-state">All changes saved</span><button class="btn" id="save">Save settings <span>↗</span></button><select id="publish-channel" aria-label="روم Publish ticket panel"><option value="">اختر Publishing channel</option></select><button class="btn secondary" id="publish">Publish ticket panel</button><button class="btn secondary" id="export-settings" type="button">Export settings ↓</button></div>
-        <div id="status" class="status" role="status" aria-live="polite"></div>
-      </section>
+      
     </div>
   </div>
   <footer class="footer">𝗤𝗲𝘃𝗼𝗿𝗮 · Private control center</footer>
