@@ -110,8 +110,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const allowed={brand:v=>typeof v==='string'&&v.trim().length>0&&v.length<=40,logo:v=>typeof v==='string'&&v.length<=500&&(!v||/^https?:\\/\\/.{8,}$/i.test(v)||v==='/brand.jpg'),accent:v=>/^#[0-9a-fA-F]{6}$/.test(v),background:v=>/^#[0-9a-fA-F]{6}$/.test(v),surface:v=>/^#[0-9a-fA-F]{6}$/.test(v),text:v=>/^#[0-9a-fA-F]{6}$/.test(v),font:v=>['Inter','Space Grotesk','system-ui','Arial'].includes(v),radius:v=>/^([8-9]|[12][0-9]|3[0-2])$/.test(String(v)),width:v=>/^(11[0-9]{2}|1[2-5][0-9]{2}|1600)$/.test(String(v)),sidebar:v=>/^(19[0-9]|2[0-9]{2}|3[0-3][0-9]|340)$/.test(String(v))};
         if(!design||typeof design!=='object'||Array.isArray(design))return send(res,400,{error:'Invalid design payload.'});
         for(const [key,value] of Object.entries(design))if(!allowed[key]||!allowed[key](value))return send(res,400,{error:'Invalid website design value: '+key});
-        const save=db.transaction(()=>{for(const [key,value] of Object.entries(design))db.prepare('INSERT INTO dashboard_site_design(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at').run(key,String(value),Date.now())});
-        if(db)save();
+        if(db){const save=db.transaction(()=>{for(const [key,value] of Object.entries(design))db.prepare('INSERT INTO dashboard_site_design(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at').run(key,String(value),Date.now())});save();}
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('dashboard',session.userId,'site_design_updated',JSON.stringify({keys:Object.keys(design)}),Date.now());
         return send(res,200,{ok:true,design});
       } catch(error){return send(res,400,{error:error.message||'Unable to save website design.'});}
