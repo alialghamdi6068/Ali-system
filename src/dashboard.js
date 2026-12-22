@@ -61,7 +61,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
   }
 
   const publicDir = path.join(__dirname, '..', 'dashboard');
-  if (db) db.exec('CREATE TABLE IF NOT EXISTS dashboard_managers (user_id TEXT PRIMARY KEY, added_by TEXT NOT NULL, added_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dashboard_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, username TEXT NOT NULL, avatar TEXT NOT NULL, role TEXT NOT NULL, expires_at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS idx_dashboard_sessions_user ON dashboard_sessions(user_id); CREATE TABLE IF NOT EXISTS dashboard_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, user_id TEXT NOT NULL, action TEXT NOT NULL, details TEXT NOT NULL DEFAULT \'{}\', created_at INTEGER NOT NULL)');
+  if (db) db.exec('CREATE TABLE IF NOT EXISTS dashboard_managers (user_id TEXT PRIMARY KEY, added_by TEXT NOT NULL, added_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dashboard_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, username TEXT NOT NULL, avatar TEXT NOT NULL, role TEXT NOT NULL, expires_at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS idx_dashboard_sessions_user ON dashboard_sessions(user_id); CREATE TABLE IF NOT EXISTS dashboard_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, user_id TEXT NOT NULL, action TEXT NOT NULL, details TEXT NOT NULL DEFAULT \'{}\', created_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dashboard_site_design (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)');
   if (db) db.prepare('DELETE FROM dashboard_sessions WHERE expires_at<=?').run(Date.now());
   const server = http.createServer(async (req,res)=>{
     const url = new URL(req.url, 'http://localhost');
@@ -96,6 +96,26 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     if(session && session.expires<Date.now()) { sessions.delete(sid); if(db)db.prepare('DELETE FROM dashboard_sessions WHERE token_hash=?').run(hashSessionToken(sid)); }
     const isOwner=!!(session&&session.userId===ALLOWED_DASHBOARD_USER_ID), isManager=!!(session&&(isOwner||db?.prepare('SELECT 1 FROM dashboard_managers WHERE user_id=?').get(session.userId))), authenticated=!!(session&&session.expires>Date.now()&&isManager), canManageBot=!!(authenticated&&(isOwner||session.role==='manager'));
     if(req.method==='GET' && url.pathname==='/logout') { if(sid){sessions.delete(sid);if(db)db.prepare('DELETE FROM dashboard_sessions WHERE token_hash=?').run(hashSessionToken(sid));}res.writeHead(302,{location:'/','set-cookie':'ali_dashboard=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});return res.end(); }
+    if(req.method==='GET' && url.pathname==='/api/owner/site-design') {
+      if(!authenticated)return send(res,401,{error:'Authentication required.'});
+      if(!isOwner)return send(res,403,{error:'Owner access required.'});
+      const rows=db?db.prepare('SELECT key,value FROM dashboard_site_design').all():[];
+      return send(res,200,{design:Object.fromEntries(rows.map(row=>[row.key,row.value]))});
+    }
+    if(req.method==='POST' && url.pathname==='/api/owner/site-design') {
+      if(!authenticated)return send(res,401,{error:'Authentication required.'});
+      if(!isOwner)return send(res,403,{error:'Owner access required.'});
+      try {
+        const body=await readBody(req),design=body.design;
+        const allowed={brand:v=>typeof v==='string'&&v.trim().length>0&&v.length<=40,logo:v=>typeof v==='string'&&v.length<=500&&(!v||/^https?:\\/\\/.{8,}$/i.test(v)||v==='/brand.jpg'),accent:v=>/^#[0-9a-fA-F]{6}$/.test(v),background:v=>/^#[0-9a-fA-F]{6}$/.test(v),surface:v=>/^#[0-9a-fA-F]{6}$/.test(v),text:v=>/^#[0-9a-fA-F]{6}$/.test(v),font:v=>['Inter','Space Grotesk','system-ui','Arial'].includes(v),radius:v=>/^([8-9]|[12][0-9]|3[0-2])$/.test(String(v)),width:v=>/^(11[0-9]{2}|1[2-5][0-9]{2}|1600)$/.test(String(v)),sidebar:v=>/^(19[0-9]|2[0-9]{2}|3[0-3][0-9]|340)$/.test(String(v))};
+        if(!design||typeof design!=='object'||Array.isArray(design))return send(res,400,{error:'Invalid design payload.'});
+        for(const [key,value] of Object.entries(design))if(!allowed[key]||!allowed[key](value))return send(res,400,{error:'Invalid website design value: '+key});
+        const save=db.transaction(()=>{for(const [key,value] of Object.entries(design))db.prepare('INSERT INTO dashboard_site_design(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at').run(key,String(value),Date.now())});
+        if(db)save();
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('dashboard',session.userId,'site_design_updated',JSON.stringify({keys:Object.keys(design)}),Date.now());
+        return send(res,200,{ok:true,design});
+      } catch(error){return send(res,400,{error:error.message||'Unable to save website design.'});}
+    }
     if(req.method==='GET' && url.pathname==='/api/managers') {
       if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
       if(!isOwner)return send(res,403,{error:'إدارة المدراء متاحة لمالك اللوحة فقط.'});
