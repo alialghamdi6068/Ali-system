@@ -44,3 +44,16 @@ test('dashboard login failure hides protected app and shows the login error', ()
   assert.match(dashboardHtml, /catch\(e\)\{[\s\S]*?\$\('app'\)\.style\.display='none'/);
   assert.match(dashboardHtml, /credentials:'same-origin'/);
 });
+
+
+test('guild-scoped dashboard settings never use global configuration accessors', () => {
+  assert.match(dashboardSource, /configuration\.getGuild\(guildId,'disabled_commands'\)/);
+  assert.match(dashboardSource, /configuration\.setGuild\(guildId,\{disabled_commands:/);
+  assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'moderation_enabled'\)/);
+  assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'announce_enabled'\)/);
+  assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'embed_enabled'\)/);
+  assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'tickets_enabled'\)/);
+  assert.match(dashboardSource, /configuration\.getGuild\(guildId,'ticket_panel_title'\)/);
+  assert.match(dashboardHtml, /\/api\/commands\?guild=/);
+  assert.match(dashboardHtml, /body:JSON\.stringify\(\{guildId,disabled\}\)/);
+});
