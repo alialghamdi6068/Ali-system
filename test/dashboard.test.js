@@ -84,3 +84,10 @@ test('authenticated visitors are redirected from the homepage to the dashboard',
   assert.match(dashboardSource, /location:'\/dashboard'/);
   assert.match(dashboardHome, /Morg Hosting/);
 });
+
+
+test('open dashboard dropdowns render above neighboring panels and header content', () => {
+  assert.match(dashboardHtml, /\.content>\.panel:has\(\.smart-select\.open\)\{[^}]*z-index:10000/);
+  assert.match(dashboardHtml, /\.topbar:has\(\.smart-select\.open\)\{[^}]*z-index:10000/);
+  assert.match(dashboardHtml, /\.smart-select\.open\{[^}]*z-index:10001/);
+});
