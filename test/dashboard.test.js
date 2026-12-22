@@ -32,10 +32,10 @@ test('dashboard navigation displays one focused page at a time', () => {
 
 
 test('manager administration is isolated behind owner-only navigation and page guards', () => {
-  assert.match(dashboardHtml, /id="manager-nav"[^>]*class="[^"]*owner-only/);
+  assert.match(dashboardHtml, /id="manager-nav"[^>]*class="[^"]*manager-access/);
   assert.match(dashboardHtml, /class="panel reveal owner-only" id="dashboard-access" hidden/);
   assert.match(dashboardHtml, /dashboardIsOwner=false/);
-  assert.match(dashboardHtml, /if\(!target\|\|\(id==='dashboard-access'&&!dashboardIsOwner\)\)id='overview'/);
+  assert.match(dashboardHtml, /id==='owner-studio'&&!dashboardIsOwner/);
   assert.match(dashboardHtml, /dashboardIsOwner=data\.isOwner===true/);
   assert.match(dashboardHtml, /document\.querySelectorAll\('\.owner-only'\)\.forEach/);
 });
@@ -86,4 +86,14 @@ test('open dashboard dropdowns render above neighboring panels and header conten
   assert.match(dashboardHtml, /\.content>\.panel:has\(\.smart-select\.open\)\{[^}]*z-index:10000/);
   assert.match(dashboardHtml, /\.topbar:has\(\.smart-select\.open\)\{[^}]*z-index:10000/);
   assert.match(dashboardHtml, /\.smart-select\.open\{[^}]*z-index:10001/);
+});
+
+test('manager area is available to Managers while website design studio is owner-only', () => {
+  assert.match(dashboardHtml, /id="manager-area" hidden/);
+  assert.match(dashboardHtml, /id="manager-nav" class="manager-access"/);
+  assert.match(dashboardHtml, /id="owner-studio" hidden/);
+  assert.match(dashboardHtml, /id="owner-studio-nav" class="owner-only"/);
+  assert.match(dashboardSource, /url\.pathname==='\/api\/owner\/site-design'/);
+  assert.match(dashboardSource, /if\(!isOwner\)return send\(res,403,\{error:'Owner access required\.'/);
+  assert.match(dashboardSource, /CREATE TABLE IF NOT EXISTS dashboard_site_design/);
 });
