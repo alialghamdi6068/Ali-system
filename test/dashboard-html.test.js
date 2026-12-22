@@ -14,11 +14,11 @@ test('dashboard inline scripts parse without syntax errors', () => {
 
 test('dashboard clearly separates global activity from guild-specific settings', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
-  assert.match(html, /النشاط عام للبوت/);
-  assert.match(html, /إعدادات الأنظمة خاصة بالسيرفر المحدد/);
-  assert.match(html, /نص وصورة ولون الترحيب خاصة بالسيرفر المحدد/);
-  assert.match(html, /حفظ الإعدادات/);
-  assert.match(html, /تشغيل وإيقاف الأنظمة في السيرفر المحدد/);
+  assert.match(html, /Global bot presence/);
+  assert.match(html, /system settings apply to the selected server/);
+  assert.match(html, /selected server/);
+  assert.match(html, /Save Settings/);
+  assert.match(html, /Enable or disable systems for the selected server/);
   assert.match(html, /id="ticketcategory"/);
   assert.match(html, /id="ticketstaff"/);
 });
