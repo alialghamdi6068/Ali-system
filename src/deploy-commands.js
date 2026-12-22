@@ -1,6 +1,5 @@
 require('dotenv').config();
 const { REST, Routes } = require('discord.js');
-const commands = require('./commands');
 
 async function deployCommands() {
   const token = process.env.DISCORD_TOKEN;
