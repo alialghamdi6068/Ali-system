@@ -100,6 +100,14 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       'POST /api/moderation','GET /api/suggestions','GET /api/applications','POST /api/community/action',
       'GET /api/giveaways','POST /api/giveaways/action','GET /api/tickets','POST /api/tickets/action',
       'GET /api/config/guild','POST /api/config/guild','GET /api/settings','POST /api/settings','GET /api/history',
+      'GET /api/backups','POST /api/backups','POST /api/upload-image','POST /api/announce','POST /api/publish-embed','POST /api/publish-ticket'
+    ]);
+    if(authenticated&&!isOwner&&(ownerOnlyGuildRoutes.has(req.method+' '+url.pathname)||(req.method==='GET'&&url.pathname.startsWith('/api/backups/'))))return send(res,403,{error:'Owner access required. Managers can only manage the bot itself.'});
+    const ownerOnlyGuildRoutes=new Set([
+      'GET /api/resources','GET /api/overview','GET /api/members',
+      'POST /api/moderation','GET /api/suggestions','GET /api/applications','POST /api/community/action',
+      'GET /api/giveaways','POST /api/giveaways/action','GET /api/tickets','POST /api/tickets/action',
+      'GET /api/config/guild','POST /api/config/guild','GET /api/settings','POST /api/settings','GET /api/history',
       'POST /api/announce','POST /api/publish-embed','POST /api/publish-ticket'
     ]);
     if(authenticated&&!isOwner&&ownerOnlyGuildRoutes.has(req.method+' '+url.pathname))return send(res,403,{error:'Owner access required. Managers can only manage the bot itself.'});
@@ -114,7 +122,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       if(!isOwner)return send(res,403,{error:'Owner access required.'});
       try {
         const body=await readBody(req),design=body.design;
-        const allowed={brand:v=>typeof v==='string'&&v.trim().length>0&&v.length<=40,logo:v=>typeof v==='string'&&v.length<=500&&(!v||v.startsWith('https://')||v.startsWith('http://')||v==='/brand.jpg'),accent:v=>/^#[0-9a-fA-F]{6}$/.test(v),background:v=>/^#[0-9a-fA-F]{6}$/.test(v),surface:v=>/^#[0-9a-fA-F]{6}$/.test(v),text:v=>/^#[0-9a-fA-F]{6}$/.test(v),font:v=>['Inter','Space Grotesk','system-ui','Arial'].includes(v),radius:v=>/^([8-9]|[12][0-9]|3[0-2])$/.test(String(v)),width:v=>/^(11[0-9]{2}|1[2-5][0-9]{2}|1600)$/.test(String(v)),sidebar:v=>/^(19[0-9]|2[0-9]{2}|3[0-3][0-9]|340)$/.test(String(v)),tagline:v=>typeof v==='string'&&v.length<=60,heroTitle:v=>typeof v==='string'&&v.length<=90,heroDescription:v=>typeof v==='string'&&v.length<=240,buttonRadius:v=>/^([6-9]|1[0-9]|2[0-4])$/.test(String(v)),backgroundImage:v=>typeof v==='string'&&v.length<=500&&(!v||/^https:\/\/[A-Za-z0-9.-]+(?::[0-9]+)?(?:\/[A-Za-z0-9._~:/?&=%-]*)?$/.test(v))};
+        const allowed={brand:v=>typeof v==='string'&&v.trim().length>0&&v.length<=40,logo:v=>typeof v==='string'&&v.length<=500&&(!v||v.startsWith('https://')||v.startsWith('http://')||v==='/brand.jpg'||/^\/uploads\/[a-f0-9]{36}\.(png|jpg|webp|gif)$/.test(v)),accent:v=>/^#[0-9a-fA-F]{6}$/.test(v),background:v=>/^#[0-9a-fA-F]{6}$/.test(v),surface:v=>/^#[0-9a-fA-F]{6}$/.test(v),text:v=>/^#[0-9a-fA-F]{6}$/.test(v),font:v=>['Inter','Space Grotesk','system-ui','Arial'].includes(v),radius:v=>/^([8-9]|[12][0-9]|3[0-2])$/.test(String(v)),width:v=>/^(11[0-9]{2}|1[2-5][0-9]{2}|1600)$/.test(String(v)),sidebar:v=>/^(19[0-9]|2[0-9]{2}|3[0-3][0-9]|340)$/.test(String(v)),tagline:v=>typeof v==='string'&&v.length<=60,heroTitle:v=>typeof v==='string'&&v.length<=90,heroDescription:v=>typeof v==='string'&&v.length<=240,buttonRadius:v=>/^([6-9]|1[0-9]|2[0-4])$/.test(String(v)),backgroundImage:v=>typeof v==='string'&&v.length<=500&&(!v||/^https:\/\/[A-Za-z0-9.-]+(?::[0-9]+)?(?:\/[A-Za-z0-9._~:/?&=%-]*)?$/.test(v)||/^\/uploads\/[a-f0-9]{36}\.(png|jpg|webp|gif)$/.test(v))};
         if(!design||typeof design!=='object'||Array.isArray(design))return send(res,400,{error:'Invalid design payload.'});
         for(const [key,value] of Object.entries(design))if(!allowed[key]||!allowed[key](value))return send(res,400,{error:'Invalid website design value: '+key});
         if(db){const save=db.transaction(()=>{for(const [key,value] of Object.entries(design))db.prepare('INSERT INTO dashboard_site_design(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at').run(key,String(value),Date.now())});save();}
