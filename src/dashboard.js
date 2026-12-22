@@ -147,10 +147,11 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         if(!host)return send(res,400,{error:'تعذر تحديد رابط الموقع.'});return send(res,200,{ok:true,url:protocol+'://'+host+'/uploads/'+filename});
       } catch(error){logger.error('[Dashboard] Image upload failed:',error);return send(res,500,{error:'تعذر حفظ الصورة.'});}
     }
-    if(req.method==='GET' && url.pathname==='/favicon.jpg') {
-      const file=path.join(publicDir,'4aa5fde28ddb6f2c5d9fab9e3fb82f97.jpg');
-      if(!fs.existsSync(file))return send(res,404,{error:'Not found'});
-      res.writeHead(200,{'content-type':'image/jpeg','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'});return fs.createReadStream(file).pipe(res);
+    if(req.method==='GET' && ['/favicon.jpg','/brand.jpg','/social-banner.jpg'].includes(url.pathname)) {
+      const assets={'/favicon.jpg':'1797938608796.jpg','/brand.jpg':'1797938608796.jpg','/social-banner.jpg':'1797938795405.jpg'};
+      const file=path.join(publicDir,assets[url.pathname]);
+      if(!fs.existsSync(file))return send(res,404,{error:'Image asset missing.'});
+      res.writeHead(200,{'content-type':'image/jpeg','cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff'});return fs.createReadStream(file).pipe(res);
     }
     if(req.method==='GET' && url.pathname.startsWith('/uploads/')) {
       const filename=path.basename(url.pathname.slice('/uploads/'.length));
@@ -443,7 +444,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         if(!validImage(image))return send(res,400,{error:'رابط الصورة غير صالح.'});
         if(!channel.permissionsFor(client.user)?.has(['ViewChannel','SendMessages','EmbedLinks']))return send(res,403,{error:'البوت يحتاج View Channel وSend Messages وEmbed Links في الروم.'});
         const {EmbedBuilder}=require('discord.js');
-        const embed=new EmbedBuilder().setColor(parseInt(color.replace('#',''),16)).setTitle(title).setDescription(description).setFooter({text:'Ali System'}).setTimestamp();
+        const embed=new EmbedBuilder().setColor(parseInt(color.replace('#',''),16)).setTitle(title).setDescription(description).setFooter({text:'𝗤𝗲𝘃𝗼𝗿𝗮'}).setTimestamp();
         if(image)embed.setImage(image);
         const message=await channel.send({embeds:[embed]});
         return send(res,200,{ok:true,url:message.url});
