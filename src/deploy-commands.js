@@ -17,8 +17,8 @@ async function deployCommands() {
     throw new Error('Discord did not return an application ID for this bot token.');
   }
 
-  await rest.put(Routes.applicationCommands(application.id), { body: commands });
-  console.log(`[Ali System] Successfully registered ${commands.length} global slash commands for application ${application.id}.`);
+  await rest.put(Routes.applicationCommands(application.id), { body: [] });
+  console.log(`[𝗤𝗲𝘃𝗼𝗿𝗮] Cleared legacy global slash commands for application ${application.id}. Start the bot to register commands per server and enabled system.`);
 }
 
 deployCommands().catch(error => {
