@@ -47,16 +47,12 @@ test('dashboard login failure hides protected app and shows the login error', ()
 });
 
 
-test('guild-scoped dashboard settings never use global configuration accessors', () => {
-  assert.match(dashboardSource, /configuration\.getGuild\(guildId,'disabled_commands'\)/);
-  assert.match(dashboardSource, /configuration\.setGuild\(guildId,\{disabled_commands:/);
-  assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'moderation_enabled'\)/);
-  assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'announce_enabled'\)/);
-  assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'embed_enabled'\)/);
-  assert.match(dashboardSource, /configuration\?\.getGuild\(guildId,'tickets_enabled'\)/);
-  assert.match(dashboardSource, /configuration\.getGuild\(guild\.id,'ticket_panel_title'\)/);
-  assert.match(dashboardHtml, /\/api\/commands\?guild=/);
-  assert.match(dashboardHtml, /body:JSON\.stringify\(\{guildId,disabled\}\)/);
+test('guild system toggles synchronize actual slash commands and no duplicate command editor remains', () => {
+  assert.match(dashboardSource, /SYSTEM_COMMANDS/);
+  assert.match(dashboardSource, /syncGuildCommands\\(guildId\\)/);
+  assert.doesNotMatch(dashboardSource, /url\\.pathname===['"]\\/api\\/commands/);
+  assert.match(dashboardHtml, /function applySystemVisibility\\(settings\\)/);
+  assert.doesNotMatch(dashboardHtml, /commands-center|save-commands|command-list/);
 });
 
 test('dashboard uses the configured public endpoint without requiring port or redirect environment variables', () => {
