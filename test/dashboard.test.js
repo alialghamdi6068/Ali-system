@@ -5,6 +5,7 @@ const path = require('node:path');
 
 const dashboardSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'dashboard.js'), 'utf8');
 const dashboardHtml = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
+const dashboardHome = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'home.html'), 'utf8');
 
 test('dashboard login is restricted to the owner or explicitly stored managers', () => {
   assert.match(dashboardSource, /const ALLOWED_DASHBOARD_USER_ID\s*=\s*String\(process\.env\.DASHBOARD_OWNER_ID/);
@@ -80,5 +81,5 @@ test('dashboard sessions persist securely in the database across restarts', () =
 test('authenticated visitors are redirected from the homepage to the dashboard', () => {
   assert.match(dashboardSource, /url\.pathname==='\/'[\s\S]*?getDashboardSession/);
   assert.match(dashboardSource, /location:'\/dashboard'/);
-  assert.match(home.result.content, /Morg Hosting/);
+  assert.match(dashboardHome, /Morg Hosting/);
 });
