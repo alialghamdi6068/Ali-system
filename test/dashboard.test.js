@@ -48,11 +48,11 @@ test('dashboard login failure hides protected app and shows the login error', ()
 
 
 test('guild system toggles synchronize actual slash commands and no duplicate command editor remains', () => {
-  assert.match(dashboardSource, /SYSTEM_COMMANDS/);
-  assert.match(dashboardSource, /syncGuildCommands\\(guildId\\)/);
-  assert.doesNotMatch(dashboardSource, /url\\.pathname===['"]\\/api\\/commands/);
-  assert.match(dashboardHtml, /function applySystemVisibility\\(settings\\)/);
-  assert.doesNotMatch(dashboardHtml, /commands-center|save-commands|command-list/);
+  assert.ok(dashboardSource.includes('SYSTEM_COMMANDS'));
+  assert.ok(dashboardSource.includes('await syncGuildCommands(guildId)'));
+  assert.equal(dashboardSource.includes("url.pathname==='/api/commands'"), false);
+  assert.ok(dashboardHtml.includes('function applySystemVisibility(settings)'));
+  assert.equal(/commands-center|save-commands|command-list/.test(dashboardHtml), false);
 });
 
 test('dashboard uses the configured public endpoint without requiring port or redirect environment variables', () => {
