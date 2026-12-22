@@ -40,7 +40,7 @@ test('manager administration is isolated behind owner-only navigation and page g
 });
 
 test('dashboard login failure hides protected app and shows the login error', () => {
-  assert.match(dashboardHtml, /async function boot\(\)\{try\{/);
+  assert.match(dashboardHtml, /async function boot\(\)\{\s*try\{/);
   assert.match(dashboardHtml, /catch\(e\)\{[\s\S]*?\$\('app'\)\.style\.display='none'/);
   assert.match(dashboardHtml, /credentials:'same-origin'/);
 });
