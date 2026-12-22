@@ -114,7 +114,7 @@ test('Managers cannot read or mutate any user-server dashboard APIs', () => {
 
 test('Manager dashboard is limited to global bot settings and Manager Area', () => {
   assert.match(dashboardHtml, /async function loadGlobalBotSettings\(\)/);
-  assert.match(dashboardHtml, /dashboardIsOwner\?\/api\/settings:\/api\/config\/global/);
+  assert.ok(dashboardHtml.includes("const endpoint=dashboardIsOwner?'/api/settings':'/api/config/global'"));
   assert.match(dashboardHtml, /dashboardIsOwner\?settings:Object\.fromEntries\(Object\.entries\(settings\)\.filter\(\(\[key\]\)=>key\.startsWith\('activity_'\)\)\)/);
   assert.match(dashboardHtml, /showDashboardPage\('manager-area',false\)/);
   assert.match(dashboardHtml, /\$\('guild-system-controls'\)\.hidden=true/);
