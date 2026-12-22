@@ -136,17 +136,17 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
     <a class="active" href="#overview"><span class="nav-icon">◈</span>Overview</a>
     <a id="manager-nav" class="manager-access" href="#manager-area" hidden><span class="nav-icon">⌘</span>Manager Area</a>
     <a id="owner-studio-nav" class="owner-only" href="#owner-studio" hidden><span class="nav-icon">✦</span>Owner Studio</a>
-    <a href="#tickets"><span class="nav-icon">▣</span>Tickets</a>
-    <a href="#giveaways"><span class="nav-icon">🎉</span>Giveaways</a>
-    <a href="#suggestions-center"><span class="nav-icon">✦</span>Suggestions</a>
-    <a href="#applications-center"><span class="nav-icon">▤</span>Applications</a>
-    <a href="#moderation"><span class="nav-icon">♜</span>Moderation</a>
-    <a href="#embed-editor"><span class="nav-icon">✎</span>Message Builder</a>
-    <a href="#announce-editor"><span class="nav-icon">↗</span>Announcements</a>
-    <a href="#welcome-section"><span class="nav-icon">✦</span>Welcome</a>
-    <a href="#channels"><span class="nav-icon">⚙</span>Channels & Roles</a>
-    <a href="#analytics"><span class="nav-icon">◷</span>Analytics & Activity</a>
-    <a href="#history-backups"><span class="nav-icon">⟲</span>Backups & Audit Log</a>
+    <a class="owner-only" href="#tickets"><span class="nav-icon">▣</span>Tickets</a>
+    <a class="owner-only" href="#giveaways"><span class="nav-icon">🎉</span>Giveaways</a>
+    <a class="owner-only" href="#suggestions-center"><span class="nav-icon">✦</span>Suggestions</a>
+    <a class="owner-only" href="#applications-center"><span class="nav-icon">▤</span>Applications</a>
+    <a class="owner-only" href="#moderation"><span class="nav-icon">♜</span>Moderation</a>
+    <a class="owner-only" href="#embed-editor"><span class="nav-icon">✎</span>Message Builder</a>
+    <a class="owner-only" href="#announce-editor"><span class="nav-icon">↗</span>Announcements</a>
+    <a class="owner-only" href="#welcome-section"><span class="nav-icon">✦</span>Welcome</a>
+    <a class="owner-only" href="#channels"><span class="nav-icon">⚙</span>Channels & Roles</a>
+    <a class="owner-only" href="#analytics"><span class="nav-icon">◷</span>Analytics & Activity</a>
+    <a class="owner-only" href="#history-backups"><span class="nav-icon">⟲</span>Backups & Audit Log</a>
   </nav>
   <div class="side-bottom"><div class="secure-note"><span class="secure-dot"></span>Secure session<br>Your settings are securely stored in the bot database.</div></div>
 </aside>
@@ -159,10 +159,10 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
     <div class="login-logo"><img src="/brand.jpg" alt="" /></div><h2>Welcome to 𝗤𝗲𝘃𝗼𝗿𝗮</h2><p>Sign in with an authorized Discord account to manage the bot dashboard.</p><a class="btn" href="/auth/discord">Continue with Discord ↗</a>
   </section>
   <div id="app">
-    <section class="hero" id="overview">
+    <section class="hero owner-only" id="overview">
       <div class="hero-content"><span class="hero-tag"><span class="pill-dot"></span> PRIVATE ADMINISTRATION</span><h2>Everything under your control.</h2><p>Customize your server, update welcome and ticket messages, and manage channels and roles. Select a server to get started.</p>
     </section>
-    <div class="stats">
+    <div class="stats owner-only">
       <div class="stat"><div class="stat-icon">◉</div><div><strong id="guild-count">—</strong><small>Available Servers</small></div></div>
       <div class="stat"><div class="stat-icon">✦</div><div><strong id="member-count">—</strong><small>Members in Selected Server</small></div></div>
       <div class="stat"><div class="stat-icon">⌁</div><div><strong id="open-ticket-count">—</strong><small>Open Tickets</small></div></div>
@@ -186,7 +186,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
           <div class="field"><label for="activity_type">Activity type</label><select id="activity_type"><option value="Playing">Playing</option><option value="Listening">Listening</option><option value="Watching">Watching</option><option value="Competing">Competing</option></select></div>
           <div class="field"><label for="activity_status">Bot status</label><select id="activity_status"><option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do Not Disturb</option><option value="invisible">Invisible</option></select></div>
         </div>
-        <div class="activity-head">Enable or disable systems for the selected server</div>
+        <div id="guild-system-controls" class="owner-only"><div class="activity-head">Enable or disable systems for the selected server</div>
         <div class="grid">          <div class="field"><label for="tickets_enabled">Tickets</label><select id="tickets_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
           <div class="field"><label for="welcome_enabled">Welcome</label><select id="welcome_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
           <div class="field"><label for="autorole_enabled">Auto-role</label><select id="autorole_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
@@ -199,11 +199,11 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
           <div class="field"><label for="embed_enabled">Embed Builder</label><select id="embed_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
           <div class="field"><label for="announce_enabled">Announcements</label><select id="announce_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
         </div>
-        <div class="hint">Activity text and bot status are global. Systems apply only to the selected server. Disabled systems hide their slash commands and dashboard pages; enabling them restores both. Existing settings and data are preserved.</div>
+        <div class="hint">Activity text and bot status are global. Systems apply only to the selected server. Disabled systems hide their slash commands and dashboard pages; enabling them restores both. Existing settings and data are preserved.</div></div>
       </section>
 <section class="panel reveal manager-access" id="manager-save">
  <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✓</div><div><h2>Save Bot & Server Settings</h2><div class="panel-sub">Save global bot presence and settings for the selected server.</div></div></div></div>
- <div class="actions"><span class="dirty-state saved" id="dirty-state">All changes saved</span><button class="btn" id="save">Save settings <span>↗</span></button><button class="btn secondary" id="export-settings" type="button">Export settings ↓</button></div>
+ <div class="actions"><span class="dirty-state saved" id="dirty-state">All changes saved</span><button class="btn" id="save">Save settings <span>↗</span></button><button class="btn secondary owner-only" id="export-settings" type="button">Export settings ↓</button></div>
  <div id="status" class="status" role="status" aria-live="polite"></div>
 </section>
       </section>
@@ -229,7 +229,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="hint">Changes apply to the entire dashboard. They are stored separately from bot and server settings.</div>
         <div class="actions"><button class="btn" id="studio-save" type="button">Save website design</button><button class="btn secondary" id="studio-reset" type="button">Reset appearance</button><span class="status" id="studio-status"></span></div>
       </section>
-      <section class="panel reveal" id="tickets">
+      <section class="panel reveal owner-only" id="tickets">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">▣</div><div><h2>Tickets</h2><div class="panel-sub">Ticket design and messages are specific to the selected server.</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="ticket_panel_title">Ticket panel title</label><input id="ticket_panel_title" placeholder="Support"></div>
@@ -252,7 +252,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="hint">🌐 Ticket panel, messages, category and staff role are specific to this server.</div>
         <div class="preview-wrap"><div class="preview-label">Live ticket panel preview</div><div class="ticket-preview"><div class="preview-accent" id="ticket-preview-accent"></div><div class="preview-body"><div class="preview-title" id="ticket-preview-title">Support</div><div class="preview-description" id="ticket-preview-description">Need help? Open a ticket and our team will assist you.</div><img id="ticket-preview-image" alt="Ticket panel image" style="display:none"><div class="preview-button" id="ticket-preview-button">🎫 Open a Ticket</div></div></div></div>
         <div class="activity-head">Manage open and closed tickets</div><div id="ticket-list" class="activity-feed"><div class="empty-state">Loading tickets…</div></div>
-      <div class="actions"><label for="publish-channel">Ticket panel publishing channel</label><select id="publish-channel" aria-label="Ticket panel publishing channel"><option value="">Select a publishing channel</option></select><button class="btn secondary" id="publish" type="button">Publish ticket panel</button></div></section><section class="panel reveal" id="giveaways">
+      <div class="actions"><label for="publish-channel">Ticket panel publishing channel</label><select id="publish-channel" aria-label="Ticket panel publishing channel"><option value="">Select a publishing channel</option></select><button class="btn secondary" id="publish" type="button">Publish ticket panel</button></div></section><section class="panel reveal owner-only" id="giveaways">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">🎉</div><div><h2>Giveaway Management</h2><div class="panel-sub">Track active and ended giveaways, end them or reroll winners.</div></div></div><button class="btn secondary" id="refresh-giveaways" type="button">Refresh ↻</button></div>
         <div class="grid">
           <div class="field"><label for="giveaway_title">Giveaway title</label><input id="giveaway_title" maxlength="256"></div>
@@ -264,7 +264,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="hint">Available variables: {prize}, {winners}, and {endsAt}. Winner messages support {winners} and {prize}.</div>
         <div id="giveaway-list" class="activity-feed"><div class="empty-state">Loading giveaways…</div></div>
       </section>
-      <section class="panel reveal" id="suggestions-center">
+      <section class="panel reveal owner-only" id="suggestions-center">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>Suggestions Center</h2><div class="panel-sub">Review, approve or reject member suggestions.</div></div></div><button class="btn secondary" id="refresh-suggestions" type="button">Refresh ↻</button></div>
         <div class="grid">
           <div class="field"><label for="suggestion_title">Suggestion title</label><input id="suggestion_title" maxlength="256"></div>
@@ -276,7 +276,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="hint">Use {user} to display the suggestion author.</div>
         <div id="suggestions-list" class="activity-feed"><div class="empty-state">Loading suggestions…</div></div>
       </section>
-      <section class="panel reveal" id="applications-center">
+      <section class="panel reveal owner-only" id="applications-center">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">▤</div><div><h2>Applications Center</h2><div class="panel-sub">Review applicant details and approve or reject applications.</div></div></div><button class="btn secondary" id="refresh-applications" type="button">Refresh ↻</button></div>
         <div class="grid">
           <div class="field"><label for="application_panel_title">Application panel title</label><input id="application_panel_title" maxlength="256"></div>
@@ -289,7 +289,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         </div>
         <div id="applications-list" class="activity-feed"><div class="empty-state">Loading applications…</div></div>
       </section>
-      <section class="panel reveal" id="welcome-section">
+      <section class="panel reveal owner-only" id="welcome-section">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>Welcome System</h2><div class="panel-sub">Welcome text, image and color are specific to the selected server.</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="welcome_title">Welcome title</label><input id="welcome_title" placeholder="Welcome!"></div>
@@ -299,7 +299,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         </div>
         <div class="hint">🌐 Welcome template, channel, color and image are specific to this server.</div>
       </section>
-      <section class="panel reveal" id="channels">
+      <section class="panel reveal owner-only" id="channels">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⚙</div><div><h2>Channels & Roles</h2><div class="panel-sub">Resources for the selected server only — other servers remain unchanged.</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="logs">Log channel</label><select id="logs"><option value="">Not selected</option></select></div>
@@ -316,7 +316,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         </div>
         <div class="hint">🏷️ Select channels and roles directly. Each server keeps its own resources; switching servers does not change global settings.</div>
       </section>
-      <section class="panel reveal" id="moderation">
+      <section class="panel reveal owner-only" id="moderation">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">♜</div><div><h2>Moderation Center</h2><div class="panel-sub">Run moderation actions on the selected server directly from the dashboard.</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="moderation-action">Action</label><select id="moderation-action"><option value="ban">Ban member</option><option value="kick">Kick member</option><option value="timeout">Timeout</option><option value="role-add">Add role to member</option><option value="role-remove">Remove role from member</option><option value="clear">Clear messages</option><option value="slowmode">Set slowmode</option><option value="lock">Lock channel</option><option value="unlock">Unlock channel</option></select></div>
@@ -331,7 +331,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         </div>
         <div class="actions"><button class="btn" id="run-moderation" type="button">Run action</button><span id="moderation-result" class="hint" role="status" aria-live="polite">Actions use the bot permissions and are recorded in the audit log.</span></div>
       </section>
-      <section class="panel reveal" id="embed-editor">
+      <section class="panel reveal owner-only" id="embed-editor">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✎</div><div><h2>Embed & Message Builder</h2><div class="panel-sub">Create an Embed and publish it to a selected channel with a live preview.</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="embed-title">Embed title</label><input id="embed-title" maxlength="256" placeholder="Announcement title"></div>
@@ -343,7 +343,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         <div class="preview-wrap"><div class="preview-label">Message preview</div><div class="ticket-preview"><div class="preview-accent" id="embed-preview-accent"></div><div class="preview-body"><div class="preview-title" id="embed-preview-title">Announcement title</div><div class="preview-description" id="embed-preview-description">Enter message content to preview it here.</div><img id="embed-preview-image" alt="معاينة Embed image" style="display:none"></div></div></div>
         <div class="actions"><button class="btn" id="publish-embed" type="button">Publish Embed ↗</button></div>
       </section>
-      <section class="panel reveal" id="announce-editor">
+      <section class="panel reveal owner-only" id="announce-editor">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">↗</div><div><h2>Send Text Announcement</h2><div class="panel-sub">Plain text only — no Embed, colors or images.</div></div></div></div>
         <div class="grid">
           <div class="field"><label for="announce-channel">Announcement channel</label><select id="announce-channel"><option value="">Select a publishing channel</option></select></div>
@@ -351,7 +351,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         </div>
         <div class="actions"><button class="btn" id="send-announce" type="button">Send announcement</button><span class="hint">Mass mentions are never sent automatically.</span></div>
       </section>
-      <section class="panel reveal" id="analytics">
+      <section class="panel reveal owner-only" id="analytics">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">◷</div><div><h2>Analytics & Activity</h2><div class="panel-sub">Live data from the server and bot database</div></div></div><button class="btn secondary" id="refresh-overview" type="button">Refresh data ↻</button></div>
         <div class="analytics-grid">
           <div class="metric"><span>Total tickets</span><strong id="metric-tickets">0</strong></div>
@@ -363,7 +363,7 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
         </div>
         <div class="activity-head">Latest tickets</div><div id="activity-feed" class="activity-feed"><div class="empty-state">No activity recorded yet.</div></div>
       </section>
-      <section class="panel reveal" id="history-backups">
+      <section class="panel reveal owner-only" id="history-backups">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⟲</div><div><h2>Backups & Audit Log</h2><div class="panel-sub">SQLite backups and dashboard settings audit log.</div></div></div></div>
         <div class="actions"><button class="btn" id="create-backup" type="button">Create backup now</button><button class="btn secondary" id="refresh-history" type="button">Refresh log</button></div>
         <div class="activity-head">Backups (latest 10)</div><div id="backup-list" class="activity-feed"><div class="empty-state">No backups available yet.</div></div>
@@ -474,16 +474,15 @@ async function boot(){
   $('manager-bot-ping').textContent=data.bot?.ping==null?'—':data.bot.ping+' ms';
   $('manager-bot-presence').textContent=data.bot?.online?'Online':'Offline';
   $('bot-status-label').textContent=data.bot?.online?'Online':'Offline';
-  if(dashboardIsOwner){await loadManagers();await loadStudio()}else await loadPublicDesign();
-  showDashboardPage(location.hash.slice(1)||'overview',false);
+  if(dashboardIsOwner){await loadManagers();await loadStudio()}else{await loadPublicDesign();$('guild').style.display='none';$('guild-system-controls').hidden=true;$('export-settings').hidden=true}
   const select=$('guild');
   select.innerHTML=data.guilds.map(g=>'<option value="'+safeText(g.id)+'">'+safeText(g.name)+'</option>').join('');
-  select.style.display=data.guilds.length?'block':'none';
+  select.style.display=dashboardIsOwner&&data.guilds.length?'block':'none';
   $('bot-status-label').textContent=data.bot?.online?'البوت متصل':'البوت غير متصل';
   $('bot-status-dot').style.background=data.bot?.online?'var(--green)':'#ff6b7d';
   $('bot-presence').textContent=data.bot?.online?'متصل':'غير متصل';
-  if(data.guilds.length){guildId=data.guilds[0].id;await load()}
-  else setStatus('البوت مو موجود بأي سيرفر.','error');
+  if(dashboardIsOwner){showDashboardPage(location.hash.slice(1)||'overview',false);if(data.guilds.length){guildId=data.guilds[0].id;await load()}else setStatus('البوت مو موجود بأي سيرفر.','error')}
+  else{await loadGlobalBotSettings();showDashboardPage('manager-area',false)}
   initReveal();
  }catch(e){
   dashboardIsOwner=false;
@@ -507,6 +506,7 @@ function applySystemVisibility(settings){
   if(hidden&&location.hash==='#'+page)showDashboardPage('overview');
  }
 }
+async function loadGlobalBotSettings(){const {settings}=await api('/api/config/global');for(const id of ['activity_text','activity_type','activity_status'])$(id).value=settings[id]||'';baseline=currentValues();updateDirty();setStatus('Global bot settings loaded.','success')}
 async function load(){const nextGuild=$('guild').value;if(guildId&&nextGuild!==guildId&&ids.some(id=>($(id).value.trim()||'')!==(baseline[id]||''))&&!confirm('عندك تعديلات ما انحفظت. تبي تبدّل السيرفر وتفقدها؟')){$('guild').value=guildId;return}guildId=nextGuild;const {settings}=await api('/api/settings?guild='+encodeURIComponent(guildId));applySystemVisibility(settings);for(const id of ids)$(id).value=settings[id]||'';baseline=currentValues();await Promise.all([loadResources(),loadOverview(),loadHistory(),searchModerationMembers(''),loadTickets(),loadGiveaways(),loadSuggestions(),loadApplications()]);for(const id of ['ticket_panel_image','ticket_image','welcome_image','embed-image']){const preview=$(id+'_preview'),url=$(id).value;if(url){preview.src=url;preview.style.display='block'}else{preview.removeAttribute('src');preview.style.display='none'}}updatePreview();updateEmbedPreview();updateDirty();setStatus('تم Download الإعدادات العامة وموارد السيرفر المحدد.','success')}
 let guildSwitching=false;
  $('guild').addEventListener('change',async()=>{
@@ -535,7 +535,7 @@ $('run-moderation').addEventListener('click',async()=>{const button=$('run-moder
 async function uploadImage(file,target){if(!file)return;if(file.size>8*1024*1024){notify('حجم الصورة أكبر من 8MB',true);return}if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){notify('نوع الصورة غير مدعوم',true);return}const preview=$(target+'_preview');preview.style.display='block';preview.src=URL.createObjectURL(file);const input=$(target);input.value='';try{const response=await fetch('/api/upload-image',{method:'POST',headers:{'content-type':file.type},body:file});const result=await response.json();if(!response.ok)throw new Error(result.error||'تعذر رفع الصورة');input.value=result.url;updateDirty();updatePreview();updateEmbedPreview();notify('تم رفع الصورة بنجاح ✓')}catch(error){preview.removeAttribute('src');preview.style.display='none';notify(error.message,true)}}
 for(const id of ['ticket_panel_image','ticket_image','welcome_image','embed-image'])$(id+'_file').addEventListener('change',event=>uploadImage(event.target.files[0],id));
 for(const id of ids){$(id).addEventListener('input',()=>{updateDirty();if(id.startsWith('ticket_panel_')||id==='ticket_button_label')updatePreview()});$(id).addEventListener('change',updateDirty)}
-$('save').addEventListener('click',async()=>{const button=$('save'),values=currentValues(),settings={};for(const id of ids)if(values[id]!==baseline[id])settings[id]=values[id];if(!Object.keys(settings).length)return;button.disabled=true;button.textContent='جاري الحفظ...';$('dirty-state').textContent='جاري الحفظ';try{const result=await api('/api/settings',{method:'POST',body:JSON.stringify({guildId,settings})});baseline=values;applySystemVisibility(values);updateDirty();setStatus(result.message,'success');notify('انحفظت التعديلات بنجاح ✓');await Promise.all([loadOverview(),loadHistory()])}catch(e){$('dirty-state').textContent='فشل الحفظ — حاول مرة ثانية';$('dirty-state').className='dirty-state unsaved';setStatus(e.message,'error');notify(e.message,true)}finally{button.textContent='حفظ التعديلات ↗';updateDirty()}});
+$('save').addEventListener('click',async()=>{const button=$('save'),values=currentValues(),settings={};for(const id of ids)if(values[id]!==baseline[id])settings[id]=values[id];const payload=dashboardIsOwner?settings:Object.fromEntries(Object.entries(settings).filter(([key])=>key.startsWith('activity_')));if(!Object.keys(payload).length)return;button.disabled=true;button.textContent='Saving…';$('dirty-state').textContent='Saving…';try{const endpoint=dashboardIsOwner?'/api/settings':'/api/config/global';const body=dashboardIsOwner?{guildId,settings:payload}:{settings:payload};const result=await api(endpoint,{method:'POST',body:JSON.stringify(body)});baseline=values;if(dashboardIsOwner){applySystemVisibility(values);await Promise.all([loadOverview(),loadHistory()])}updateDirty();setStatus(result.message||'Global bot settings saved.','success');notify('Settings saved ✓')}catch(e){$('dirty-state').textContent='Save failed — try again';$('dirty-state').className='dirty-state unsaved';setStatus(e.message,'error');notify(e.message,true)}finally{button.textContent='Save settings ↗';updateDirty()}});
 for(const id of ['embed-title','embed-description','embed-color','embed-image'])$(id).addEventListener('input',updateEmbedPreview);
 $('send-announce').addEventListener('click',async()=>{const channelId=$('announce-channel').value,message=$('announce-message').value.trim(),button=$('send-announce');if(!channelId){notify('اختر Announcement channel أول',true);return}if(!message||message.length>1900){notify('اكتب إعلانًا من 1 إلى 1900 حرف',true);return}if(!confirm('تأكيد Send announcement النصي إلى Channel المحدد؟'))return;button.disabled=true;button.textContent='جاري الإرسال...';try{const result=await api('/api/announce',{method:'POST',body:JSON.stringify({guildId,channelId,message})});notify('تم Send announcement ✓');$('announce-message').value='';if(result.url)window.open(result.url,'_blank','noopener');await loadHistory()}catch(error){notify(error.message,true)}finally{button.disabled=false;button.textContent='Send announcement'}});
 $('publish-embed').addEventListener('click',async()=>{const button=$('publish-embed');const payload={guildId,channelId:$('embed-channel').value,title:$('embed-title').value.trim(),description:$('embed-description').value.trim(),color:$('embed-color').value.trim(),image:$('embed-image').value.trim()};if(!payload.channelId){notify('Select a publishing channel أول',true);return}button.disabled=true;button.textContent='جاري النشر...';try{const result=await api('/api/publish-embed',{method:'POST',body:JSON.stringify(payload)});notify('تم نشر الإيمبد ✓');if(result.url)window.open(result.url,'_blank','noopener')}catch(e){notify(e.message,true)}finally{button.disabled=false;button.textContent='Publish Embed ↗'}});
@@ -566,7 +566,7 @@ const pageTitles={
 };
 function showDashboardPage(id,updateHash=true){
  const target=id==='overview'?$('overview'):$(id);
- if(!target||((id==='dashboard-access'||id==='owner-studio')&&!dashboardIsOwner)||(id==='manager-area'&&!document.getElementById('manager-area')))id='overview';
+ if(!dashboardIsOwner&&id!=='manager-area')id='manager-area';if(!target||((id==='dashboard-access'||id==='owner-studio')&&!dashboardIsOwner)||(id==='manager-area'&&!document.getElementById('manager-area')))id='overview';
  const active=id==='overview'?$('overview'):$(id);
  $('overview').hidden=id!=='overview';
  document.querySelector('.stats').hidden=id!=='overview';
