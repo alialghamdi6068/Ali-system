@@ -35,7 +35,7 @@ test('manager administration is isolated behind owner-only navigation and page g
   assert.match(dashboardHtml, /id="manager-nav"[^>]*class="[^"]*manager-access/);
   assert.match(dashboardHtml, /class="panel reveal owner-only" id="dashboard-access" hidden/);
   assert.match(dashboardHtml, /dashboardIsOwner=false/);
-  assert.ok(dashboardHtml.includes("id==='owner-studio'"));
+  assert.match(dashboardHtml, /ownerOnlyPages=new Set\(\[[\s\S]*?'owner-studio'\]\)/);
   assert.ok(dashboardHtml.includes('!dashboardIsOwner'));
   assert.match(dashboardHtml, /dashboardIsOwner=data\.isOwner===true/);
   assert.match(dashboardHtml, /document\.querySelectorAll\('\.owner-only'\)\.forEach/);
