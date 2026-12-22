@@ -18,7 +18,7 @@ async function manageCommunityRequest({ db, guild, kind, messageId, action }) {
   const accepted = action === 'accepted';
   const embed = EmbedBuilder.from(message.embeds[0])
     .setColor(accepted ? 0x2ECC71 : 0xE74C3C)
-    .setFooter({ text: accepted ? 'تم قبول الطلب من لوحة Ali Studio' : 'تم رفض الطلب من لوحة Ali Studio' });
+    .setFooter({ text: accepted ? 'تم قبول الطلب من لوحة 𝗤𝗲𝘃𝗼𝗿𝗮' : 'تم رفض الطلب من لوحة 𝗤𝗲𝘃𝗼𝗿𝗮' });
   await message.edit({ embeds:[embed], components:[] });
   if (kind === 'suggestions') db.prepare('UPDATE suggestions SET status=? WHERE message_id=? AND guild=?').run(action,messageId,guild.id);
   else db.prepare('UPDATE applications SET status=? WHERE message_id=? AND guild=?').run(action,messageId,guild.id);
