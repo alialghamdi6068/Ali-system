@@ -95,6 +95,14 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     const sid=cookies.ali_dashboard, session=getDashboardSession(db,sid);
     if(session && session.expires<Date.now()) { sessions.delete(sid); if(db)db.prepare('DELETE FROM dashboard_sessions WHERE token_hash=?').run(hashSessionToken(sid)); }
     const isOwner=!!(session&&session.userId===ALLOWED_DASHBOARD_USER_ID), isManager=!!(session&&(isOwner||db?.prepare('SELECT 1 FROM dashboard_managers WHERE user_id=?').get(session.userId))), authenticated=!!(session&&session.expires>Date.now()&&isManager), canManageBot=!!(authenticated&&(isOwner||session.role==='manager'));
+    const ownerOnlyGuildRoutes=new Set([
+      'GET /api/resources','GET /api/overview','GET /api/members',
+      'POST /api/moderation','GET /api/suggestions','GET /api/applications','POST /api/community/action',
+      'GET /api/giveaways','POST /api/giveaways/action','GET /api/tickets','POST /api/tickets/action',
+      'GET /api/config/guild','POST /api/config/guild','GET /api/settings','POST /api/settings','GET /api/history',
+      'POST /api/announce','POST /api/publish-embed','POST /api/publish-ticket'
+    ]);
+    if(authenticated&&!isOwner&&ownerOnlyGuildRoutes.has(req.method+' '+url.pathname))return send(res,403,{error:'Owner access required. Managers can only manage the bot itself.'});
     if(req.method==='GET' && url.pathname==='/logout') { if(sid){sessions.delete(sid);if(db)db.prepare('DELETE FROM dashboard_sessions WHERE token_hash=?').run(hashSessionToken(sid));}res.writeHead(302,{location:'/','set-cookie':'ali_dashboard=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});return res.end(); }
     if(req.method==='GET' && url.pathname==='/api/owner/site-design') {
       if(!authenticated)return send(res,401,{error:'Authentication required.'});
@@ -146,7 +154,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     if(req.method==='GET' && url.pathname==='/api/state') {
       if(!authenticated)return send(res,401,{error:'سجّل دخولك أول.'});
       const guilds=[...client.guilds.cache.values()].map(g=>({id:g.id,name:g.name,icon:g.iconURL()}));
-      return send(res,200,{userId:session.userId,role:isOwner?'owner':'manager',isOwner,user:{username:session.username,avatar:session.avatar},bot:{online:client.isReady(),username:client.user?.username||null,ping:client.ws?.ping??null},guilds});
+      return send(res,200,{userId:session.userId,role:isOwner?'owner':'manager',isOwner,user:{username:session.username,avatar:session.avatar},bot:{online:client.isReady(),username:client.user?.username||null,ping:client.ws?.ping??null},guilds:isOwner?guilds:[]});
     }
     if(req.method==='POST' && url.pathname==='/api/upload-image') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
