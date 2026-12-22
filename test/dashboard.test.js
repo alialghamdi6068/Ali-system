@@ -112,6 +112,21 @@ test('Managers cannot read or mutate any user-server dashboard APIs', () => {
   assert.match(dashboardSource, /guilds:isOwner\?guilds:\[\]/);
 });
 
+test('Managers cannot download database backups or upload shared images', () => {
+  assert.ok(dashboardSource.includes("'GET /api/backups'"));
+  assert.ok(dashboardSource.includes("'POST /api/backups'"));
+  assert.ok(dashboardSource.includes("'POST /api/upload-image'"));
+  assert.match(dashboardSource, /url\.pathname\.startsWith\('\/api\/backups\/'\)/);
+});
+
+test('Owner Studio accepts locally uploaded logo and background images', () => {
+  assert.match(dashboardSource, /\/uploads\/\[a-f0-9\]\{36\}/);
+  assert.ok(dashboardHtml.includes('id="studio-logo-file"'));
+  assert.ok(dashboardHtml.includes('id="studio-background-file"'));
+  assert.ok(dashboardHtml.includes("uploadStudioImage(event.target.files[0],'studio-logo')"));
+  assert.ok(dashboardHtml.includes("uploadStudioImage(event.target.files[0],'studio-background-image')"));
+});
+
 test('Manager dashboard is limited to global bot settings and Manager Area', () => {
   assert.match(dashboardHtml, /async function loadGlobalBotSettings\(\)/);
   assert.ok(dashboardHtml.includes("const endpoint=dashboardIsOwner?'/api/settings':'/api/config/global'"));
