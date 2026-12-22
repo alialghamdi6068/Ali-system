@@ -16,6 +16,7 @@ test('dashboard clearly separates global activity from guild-specific settings',
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
   assert.match(html, /النشاط عام للبوت/);
   assert.match(html, /إعدادات الأنظمة خاصة بالسيرفر المحدد/);
+  assert.match(html, /نص وصورة ولون الترحيب خاصة بالسيرفر المحدد/);
   assert.match(html, /id="ticketcategory"/);
   assert.match(html, /id="ticketstaff"/);
 });
