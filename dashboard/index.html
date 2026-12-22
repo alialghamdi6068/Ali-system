@@ -478,10 +478,10 @@ async function boot(){
   $('manager-bot-ping').textContent=data.bot?.ping==null?'—':data.bot.ping+' ms';
   $('manager-bot-presence').textContent=data.bot?.online?'Online':'Offline';
   $('bot-status-label').textContent=data.bot?.online?'Online':'Offline';
-  if(dashboardIsOwner){await loadManagers();await loadStudio()}else{await loadPublicDesign();$('guild').style.display='none';$('guild-system-controls').hidden=true;$('export-settings').hidden=true}
+  if(dashboardIsOwner){await loadManagers();await loadStudio()}else{await loadPublicDesign();$('guild').closest('.smart-select').style.display='none';$('guild-system-controls').hidden=true;$('export-settings').hidden=true}
   const select=$('guild');
   select.innerHTML=data.guilds.map(g=>'<option value="'+safeText(g.id)+'">'+safeText(g.name)+'</option>').join('');
-  select.style.display=dashboardIsOwner&&data.guilds.length?'block':'none';
+  (select.closest('.smart-select')||select).style.display=dashboardIsOwner&&data.guilds.length?'block':'none';
   $('bot-status-label').textContent=data.bot?.online?'البوت متصل':'البوت غير متصل';
   $('bot-status-dot').style.background=data.bot?.online?'var(--green)':'#ff6b7d';
   $('bot-presence').textContent=data.bot?.online?'متصل':'غير متصل';
