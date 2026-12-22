@@ -139,15 +139,19 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     if(req.method==='GET' && url.pathname==='/api/commands') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
-      const disabled=normalizeDisabledCommands(configuration.getGlobal('disabled_commands'),commands.map(command=>command.name));
+      const guildId=url.searchParams.get('guild');
+      if(!guildId||!client.guilds.cache.has(guildId))return send(res,404,{error:'السيرفر غير موجود.'});
+      const disabled=normalizeDisabledCommands(configuration.getGuild(guildId,'disabled_commands'),commands.map(command=>command.name));
       return send(res,200,{commands:commands.map(command=>({name:command.name,description:command.description||''})),disabled});
     }
     if(req.method==='POST' && url.pathname==='/api/commands') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       if(!configuration)return send(res,503,{error:'خدمة الإعدادات غير جاهزة.'});
       try {
-        const body=await readBody(req),disabled=normalizeDisabledCommands(body.disabled,commands.map(command=>command.name));
-        const changed=configuration.setGlobal({disabled_commands:JSON.stringify(disabled)});
+        const body=await readBody(req),guildId=String(body.guildId||'');
+        if(!guildId||!client.guilds.cache.has(guildId))return send(res,404,{error:'السيرفر غير موجود.'});
+        const disabled=normalizeDisabledCommands(body.disabled,commands.map(command=>command.name));
+        const changed=configuration.setGuild(guildId,{disabled_commands:JSON.stringify(disabled)});
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'commands_updated',JSON.stringify({disabled,changed}),Date.now());
         return send(res,200,{ok:true,disabled});
       }catch(error){return send(res,400,{error:error.message});}
@@ -196,7 +200,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     if(req.method==='POST' && url.pathname==='/api/moderation') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       try {
-        if(configuration?.getGlobal('moderation_enabled')==='false')return send(res,403,{error:'نظام الإشراف متوقف من إعدادات البوت.'});
+        if(configuration?.getGuild(guildId,'moderation_enabled')==='false')return send(res,403,{error:'نظام الإشراف متوقف من إعدادات البوت.'});
         const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         const result=await executeModerationAction({guild,action:body.action,userId:body.userId,channelId:body.channelId,roleId:body.roleId,minutes:body.minutes,amount:body.amount,seconds:body.seconds,reason:body.reason});
@@ -393,7 +397,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     if(req.method==='POST' && url.pathname==='/api/announce') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       try {
-        if(configuration?.getGlobal('announce_enabled')==='false')return send(res,403,{error:'نظام الإعلانات متوقف من إعدادات البوت.'});
+        if(configuration?.getGuild(guildId,'announce_enabled')==='false')return send(res,403,{error:'نظام الإعلانات متوقف من إعدادات البوت.'});
         const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId),channelId=String(body.channelId||''),message=String(body.message||'').trim();
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         if(!/^\d{17,20}$/.test(channelId)||!message||message.length>1900)return send(res,400,{error:'حدد رومًا صالحًا واكتب إعلانًا من 1 إلى 1900 حرف.'});
@@ -406,7 +410,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     }
     if(req.method==='POST' && url.pathname==='/api/publish-embed') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
-      if(configuration?.getGlobal('embed_enabled')==='false')return send(res,403,{error:'مصمم الإيمبد متوقف من إعدادات البوت.'});
+      if(configuration?.getGuild(String((await readBody(req)).guildId||''),'embed_enabled')==='false')return send(res,403,{error:'مصمم الإيمبد متوقف من إعدادات البوت.'});
       try {
         const body=await readBody(req),guild=client.guilds.cache.get(String(body.guildId||'')),channel=await client.channels.fetch(String(body.channelId||'')).catch(()=>null);
         const title=String(body.title||'').trim(),description=String(body.description||'').trim(),color=String(body.color||'#5865F2'),image=String(body.image||'').trim();
@@ -424,19 +428,19 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     }
     if(req.method==='POST' && url.pathname==='/api/publish-ticket') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
-      if(configuration?.getGlobal('tickets_enabled')==='false')return send(res,403,{error:'نظام التكتات متوقف من إعدادات البوت.'});
+      if(configuration?.getGuild(String((await readBody(req)).guildId||''),'tickets_enabled')==='false')return send(res,403,{error:'نظام التكتات متوقف من إعدادات البوت.'});
       try {
         const body=await readBody(req),guild=client.guilds.cache.get(String(body.guildId||'')),channel=await client.channels.fetch(String(body.channelId||'')).catch(()=>null);
         if(!guild || !channel || channel.guildId!==guild.id || !channel.isTextBased())return send(res,404,{error:'الروم غير موجود أو مو تابع للسيرفر.'});
         const permissions=channel.permissionsFor(client.user);
         if(!permissions?.has(['ViewChannel','SendMessages','EmbedLinks']))return send(res,403,{error:'البوت يحتاج View Channel وSend Messages وEmbed Links في الروم.'});
         const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require('discord.js');
-        const title=configuration.getGlobal('ticket_panel_title')||'الدعم الفني';
-        const description=configuration.getGlobal('ticket_panel_description')||'تحتاج مساعدة؟ اضغط الزر وبيفتح لك روم خاص بينك وبين الطاقم.';
-        const color=parseInt((configuration.getGlobal('ticket_panel_color')||'#5865F2').replace('#',''),16);
+        const title=configuration.getGuild(guild.id,'ticket_panel_title')||'الدعم الفني';
+        const description=configuration.getGuild(guild.id,'ticket_panel_description')||'تحتاج مساعدة؟ اضغط الزر وبيفتح لك روم خاص بينك وبين الطاقم.';
+        const color=parseInt((configuration.getGuild(guild.id,'ticket_panel_color')||'#5865F2').replace('#',''),16);
         const embed=new EmbedBuilder().setColor(color).setTitle(title).setDescription(description);
-        const image=configuration.getGlobal('ticket_panel_image');if(image)embed.setImage(image);
-        const label=configuration.getGlobal('ticket_button_label')||'افتح تذكرة';
+        const image=configuration.getGuild(guild.id,'ticket_panel_image');if(image)embed.setImage(image);
+        const label=configuration.getGuild(guild.id,'ticket_button_label')||'افتح تذكرة';
         const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket_open').setLabel(label.slice(0,80)).setEmoji('🎫').setStyle(ButtonStyle.Primary));
         const message=await channel.send({embeds:[embed],components:[row]});
         return send(res,200,{ok:true,url:message.url});
