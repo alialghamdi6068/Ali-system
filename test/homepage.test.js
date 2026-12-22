@@ -7,9 +7,9 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const server = fs.readFileSync(path.join(root, 'src', 'dashboard.js'), 'utf8');
 
-test('public homepage introduces Ali System and offers Discord OAuth sign-in', () => {
+test('public homepage introduces Qevora and offers Discord OAuth sign-in', () => {
   const home = fs.readFileSync(path.join(root, 'dashboard', 'home.html'), 'utf8');
-  assert.match(home, /Ali System/);
+  assert.match(home, /𝗤𝗲𝘃𝗼𝗿𝗮/);
   assert.match(home, /href="\/auth\/discord"/);
   assert.match(home, /@keyframes/);
   assert.match(home, /prefers-reduced-motion/);
