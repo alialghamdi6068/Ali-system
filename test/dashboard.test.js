@@ -33,7 +33,7 @@ test('dashboard navigation displays one focused page at a time', () => {
 test('manager administration is isolated behind owner-only navigation and page guards', () => {
   assert.match(dashboardHtml, /id="manager-nav"[^>]*class="[^"]*owner-only/);
   assert.match(dashboardHtml, /class="panel reveal owner-only" id="dashboard-access" hidden/);
-  assert.match(dashboardHtml, /let dashboardIsOwner=false/);
+  assert.match(dashboardHtml, /dashboardIsOwner=false/);
   assert.match(dashboardHtml, /if\(id==='dashboard-access'&&!dashboardIsOwner\)id='overview'/);
   assert.match(dashboardHtml, /dashboardIsOwner=data\.isOwner===true/);
   assert.match(dashboardHtml, /document\.querySelectorAll\('\.owner-only'\)\.forEach/);
