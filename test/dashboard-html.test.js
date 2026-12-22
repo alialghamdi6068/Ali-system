@@ -40,11 +40,11 @@ test('dashboard manager controls are owner-only and use Discord account IDs', ()
   assert.match(html, /id="dashboard-access" hidden/);
   assert.match(html, /id="manager-nav"[^>]*hidden/);
   assert.match(html, /\[hidden\]\{display:none!important\}/);
-  assert.match(html, /const isOwner=data\.isOwner===true/);
+  assert.match(html, /dashboardIsOwner=data\.isOwner===true/);
   assert.match(html, /id="manager-user-id"/);
   assert.match(html, /id="add-manager"/);
   assert.match(html, /data-remove-manager/);
-  assert.match(html, /if\(data\.isOwner\)/);
+  assert.match(html, /if\(dashboardIsOwner\)/);
   assert.match(server, /CREATE TABLE IF NOT EXISTS dashboard_managers/);
   assert.match(server, /req\.method==='POST' && url\.pathname==='\/api\/managers'/);
   assert.match(server, /if\(!isOwner\)return send\(res,403/);
