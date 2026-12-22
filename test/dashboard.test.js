@@ -28,3 +28,19 @@ test('dashboard navigation displays one focused page at a time', () => {
   assert.match(dashboardHtml, /\.content>\.panel:not\(\[hidden\]\)\{display:block\}/);
   assert.match(dashboardHtml, /showDashboardPage\(location\.hash\.slice\(1\)\|\|'overview',false\)/);
 });
+
+
+test('manager administration is isolated behind owner-only navigation and page guards', () => {
+  assert.match(dashboardHtml, /id="manager-nav"[^>]*class="[^"]*owner-only/);
+  assert.match(dashboardHtml, /id="dashboard-access"[^>]*class="[^"]*owner-only/);
+  assert.match(dashboardHtml, /let dashboardIsOwner=false/);
+  assert.match(dashboardHtml, /if\(id==='dashboard-access'&&!dashboardIsOwner\)id='overview'/);
+  assert.match(dashboardHtml, /dashboardIsOwner=data\.isOwner===true/);
+  assert.match(dashboardHtml, /document\.querySelectorAll\('\.owner-only'\)\.forEach/);
+});
+
+test('dashboard login failure hides protected app and shows the login error', () => {
+  assert.match(dashboardHtml, /async function boot\(\)\{try\{/);
+  assert.match(dashboardHtml, /catch\(e\)\{\$\('app'\)\.style\.display='none'/);
+  assert.match(dashboardHtml, /credentials:'same-origin'/);
+});
