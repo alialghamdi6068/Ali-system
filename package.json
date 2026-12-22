@@ -1,7 +1,7 @@
 {
   "name": "ali-system",
   "version": "2.0.0",
-  "description": "Ali System - Discord server management bot",
+  "description": "Qevora - Discord server management bot",
   "main": "src/index.js",
   "type": "commonjs",
   "engines": {
