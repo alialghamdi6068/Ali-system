@@ -12,10 +12,10 @@ test('dashboard inline scripts parse without syntax errors', () => {
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
 });
 
-test('dashboard explains global settings and guild-specific resources', () => {
+test('dashboard clearly separates global activity from guild-specific settings', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
-  assert.match(html, /موحدة لكل السيرفرات/);
-  assert.match(html, /موارد خاصة بالسيرفر المحدد/);
+  assert.match(html, /النشاط عام للبوت/);
+  assert.match(html, /إعدادات الأنظمة خاصة بالسيرفر المحدد/);
   assert.match(html, /id="ticketcategory"/);
   assert.match(html, /id="ticketstaff"/);
 });
