@@ -64,7 +64,7 @@ const SETTING_REGISTRY = Object.freeze({
   application_color: colorRule(),
   application_accept_label: { ...stringRule(80), defaultValue: 'قبول' },
   application_reject_label: { ...stringRule(80), defaultValue: 'رفض' },
-  logs_title: { ...stringRule(256), defaultValue: '📋 سجل Ali System' },
+  logs_title: { ...stringRule(256), defaultValue: '📋 سجل 𝗤𝗲𝘃𝗼𝗿𝗮' },
   logs_color: colorRule(),
   ticket_close_button_label: { ...stringRule(80), defaultValue: 'قفل التذكرة' },
   ticket_reopen_button_label: { ...stringRule(80), defaultValue: 'إعادة فتح' },
