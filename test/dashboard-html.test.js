@@ -55,21 +55,22 @@ test('dashboard manager controls are owner-only and use Discord account IDs', ()
   assert.match(server, /role:isOwner\?'owner':'manager'/);
 });
 
-test('dashboard removes ambiguous repeated labels and explains the correct settings scope', () => {
+test('dashboard uses distinct English labels for independent settings', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
   for (const label of [
-    'تفعيل نظام الرتبة التلقائية',
-    'الرتبة التي تُمنح تلقائيًا',
-    'صورة لوحة التكت',
-    'صورة رسالة التكت',
-    'صورة الترحيب',
-    'نص زر قبول الاقتراح',
-    'نص زر رفض الاقتراح',
-    'نص زر قبول التقديم',
-    'نص زر رفض التقديم'
+    'Auto-role',
+    'Auto-assigned role',
+    'Ticket panel image',
+    'Ticket message image',
+    'Welcome image',
+    'Approve button label',
+    'Reject button label',
+    'Accept application button label',
+    'Reject application button label'
   ]) assert.ok(html.includes(label), 'missing distinct label: ' + label);
-  assert.match(html, /النشاط عام للبوت/);
-  assert.match(html, /إعدادات الأنظمة خاصة بالسيرفر المحدد/);
+  assert.match(html, /Global bot presence/);
+  assert.match(html, /system settings apply to the selected server/);
+  assert.match(html, /<html lang="en" dir="ltr">/);
 });
 
 test('dashboard and bot-facing embeds use the Qevora brand', () => {
