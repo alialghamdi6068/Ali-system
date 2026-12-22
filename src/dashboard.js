@@ -62,7 +62,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         if(!tokenResponse.ok || !token.access_token) throw new Error('OAuth token exchange failed');
         const userResponse=await fetch('https://discord.com/api/users/@me',{headers:{authorization:'Bearer '+token.access_token}});
         const user=await userResponse.json();
-        if(!userResponse.ok || !/^\\d{17,20}$/.test(String(user.id||''))) throw new Error('Discord user lookup failed');
+        if(!userResponse.ok || !/^\d{17,20}$/.test(String(user.id||''))) throw new Error('Discord user lookup failed');
         const isOwner=user.id===ALLOWED_DASHBOARD_USER_ID, manager=db?.prepare('SELECT user_id FROM dashboard_managers WHERE user_id=?').get(user.id);
         if(!isOwner&&!manager) { logger.warn('[Dashboard] Rejected OAuth login for an unauthorized Discord account: '+user.id);res.writeHead(302,{location:'/?auth_error=unauthorized','cache-control':'no-store'});return res.end(); }
         const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,role:isOwner?'owner':'manager',expires:Date.now()+SESSION_TTL});
