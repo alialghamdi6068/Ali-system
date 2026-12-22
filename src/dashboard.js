@@ -37,11 +37,11 @@ function validImage(value) { return !value || (/^https?:\/\/.{8,}/i.test(value) 
 
 async function startDashboard({client, get, set, db=null, configuration=null, commands=[], applySettings=()=>{}, manageGiveaway: finishGiveaway=null, logger=console}) {
   const port = DASHBOARD_PORT;
-  const clientId = process.env.CLIENT_ID;
+  const clientId = process.env.CLIENT_ID || client.application?.id;
   const clientSecret = process.env.CLIENT_SECRET;
   const redirectUri = DASHBOARD_REDIRECT_URI;
-  if (!clientId || !clientSecret || !redirectUri) {
-    logger.warn('[Dashboard] Disabled: set CLIENT_ID, CLIENT_SECRET and DASHBOARD_REDIRECT_URI.');
+  if (!clientId) {
+    logger.warn('[Dashboard] Disabled: Discord application ID is not available yet.');
     return null;
   }
 
@@ -50,12 +50,14 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
   const server = http.createServer(async (req,res)=>{
     const url = new URL(req.url, 'http://localhost');
     if (req.method==='GET' && url.pathname==='/auth/discord') {
+      if(!clientSecret)return send(res,503,{error:'Discord OAuth Client Secret is missing. Add CLIENT_SECRET to the bot .env file.'});
       for (const [key,entry] of states) if (Date.now()-entry.createdAt>10*60*1000) states.delete(key);
       const state=crypto.randomBytes(24).toString('hex'); states.set(state,{createdAt:Date.now(),mobile:false});
       const query=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,response_type:'code',scope:'identify',state});
       res.writeHead(302,{location:'https://discord.com/oauth2/authorize?'+query.toString(),'cache-control':'no-store'});return res.end();
     }
     if (req.method==='GET' && url.pathname==='/auth/callback') {
+      if(!clientSecret)return send(res,503,{error:'Discord OAuth Client Secret is missing. Add CLIENT_SECRET to the bot .env file.'});
       const state=url.searchParams.get('state'), created=states.get(state);states.delete(state);
       if(!created || Date.now()-created.createdAt>10*60*1000 || !url.searchParams.get('code')) { const reason=url.searchParams.has('error')?'cancelled':'invalid_state';res.writeHead(302,{location:'/?auth_error='+reason,'cache-control':'no-store'});return res.end(); }
       try {
