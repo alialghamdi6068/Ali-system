@@ -103,14 +103,6 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       'GET /api/backups','POST /api/backups','POST /api/upload-image','POST /api/announce','POST /api/publish-embed','POST /api/publish-ticket'
     ]);
     if(authenticated&&!isOwner&&(ownerOnlyGuildRoutes.has(req.method+' '+url.pathname)||(req.method==='GET'&&url.pathname.startsWith('/api/backups/'))))return send(res,403,{error:'Owner access required. Managers can only manage the bot itself.'});
-    const ownerOnlyGuildRoutes=new Set([
-      'GET /api/resources','GET /api/overview','GET /api/members',
-      'POST /api/moderation','GET /api/suggestions','GET /api/applications','POST /api/community/action',
-      'GET /api/giveaways','POST /api/giveaways/action','GET /api/tickets','POST /api/tickets/action',
-      'GET /api/config/guild','POST /api/config/guild','GET /api/settings','POST /api/settings','GET /api/history',
-      'POST /api/announce','POST /api/publish-embed','POST /api/publish-ticket'
-    ]);
-    if(authenticated&&!isOwner&&ownerOnlyGuildRoutes.has(req.method+' '+url.pathname))return send(res,403,{error:'Owner access required. Managers can only manage the bot itself.'});
     if(req.method==='GET' && url.pathname==='/logout') { if(sid){sessions.delete(sid);if(db)db.prepare('DELETE FROM dashboard_sessions WHERE token_hash=?').run(hashSessionToken(sid));}res.writeHead(302,{location:'/','set-cookie':'ali_dashboard=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});return res.end(); }
     if(req.method==='GET' && url.pathname==='/api/owner/site-design') {
       if(!authenticated)return send(res,401,{error:'Authentication required.'});
