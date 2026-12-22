@@ -67,3 +67,18 @@ test('dashboard homepage can start even when OAuth credentials are not configure
   assert.match(dashboardSource, /if\(!clientSecret\)return send\(res,503/);
   assert.doesNotMatch(dashboardSource, /if \(!clientId \|\| !clientSecret \|\| !redirectUri\)/);
 });
+
+
+test('dashboard sessions persist securely in the database across restarts', () => {
+  assert.match(dashboardSource, /CREATE TABLE IF NOT EXISTS dashboard_sessions/);
+  assert.match(dashboardSource, /createHash\(['"]sha256['"]\)/);
+  assert.match(dashboardSource, /INSERT INTO dashboard_sessions/);
+  assert.match(dashboardSource, /SELECT user_id AS userId,[\s\S]*?FROM dashboard_sessions/);
+  assert.match(dashboardSource, /Max-Age=2592000/);
+});
+
+test('authenticated visitors are redirected from the homepage to the dashboard', () => {
+  assert.match(dashboardSource, /url\.pathname==='\/'[\s\S]*?getDashboardSession/);
+  assert.match(dashboardSource, /location:'\/dashboard'/);
+  assert.match(home.result.content, /Morg Hosting/);
+});
