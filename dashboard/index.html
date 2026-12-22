@@ -159,8 +159,8 @@ main{min-width:0;max-width:1120px;width:100%;margin:0 auto}
     <div class="login-logo"><img src="/brand.jpg" alt="" /></div><h2>Welcome to 𝗤𝗲𝘃𝗼𝗿𝗮</h2><p>Sign in with an authorized Discord account to manage the bot dashboard.</p><a class="btn" href="/auth/discord">Continue with Discord ↗</a>
   </section>
   <div id="app">
-    <section class="hero owner-only" id="overview">
-      <div class="hero-content"><span class="hero-tag"><span class="pill-dot"></span> PRIVATE ADMINISTRATION</span><h2>Everything under your control.</h2><p>Customize your server, update welcome and ticket messages, and manage channels and roles. Select a server to get started.</p>
+    <section class="hero" id="overview">
+      <div class="hero-content"><span class="hero-tag"><span class="pill-dot"></span> PRIVATE ADMINISTRATION</span><h2>Everything under your control.</h2><p>Welcome to Qevora. Monitor the bot and open the tools available to your account.</p>
     </section>
     <div class="stats owner-only">
       <div class="stat"><div class="stat-icon">◉</div><div><strong id="guild-count">—</strong><small>Available Servers</small></div></div>
@@ -486,7 +486,7 @@ async function boot(){
   $('bot-status-dot').style.background=data.bot?.online?'var(--green)':'#ff6b7d';
   $('bot-presence').textContent=data.bot?.online?'متصل':'غير متصل';
   if(dashboardIsOwner){showDashboardPage(location.hash.slice(1)||'overview',false);if(data.guilds.length){guildId=data.guilds[0].id;await load()}else setStatus('البوت مو موجود بأي سيرفر.','error')}
-  else{await loadGlobalBotSettings();showDashboardPage('manager-area',false)}
+  else{await loadGlobalBotSettings();showDashboardPage(location.hash.slice(1)||'overview',false)}
   initReveal();
  }catch(e){
   dashboardIsOwner=false;
@@ -569,9 +569,9 @@ const pageTitles={
  'history-backups':['Backups & Audit Log','سجل التغييرات والنسخ الاحتياطية']
 };
 function showDashboardPage(id,updateHash=true){
- const target=id==='overview'?$('overview'):$(id);
- if(!dashboardIsOwner&&id!=='manager-area')id='manager-area';if(!target||((id==='dashboard-access'||id==='owner-studio')&&!dashboardIsOwner)||(id==='manager-area'&&!document.getElementById('manager-area')))id='overview';
- const active=id==='overview'?$('overview'):$(id);
+ const ownerOnlyPages=new Set(['tickets','giveaways','suggestions-center','applications-center','moderation','embed-editor','announce-editor','welcome-section','channels','analytics','history-backups','dashboard-access','owner-studio']);
+ if(!dashboardIsOwner&&ownerOnlyPages.has(id))id='overview';
+ if(!pageTitles[id]||(id==='manager-area'&&!document.getElementById('manager-area')))id='overview';
  $('overview').hidden=id!=='overview';
  document.querySelector('.stats').hidden=id!=='overview';
  pageSections.forEach(section=>{section.hidden=section.id!==id});
