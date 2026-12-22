@@ -50,7 +50,7 @@ h1{font-size:clamp(42px,5.6vw,70px);line-height:1.25;letter-spacing:-2.2px;margi
 .feature h3{font-size:15px;margin:17px 0 7px}.feature p{font-size:11px;line-height:1.9;color:#9993ac;margin:0}
 .workflow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:steps}.step{padding:23px 22px;border-top:1px solid #a987ff45;background:linear-gradient(180deg,#a987ff0b,transparent 75%);counter-increment:steps}.step:before{content:"0" counter(steps);font:600 12px 'Space Grotesk';color:#a987ff}.step h3{font-size:14px;margin:13px 0 7px}.step p{font-size:11px;color:#9690a8;line-height:1.9;margin:0}
 .cta{position:relative;margin:65px 0 90px;padding:48px 30px;text-align:center;border:1px solid rgba(169,135,255,.2);border-radius:27px;background:radial-gradient(ellipse at 50% 0%,#895cff24,transparent 60%),linear-gradient(145deg,#17152a,#0e0e1b);overflow:hidden}.cta:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#ffffff04 50%,transparent 80%)}.cta h2{font-size:clamp(24px,3.4vw,36px);margin:0 0 10px}.cta p{font-size:12px;color:var(--muted);margin:0 0 23px}
-.footer{border-top:1px solid #ffffff0b;padding:23px 0 32px;display:flex;justify-content:space-between;align-items:center;color:#77728b;font-size:10px}.footer-brand{font:600 12px 'Space Grotesk';color:#c9c2dc}
+.footer{border-top:1px solid #ffffff0b;padding:23px 0 32px;display:flex;justify-content:space-between;align-items:center;color:#77728b;font-size:10px}.footer-brand{font:600 12px 'Space Grotesk';color:#c9c2dc}.hosting-credit{color:#8f89a5}.hosting-credit strong{color:#c3aaff;font-weight:700}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.reveal.visible{opacity:1;transform:translateY(0)}
 @keyframes drop{to{opacity:1;transform:translateY(0)}}@keyframes rise{to{opacity:1;transform:translateY(0)}}@keyframes zoom{to{opacity:1;transform:scale(1)}}@keyframes rotate{to{transform:rotate(360deg)}}@keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}@keyframes barIn{from{transform:scaleY(.08);opacity:.2}to{transform:scaleY(1);opacity:.9}}
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:12px;padding-top:65px}.hero-copy{text-align:center}.hero-copy>p{margin:auto}.hero-actions,.trust-line{justify-content:center}.visual{min-height:440px}.features{grid-template-columns:repeat(2,1fr)}.nav{gap:17px}}
@@ -120,7 +120,7 @@ h1{font-size:clamp(42px,5.6vw,70px);line-height:1.25;letter-spacing:-2.2px;margi
     <div class="cta reveal"><h2>جاهز تتحكم بسيرفرك؟</h2><p>ادخل بحساب Discord المصرّح له وافتح لوحة Ali System.</p><a class="button button-primary" href="/auth/discord" id="footer-login">تسجيل الدخول باستخدام Discord ↗</a></div>
   </section>
 </main>
-<footer class="footer shell"><span class="footer-brand">ALI SYSTEM</span><span>واجهة تحكم وإدارة لسيرفرات Discord</span><span>© <span id="year"></span> Ali System</span></footer>
+<footer class="footer shell"><span class="footer-brand">ALI SYSTEM</span><span>واجهة تحكم وإدارة لسيرفرات Discord</span><span class="hosting-credit">Proudly supported by <strong>Morg Hosting</strong></span><span>© <span id="year"></span> Ali System</span></footer>
 <script>
 'use strict';
 const loginError=document.getElementById('login-error');
