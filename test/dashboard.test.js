@@ -127,11 +127,19 @@ test('Owner Studio accepts locally uploaded logo and background images', () => {
   assert.ok(dashboardHtml.includes("uploadStudioImage(event.target.files[0],'studio-background-image')"));
 });
 
+test('Overview homepage remains available to Managers', () => {
+  assert.ok(dashboardHtml.includes('<section class="hero" id="overview">'));
+  assert.ok(!dashboardHtml.includes('<section class="hero owner-only" id="overview">'));
+  assert.match(dashboardHtml, /const ownerOnlyPages=new Set\(\[[\s\S]*?'owner-studio'\]\)/);
+  assert.match(dashboardHtml, /if\(!dashboardIsOwner&&ownerOnlyPages\.has\(id\)\)id='overview'/);
+  assert.match(dashboardHtml, /showDashboardPage\(location\.hash\.slice\(1\)\|\|'overview',false\)/);
+});
+
 test('Manager dashboard is limited to global bot settings and Manager Area', () => {
   assert.match(dashboardHtml, /async function loadGlobalBotSettings\(\)/);
   assert.ok(dashboardHtml.includes("const endpoint=dashboardIsOwner?'/api/settings':'/api/config/global'"));
   assert.match(dashboardHtml, /dashboardIsOwner\?settings:Object\.fromEntries\(Object\.entries\(settings\)\.filter\(\(\[key\]\)=>key\.startsWith\('activity_'\)\)\)/);
-  assert.match(dashboardHtml, /showDashboardPage\('manager-area',false\)/);
+  assert.match(dashboardHtml, /showDashboardPage\(location\.hash\.slice\(1\)\|\|'overview',false\)/);
   assert.match(dashboardHtml, /\$\('guild-system-controls'\)\.hidden=true/);
   assert.ok(dashboardHtml.includes("$('guild').closest('.smart-select').style.display='none'"));
   assert.ok(dashboardHtml.includes("(select.closest('.smart-select')||select).style.display=dashboardIsOwner&&data.guilds.length?'block':'none'"));
