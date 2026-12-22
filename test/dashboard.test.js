@@ -80,7 +80,7 @@ test('dashboard sessions persist securely in the database across restarts', () =
 });
 
 test('authenticated visitors are redirected from the homepage to the dashboard', () => {
-  assert.match(dashboardSource, /url\.pathname==='\/'[\s\S]*?getDashboardSession/);
+  assert.match(dashboardSource, /if\(authenticated\)\{res\.writeHead\(302,\{location:'\/dashboard'/);
   assert.match(dashboardSource, /location:'\/dashboard'/);
   assert.match(dashboardHome, /Morg Hosting/);
 });
