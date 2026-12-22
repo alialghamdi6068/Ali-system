@@ -6,7 +6,7 @@ const fs=require('node:fs');const path=require('node:path');
 const Database=require('better-sqlite3');const {randomInt,randomBytes}=require('node:crypto');const {parseHexColor,pickWinners,formatTicketNumber}=require('./utils');
 const {createTicketChannel,getTicketPermissionProblem}=require('./ticket-service');
 const {sendDirectMessages}=require('./dm-service');
-const {normalizeDisabledCommands}=require('./command-settings');
+const {getEnabledCommands}=require('./system-commands');
 const {createConfigurationService}=require('./configuration');
 if(!process.env.DISCORD_TOKEN)throw new Error('حط DISCORD_TOKEN في ملف .env');
 const db=new Database(process.env.DATABASE_PATH||'ali-system.sqlite');db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');db.pragma('busy_timeout = 5000');
@@ -63,7 +63,34 @@ function ticketButtons(closed,guildId){const row=new ActionRowBuilder();if(close
 function giveawayEmbed(g){const title=configuration.getGuild(g.guild,'giveaway_title')||'🎉 قيف أواي';const description=(configuration.getGuild(g.guild,'giveaway_description')||'**الجائزة:** {prize}\n**الفائزين:** {winners}\n**ينتهي:** {endsAt}\nاضغط الزر تحت عشان تدخل السحب.').replaceAll('{prize}',g.prize).replaceAll('{winners}',String(g.winners)).replaceAll('{endsAt}','<t:'+Math.floor(g.end_at/1000)+':R>');const color=parseHexColor(configuration.getGuild(g.guild,'giveaway_color')||'#5865F2')??C.gold;return new EmbedBuilder().setColor(color).setTitle(title).setDescription(description).setFooter({text:'بالتوفيق للجميع!'});}
 async function finishGiveaway(id,reroll=false){const g=db.prepare('SELECT * FROM giveaways WHERE message_id=?').get(id);if(!g)return{error:'ما لقيت القيف أواي بهذا المعرّف.'};if(g.ended&&!reroll)return{error:'القيف أواي منتهي من قبل. استخدم /reroll.'};const entries=db.prepare('SELECT user_id FROM giveaway_entries WHERE message_id=?').all(id).map(x=>x.user_id);const winners=pickWinners(entries,g.winners,()=>randomInt(0,1000000)/1000000);const ch=await client.channels.fetch(g.channel).catch(()=>null);if(!ch?.isTextBased())return{error:'روم القيف أواي غير موجود.'};if(!reroll){db.prepare('UPDATE giveaways SET ended=1 WHERE message_id=?').run(id);const original=await ch.messages.fetch(id).catch(()=>null);if(original){const old=original.embeds[0];const ended=old?EmbedBuilder.from(old).setFooter({text:'انتهى السحب'}).setDescription((old.description||'')+'\n\n**الحالة:** انتهى'):null;const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('giveaway_enter').setLabel('انتهى السحب').setStyle(ButtonStyle.Secondary).setDisabled(true));await original.edit({embeds:ended?[ended]:[],components:[row]}).catch(()=>{});}}const winnerMessage=(configuration.getGuild(g.guild,'giveaway_winner_message')||'مبروك للفائزين {winners} — الجائزة: **{prize}**').replaceAll('{winners}',winners.map(x=>'<@'+x+'>').join(' ')||'—').replaceAll('{prize}',g.prize);await ch.send({content:winners.length?winnerMessage:'انتهى القيف أواي وما فيه مشاركين.',allowedMentions:{users:winners}});return{winners};}
 function scheduleGiveaway(g){const delay=Math.max(0,g.end_at-Date.now());setTimeout(()=>{if(g.end_at>Date.now())scheduleGiveaway(g);else finishGiveaway(g.message_id).catch(console.error);},Math.min(delay,2147000000)).unref?.();}
-client.once('clientReady',async()=>{console.log('𝗤𝗲𝘃𝗼𝗿𝗮 شغّال باسم '+client.user.tag);const seededSettings=configuration.seedGuildFromGlobal([...client.guilds.cache.keys()]);if(seededSettings)console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Copied legacy shared settings into '+seededSettings+' guild-specific values.');startDashboard({client,get,set,db,configuration,commands,applySettings:(guildId,settings)=>{if(settings.activity_text!==undefined||settings.activity_type!==undefined||settings.activity_status!==undefined){const activity=configuration.getGlobal('activity_text');const typeName=configuration.getGlobal('activity_type')||'Playing';const types={Playing:0,Listening:2,Watching:3,Competing:5};const status=configuration.getGlobal('activity_status')||'online';client.user.setPresence({status,activities:activity?[{name:activity,type:types[typeName]??0}]:[]});}},manageGiveaway:(messageId,reroll)=>finishGiveaway(messageId,reroll)});try{const rest=new REST({version:'10'}).setToken(process.env.DISCORD_TOKEN);for(const [guildId] of client.guilds.cache){await rest.put(Routes.applicationGuildCommands(client.application.id,guildId),{body:[]});}await rest.put(Routes.applicationCommands(client.application.id),{body:commands});console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Registered '+commands.length+' global slash commands. They will appear in every server the bot is installed in after Discord propagation.');}catch(error){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Slash command registration failed:',error);}for(const g of db.prepare('SELECT * FROM giveaways WHERE ended=0').all()){if(g.end_at<=Date.now())await finishGiveaway(g.message_id).catch(console.error);else scheduleGiveaway(g);}});
+const commandRest=new REST({version:'10'}).setToken(process.env.DISCORD_TOKEN);
+async function syncGuildCommands(guildId){
+ const guild=client.guilds.cache.get(guildId);if(!guild||!client.application?.id)return;
+ const enabled=getEnabledCommands(commands.map(command=>command.name),configuration.resolveConfig(guildId));
+ const body=commands.filter(command=>enabled.includes(command.name));
+ await commandRest.put(Routes.applicationGuildCommands(client.application.id,guildId),{body});
+ console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Synced '+body.length+' enabled slash commands for '+guild.name+'.');
+}
+client.once('clientReady',async()=>{
+ console.log('𝗤𝗲𝘃𝗼𝗿𝗮 شغّال باسم '+client.user.tag);
+ const seededSettings=configuration.seedGuildFromGlobal([...client.guilds.cache.keys()]);
+ if(seededSettings)console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Copied legacy shared settings into '+seededSettings+' guild-specific values.');
+ startDashboard({client,get,set,db,configuration,commands,syncGuildCommands,applySettings:(guildId,settings)=>{
+  if(settings.activity_text!==undefined||settings.activity_type!==undefined||settings.activity_status!==undefined){
+   const activity=configuration.getGlobal('activity_text'),typeName=configuration.getGlobal('activity_type')||'Playing',types={Playing:0,Listening:2,Watching:3,Competing:5},status=configuration.getGlobal('activity_status')||'online';
+   client.user.setPresence({status,activities:activity?[{name:activity,type:types[typeName]??0}]:[]});
+  }
+ },manageGiveaway:(messageId,reroll)=>finishGiveaway(messageId,reroll)});
+ try{
+  await commandRest.put(Routes.applicationCommands(client.application.id),{body:[]});
+  for(const [guildId] of client.guilds.cache)await syncGuildCommands(guildId);
+  console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Guild-specific slash command registration is active.');
+ }catch(error){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Slash command registration failed:',error);}
+ for(const g of db.prepare('SELECT * FROM giveaways WHERE ended=0').all()){
+  if(g.end_at<=Date.now())await finishGiveaway(g.message_id).catch(console.error);else scheduleGiveaway(g);
+ }
+});
+client.on('guildCreate',guild=>syncGuildCommands(guild.id).catch(error=>console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Guild command sync failed:',error)));
 client.on('guildMemberAdd',async m=>{const wid=get(m.guild.id,'welcome');if(configuration.getGuild(m.guild.id,'welcome_enabled')!=='false'&&wid){const ch=await m.guild.channels.fetch(wid).catch(()=>null);if(ch?.isTextBased()){const title=configuration.getGuild(m.guild.id,'welcome_title')||'يا هلا والله!';const description=(configuration.getGuild(m.guild.id,'welcome_description')||'نورت السيرفر يا {user} ❤️').replaceAll('{user}',m.toString()).replaceAll('{server}',m.guild.name).replaceAll('{count}',String(m.guild.memberCount));const color=parseHexColor(configuration.getGuild(m.guild.id,'welcome_color')||'#5865F2')??C.main;const embed=new EmbedBuilder().setColor(color).setTitle(title).setDescription(description).setThumbnail(m.user.displayAvatarURL()).setTimestamp();const image=configuration.getGuild(m.guild.id,'welcome_image');if(image)embed.setImage(image);await ch.send({embeds:[embed]}).catch(()=>{});}}const role=get(m.guild.id,'autorole');if(configuration.getGuild(m.guild.id,'autorole_enabled')!=='false'&&role)await m.roles.add(role,'𝗤𝗲𝘃𝗼𝗿𝗮 autorole').catch(()=>{});});
 client.on('guildMemberRemove',m=>log(m.guild,'👋 طلع من السيرفر: **'+m.user.tag+'**'));
 client.on('guildBanAdd',b=>log(b.guild,'⛔ انحظر العضو: **'+b.user.tag+'**'));
@@ -167,9 +194,8 @@ if(i.customId==='application_submit'){if(configuration.getGuild(i.guildId,'appli
 }
 if(!i.isChatInputCommand())return;
 const name=i.commandName,g=i.guild;
-const disabledCommands=normalizeDisabledCommands(configuration.getGuild(i.guildId,'disabled_commands'),commands.map(command=>command.name));
-if(disabledCommands.includes(name))return replyCard(i,'الأمر متوقف','تم إيقاف هذا الأمر من لوحة 𝗤𝗲𝘃𝗼𝗿𝗮.',C.gold);const need=(perm)=>{if(has(i,perm))return true;replyCard(i,'صلاحيات غير كافية','ما عندك الصلاحية المطلوبة لتنفيذ هالأمر.',C.bad).catch(()=>{});return false;};const needModeration=(perm)=>{if(configuration.getGuild(i.guildId,'moderation_enabled')==='false'){replyCard(i,'نظام الإشراف متوقف','تم إيقاف إجراءات الإشراف من لوحة التحكم.',C.gold).catch(()=>{});return false;}const role=get(i.guildId,'modrole');if(has(i,perm)||(role&&(i.member?.roles?.cache?.has(role)||i.member?.roles?.includes?.(role))))return true;replyCard(i,'صلاحيات غير كافية','الأمر مخصص للمشرفين أو لمن يملك الصلاحية المطلوبة.',C.bad).catch(()=>{});return false;};
-if(name==='help'){const e=new EmbedBuilder().setColor(C.main).setTitle('𝗤𝗲𝘃𝗼𝗿𝗮 | قائمة الأوامر').setDescription('**الإدارة**\n/ban • /kick • /timeout • /clear • /slowmode • /lock • /unlock • /role\n\n**الإعدادات**\n/welcome • /autorole • /logs • /config • /dm • /embed • /announce\n\n**التذاكر والمجتمع**\n/ticketpanel • /ticketdelete • /suggest • /applicationpanel • /giveaway • /reroll • /poll\n\n**المعلومات**\n/userinfo • /serverinfo • /help').setFooter({text:'𝗤𝗲𝘃𝗼𝗿𝗮 | الردود بالعربي'});return i.reply({embeds:[e],...ep});}
+const need=(perm)=>{if(has(i,perm))return true;replyCard(i,'صلاحيات غير كافية','ما عندك الصلاحية المطلوبة لتنفيذ هالأمر.',C.bad).catch(()=>{});return false;};const needModeration=(perm)=>{if(configuration.getGuild(i.guildId,'moderation_enabled')==='false'){replyCard(i,'نظام الإشراف متوقف','تم إيقاف إجراءات الإشراف من لوحة التحكم.',C.gold).catch(()=>{});return false;}const role=get(i.guildId,'modrole');if(has(i,perm)||(role&&(i.member?.roles?.cache?.has(role)||i.member?.roles?.includes?.(role))))return true;replyCard(i,'صلاحيات غير كافية','الأمر مخصص للمشرفين أو لمن يملك الصلاحية المطلوبة.',C.bad).catch(()=>{});return false;};
+if(name==='help'){const visible=getEnabledCommands(commands.map(command=>command.name),configuration.resolveConfig(i.guildId));const e=new EmbedBuilder().setColor(C.main).setTitle('𝗤𝗲𝘃𝗼𝗿𝗮 | قائمة الأوامر').setDescription('**الأوامر المتاحة في هذا السيرفر**\n'+visible.map(command=>'`/'+command+'`').join(' • ')).setFooter({text:'𝗤𝗲𝘃𝗼𝗿𝗮 | الردود بالعربي'});return i.reply({embeds:[e],...ep});}
 if(name==='dm'){
  if(configuration.getGuild(i.guildId,'dm_enabled')==='false')return replyCard(i,'الرسائل الخاصة متوقفة','تم إيقاف نظام الرسائل الخاصة من لوحة التحكم.',C.gold);
  if(!need(P.ManageGuild))return;
