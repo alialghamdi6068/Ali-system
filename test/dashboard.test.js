@@ -62,3 +62,8 @@ test('dashboard uses the configured public endpoint without requiring port or re
   assert.match(dashboardSource, /const DASHBOARD_PORT\s*=\s*1748/);
   assert.match(dashboardSource, /const DASHBOARD_REDIRECT_URI\s*=\s*'http:\/\/92\.6\.87\.12:1748\/auth\/callback'/);
 });
+
+test('dashboard homepage can start even when OAuth credentials are not configured yet', () => {
+  assert.match(dashboardSource, /if\(!clientSecret\)return send\(res,503/);
+  assert.doesNotMatch(dashboardSource, /if \(!clientId \|\| !clientSecret \|\| !redirectUri\)/);
+});
