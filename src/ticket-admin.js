@@ -40,7 +40,7 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId }) {
     ).join('\n') || 'ما فيه رسائل في التذكرة.';
     const attachment = new AttachmentBuilder(Buffer.from(transcript,'utf8'), { name: 'ticket-'+(ticket.ticket_number||channelId)+'.txt' });
     await logs.send({ content:'🧾 نسخة التذكرة رقم '+(ticket.ticket_number||'—'), files:[attachment] });
-    await channel.delete('Ticket deleted from Ali Studio');
+    await channel.delete('Ticket deleted from 𝗤𝗲𝘃𝗼𝗿𝗮');
     db.prepare("UPDATE tickets SET status='deleted' WHERE channel=? AND guild=?").run(channelId,guild.id);
     return { channelId, status:'deleted', transcriptMessages:history.length };
   }
