@@ -51,3 +51,35 @@ test('dashboard manager controls are owner-only and use Discord account IDs', ()
   assert.match(server, /req\.method==='DELETE' && url\.pathname\.startsWith\('\/api\/managers\/'\)/);
   assert.match(server, /role:isOwner\?'owner':'manager'/);
 });
+
+test('dashboard removes ambiguous repeated labels and explains the correct settings scope', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
+  for (const label of [
+    'تفعيل نظام الرتبة التلقائية',
+    'الرتبة التي تُمنح تلقائيًا',
+    'صورة لوحة التكت',
+    'صورة رسالة التكت',
+    'صورة الترحيب',
+    'نص زر قبول الاقتراح',
+    'نص زر رفض الاقتراح',
+    'نص زر قبول التقديم',
+    'نص زر رفض التقديم'
+  ]) assert.ok(html.includes(label), 'missing distinct label: ' + label);
+  assert.match(html, /النشاط عام للبوت/);
+  assert.match(html, /إعدادات الأنظمة خاصة بالسيرفر المحدد/);
+});
+
+test('dashboard and bot-facing embeds use the Qevora brand', () => {
+  const root = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(root, 'dashboard', 'index.html'), 'utf8');
+  const home = fs.readFileSync(path.join(root, 'dashboard', 'home.html'), 'utf8');
+  const manifest = fs.readFileSync(path.join(root, 'dashboard', 'manifest.webmanifest'), 'utf8');
+  const runtime = fs.readFileSync(path.join(root, 'src', 'index.js'), 'utf8');
+  const ticketAdmin = fs.readFileSync(path.join(root, 'src', 'ticket-admin.js'), 'utf8');
+  const communityAdmin = fs.readFileSync(path.join(root, 'src', 'community-admin.js'), 'utf8');
+  const moderation = fs.readFileSync(path.join(root, 'src', 'moderation-service.js'), 'utf8');
+  for (const content of [html, home, manifest, runtime, ticketAdmin, communityAdmin, moderation]) {
+    assert.ok(content.includes('𝗤𝗲𝘃𝗼𝗿𝗮'), 'Qevora brand missing from a user-facing surface');
+    assert.doesNotMatch(content, /Ali Studio|Ali System|ALI SYSTEM/);
+  }
+});
