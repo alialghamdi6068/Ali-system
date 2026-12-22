@@ -12,7 +12,7 @@ const { normalizeDisabledCommands } = require('./command-settings');
 const sessions = new Map();
 const states = new Map();
 const SESSION_TTL = 6 * 60 * 60 * 1000;
-const ALLOWED_DASHBOARD_USER_ID = '1293157778030071920';
+const ALLOWED_DASHBOARD_USER_ID = String(process.env.DASHBOARD_OWNER_ID || '1293157778030071920').trim();
 const allowedKeys = new Set(Object.keys(SETTING_REGISTRY));
 
 function send(res, status, body, type='application/json; charset=utf-8') {
@@ -55,18 +55,19 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     }
     if (req.method==='GET' && url.pathname==='/auth/callback') {
       const state=url.searchParams.get('state'), created=states.get(state);states.delete(state);
-      if(!created || Date.now()-created>10*60*1000 || !url.searchParams.get('code')) return send(res,400,{error:'جلسة تسجيل الدخول غير صالحة.'});
+      if(!created || Date.now()-created.createdAt>10*60*1000 || !url.searchParams.get('code')) { const reason=url.searchParams.has('error')?'cancelled':'invalid_state';res.writeHead(302,{location:'/?auth_error='+reason,'cache-control':'no-store'});return res.end(); }
       try {
-        const tokenResponse=await fetch('https://discord.com/api/oauth2/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:'authorization_code',code:url.searchParams.get('code'),redirect_uri:redirectUri})});
+        const tokenResponse=await fetch('https://discord.com/api/v10/oauth2/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:'authorization_code',code:url.searchParams.get('code'),redirect_uri:redirectUri})});
         const token=await tokenResponse.json();
-        if(!tokenResponse.ok) throw new Error('OAuth token exchange failed');
-        const userResponse=await fetch('https://discord.com/api/users/@me',{headers:{authorization:'Bearer '+token.access_token}});
+        if(!tokenResponse.ok || !token.access_token) throw new Error('OAuth token exchange failed');
+        const userResponse=await fetch('https://discord.com/api/v10/users/@me',{headers:{authorization:'Bearer '+token.access_token}});
         const user=await userResponse.json();
+        if(!userResponse.ok || !/^\\d{17,20}$/.test(String(user.id||''))) throw new Error('Discord user lookup failed');
         const isOwner=user.id===ALLOWED_DASHBOARD_USER_ID, manager=db?.prepare('SELECT user_id FROM dashboard_managers WHERE user_id=?').get(user.id);
-        if(!userResponse.ok || (!isOwner&&!manager)) { logger.warn('[Dashboard] Rejected OAuth login for an unauthorized Discord account.'); return send(res,403,{error:'هالحساب غير مصرح له باستخدام لوحة التحكم.'}); }
+        if(!isOwner&&!manager) { logger.warn('[Dashboard] Rejected OAuth login for an unauthorized Discord account: '+user.id);res.writeHead(302,{location:'/?auth_error=unauthorized','cache-control':'no-store'});return res.end(); }
         const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,role:isOwner?'owner':'manager',expires:Date.now()+SESSION_TTL});
-        res.writeHead(302,{location:'/', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=21600'+(process.env.NODE_ENV==='production'?'; Secure':'')});return res.end();
-      } catch(error) { logger.error('[Dashboard] OAuth failed:',error);return send(res,502,{error:'تعذر تسجيل الدخول عبر Discord.'}); }
+        const forwardedProtocol=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim();const secure=forwardedProtocol==='https'||!!req.socket.encrypted||process.env.NODE_ENV==='production';res.writeHead(302,{location:'/', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=21600'+(secure?'; Secure':'')});return res.end();
+      } catch(error) { logger.error('[Dashboard] OAuth failed:',error);res.writeHead(302,{location:'/?auth_error=oauth_failed','cache-control':'no-store'});return res.end(); }
     }
     const cookies=parseCookies(req.headers.cookie);
     const sid=cookies.ali_dashboard, session=sid&&sessions.get(sid);
