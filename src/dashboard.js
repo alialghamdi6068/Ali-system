@@ -66,7 +66,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const isOwner=user.id===ALLOWED_DASHBOARD_USER_ID, manager=db?.prepare('SELECT user_id FROM dashboard_managers WHERE user_id=?').get(user.id);
         if(!isOwner&&!manager) { logger.warn('[Dashboard] Rejected OAuth login for an unauthorized Discord account: '+user.id);res.writeHead(302,{location:'/?auth_error=unauthorized','cache-control':'no-store'});return res.end(); }
         const sid=crypto.randomBytes(32).toString('hex');sessions.set(sid,{userId:user.id,username:user.global_name||user.username,avatar:user.avatar?`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/0.png`,role:isOwner?'owner':'manager',expires:Date.now()+SESSION_TTL});
-        const forwardedProtocol=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim();const secure=forwardedProtocol==='https'||!!req.socket.encrypted||process.env.NODE_ENV==='production';res.writeHead(302,{location:'/', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=21600'+(secure?'; Secure':'')});return res.end();
+        const forwardedProtocol=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim();const secure=forwardedProtocol==='https'||!!req.socket.encrypted||process.env.NODE_ENV==='production';res.writeHead(302,{location:'/dashboard', 'set-cookie':'ali_dashboard='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=21600'+(secure?'; Secure':'')});return res.end();
       } catch(error) { logger.error('[Dashboard] OAuth failed:',error);res.writeHead(302,{location:'/?auth_error=oauth_failed','cache-control':'no-store'});return res.end(); }
     }
     const cookies=parseCookies(req.headers.cookie);
@@ -449,9 +449,14 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       res.writeHead(200,{'content-type':type,'cache-control':'public, max-age=3600','x-content-type-options':'nosniff'});
       return fs.createReadStream(file).pipe(res);
     }
-    if(req.method==='GET' && url.pathname==='/') {
+    if(req.method==='GET' && (url.pathname==='/dashboard'||url.pathname==='/dashboard/')) {
       const file=path.join(publicDir,'index.html');
       if(!fs.existsSync(file))return send(res,500,{error:'Dashboard UI missing.'});
+      return send(res,200,fs.readFileSync(file,'utf8'),'text/html; charset=utf-8');
+    }
+    if(req.method==='GET' && url.pathname==='/') {
+      const file=path.join(publicDir,'home.html');
+      if(!fs.existsSync(file))return send(res,500,{error:'Homepage UI missing.'});
       return send(res,200,fs.readFileSync(file,'utf8'),'text/html; charset=utf-8');
     }
     return send(res,404,{error:'Not found'});
