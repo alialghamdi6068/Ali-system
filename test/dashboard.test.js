@@ -98,3 +98,27 @@ test('manager area is available to Managers while website design studio is owner
   assert.match(dashboardSource, /if\(!isOwner\)return send\(res,403,\{error:'Owner access required\.'/);
   assert.match(dashboardSource, /CREATE TABLE IF NOT EXISTS dashboard_site_design/);
 });
+
+test('Managers cannot read or mutate any user-server dashboard APIs', () => {
+  assert.match(dashboardSource, /const ownerOnlyGuildRoutes=new Set\(\[/);
+  for (const route of [
+    'GET /api/resources','GET /api/overview','GET /api/members','POST /api/moderation',
+    'GET /api/suggestions','GET /api/applications','POST /api/community/action',
+    'GET /api/giveaways','POST /api/giveaways/action','GET /api/tickets','POST /api/tickets/action',
+    'GET /api/config/guild','POST /api/config/guild','GET /api/settings','POST /api/settings',
+    'GET /api/history','POST /api/announce','POST /api/publish-embed','POST /api/publish-ticket'
+  ]) assert.ok(dashboardSource.includes("'" + route + "'"), 'missing owner-only route: ' + route);
+  assert.match(dashboardSource, /authenticated&&!isOwner&&ownerOnlyGuildRoutes\.has\(req\.method\+' '\+url\.pathname\)/);
+  assert.match(dashboardSource, /guilds:isOwner\?guilds:\[\]/);
+});
+
+test('Manager dashboard is limited to global bot settings and Manager Area', () => {
+  assert.match(dashboardHtml, /async function loadGlobalBotSettings\(\)/);
+  assert.match(dashboardHtml, /dashboardIsOwner\?\/api\/settings:\/api\/config\/global/);
+  assert.match(dashboardHtml, /dashboardIsOwner\?settings:Object\.fromEntries\(Object\.entries\(settings\)\.filter\(\(\[key\]\)=>key\.startsWith\('activity_'\)\)\)/);
+  assert.match(dashboardHtml, /showDashboardPage\('manager-area',false\)/);
+  assert.match(dashboardHtml, /\$\('guild-system-controls'\)\.hidden=true/);
+  for (const page of ['tickets','giveaways','suggestions-center','applications-center','moderation','embed-editor','announce-editor','welcome-section','channels','analytics','history-backups']) {
+    assert.ok(dashboardHtml.includes('class="owner-only" href="#' + page + '"'), 'missing owner-only navigation: ' + page);
+  }
+});
