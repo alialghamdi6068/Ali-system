@@ -182,7 +182,7 @@ async function closeTicket(i,messageId,reason){
  try{
   const original=await i.channel.messages.fetch(messageId);
   if(!original||original.channelId!==i.channelId)throw new Error('رسالة لوحة التذكرة الأصلية غير موجودة في هذه القناة.');
-  const result=await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'close',closedBy:i.user.id,closeReason:cleanReason});
+  const result=await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'close',closedBy:i.user.id,closeReason:cleanReason,panelMessageId:original.id});
   const t=db.prepare('SELECT ticket_number FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
 
   await i.editReply({embeds:[makeCard('تم إغلاق التذكرة 🔒','**صاحب التذكرة:** <@'+(db.prepare('SELECT owner FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId)?.owner||i.user.id)+'>\n**أغلقها:** '+i.user.toString()+'\n**السبب:** '+result.closeReason,C.ok)],content:null,components:[]});
