@@ -708,8 +708,8 @@ input[type=color]{padding:5px!important}
         <h2>One workspace.<br><span>Every system in reach.</span></h2>
         <p>Manage your bot, review community activity, and configure each server from one focused control center.</p>
         <div class="hero-actions">
-          <a class="hero-action-primary" href="#bot" data-dashboard-link>Open bot settings <span>↗</span></a>
-          <a class="hero-action-secondary" href="#analytics" data-dashboard-link>View activity</a>
+          <a class="hero-action-primary owner-only" href="#tickets" data-dashboard-link>Open bot settings <span>↗</span></a>
+          <a class="hero-action-secondary owner-only" href="#analytics" data-dashboard-link>View activity</a>
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
@@ -1152,6 +1152,11 @@ function showDashboardPage(id,updateHash=true){
 navLinks.forEach(link=>link.addEventListener('click',event=>{
  event.preventDefault();
  showDashboardPage(link.hash.slice(1));
+}));
+document.querySelectorAll('[data-dashboard-link]').forEach(link=>link.addEventListener('click',event=>{
+ event.preventDefault();
+ const target=document.querySelector('.nav a[href="'+link.getAttribute('href')+'"]');
+ if(target&&!target.hidden)target.click();
 }));
 
 
