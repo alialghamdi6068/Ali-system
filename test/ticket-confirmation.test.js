@@ -16,7 +16,7 @@ test('ticket close requires explicit confirmation and offers cancellation', () =
 
 test('confirmed ticket close updates the original ticket message and leaves reopen controls', () => {
   assert.match(source, /async function closeTicket\(i,messageId,reason\)/);
-  assert.match(source, /close_reason=\?,closed_by=\?/);
+  assert.match(source, /status='closed',closed_by=\?,close_reason=\?/);
   assert.match(source, /original\.edit\(\{embeds:\[makeCard\([\s\S]*?components:\[ticketButtons\(true,i\.guildId\)\]\}\)/);
   assert.match(source, /ticket_close_confirm:'\.length\)\)/);
 });
