@@ -71,23 +71,54 @@ async function updateTicketPanel(channel, ticket, state, actorId, reason) {
 }
 
 
+function extractTicketOwnerId(messages) {
+  const candidates = [];
+  for (const message of messages || []) {
+    if (message?.content) candidates.push(message.content);
+    for (const embed of message?.embeds || []) {
+      if (embed?.description) candidates.push(embed.description);
+      for (const field of embed?.fields || []) {
+        if (field?.name) candidates.push(field.name);
+        if (field?.value) candidates.push(field.value);
+      }
+    }
+  }
+  for (const value of candidates) {
+    const match = String(value).match(/<@!?([0-9]{17,20})>/);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+function inferTicketStatus(panel, ownerOverwrite) {
+  const ids = panel?.components?.flatMap(row => row.components || []).map(component => component.customId) || [];
+  if (ids.some(id => ['ticket_reopen', 'ticket_delete'].includes(id))) return 'closed';
+  if (ids.some(id => ['ticket_claim', 'ticket_close'].includes(id))) return 'open';
+  if (ownerOverwrite?.deny?.has?.('SendMessages')) return 'closed';
+  if (ownerOverwrite?.allow?.has?.('SendMessages')) return 'open';
+  return null;
+}
+
 async function getOrRecoverTicket({ db, guild, channelId }) {
   let ticket = db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(channelId, guild.id);
   if (ticket) return ticket;
   const channel = await guild.channels.fetch(channelId).catch(() => null);
   if (!channel?.isTextBased?.() || channel.guildId !== guild.id) {
-    throw new Error('ما لقينا سجل للتذكرة، والروم نفسه غير موجود أو ما نقدر نوصل له.');
+    throw new Error('ما لقينا سجل التذكرة، والروم نفسه غير موجود أو ما نقدر نوصل له.');
   }
-
-  const messages = await channel.messages.fetch({ limit: 100 });
-  const panel = [...messages.values()].find(message =>
+  let messages;
+  try {
+    messages = await channel.messages.fetch({ limit: 100 });
+  } catch {
+    throw new Error('ما قدرت أقرأ رسائل التذكرة لاستعادة سجلها. تأكد من صلاحية View Channel وRead Message History للبوت.');
+  }
+  const messageList = [...messages.values()];
+  const panel = messageList.find(message =>
     message.components?.some(row => row.components?.some(component =>
       ['ticket_claim', 'ticket_close', 'ticket_reopen', 'ticket_delete'].includes(component.customId)
     ))
-  );
-  const description = messages.find(message => message.embeds?.[0]?.description)?.embeds?.[0]?.description || '';
-  const ownerMatch = description.match(/<@!?([0-9]{17,20})>/);
-  let ownerId = ownerMatch?.[1] || null;
+  ) || null;
+  let ownerId = extractTicketOwnerId(messageList);
   if (!ownerId) {
     const overwrites = [...(channel.permissionOverwrites?.cache?.values?.() || [])];
     const memberOverwrites = overwrites.filter(overwrite =>
@@ -96,18 +127,9 @@ async function getOrRecoverTicket({ db, guild, channelId }) {
     );
     if (memberOverwrites.length === 1) ownerId = memberOverwrites[0].id;
   }
-  if (!ownerId) throw new Error('الروم موجود لكن ما قدرت أحدد صاحبه بأمان؛ ما عدّلت قاعدة البيانات.');
-
-  const panelButtons = panel?.components?.flatMap(row => row.components || []).map(component => component.customId) || [];
-  let recoveredStatus = panelButtons.some(id => ['ticket_reopen', 'ticket_delete'].includes(id)) ? 'closed'
-    : panelButtons.some(id => ['ticket_claim', 'ticket_close'].includes(id)) ? 'open'
-    : null;
-  if (!recoveredStatus) {
-    const ownerOverwrite = channel.permissionOverwrites?.cache?.get(ownerId);
-    if (ownerOverwrite?.deny?.has?.('SendMessages')) recoveredStatus = 'closed';
-    else if (ownerOverwrite?.allow?.has?.('SendMessages')) recoveredStatus = 'open';
-  }
-  if (!recoveredStatus) throw new Error('قدرت أحدد صاحب التذكرة لكن ما قدرت أحدد إذا كانت مفتوحة أو مقفلة؛ ما عدّلت قاعدة البيانات.');
+  if (!ownerId) throw new Error('الروم موجود لكن ما قدرت أحدد صاحب التذكرة بأمان؛ ما عدّلت قاعدة البيانات.');
+  const recoveredStatus = inferTicketStatus(panel, channel.permissionOverwrites?.cache?.get(ownerId));
+  if (!recoveredStatus) throw new Error('لقيت صاحب التذكرة لكن ما قدرت أحدد حالتها بأمان؛ ما عدّلت قاعدة البيانات.');
   const numberMatch = String(channel.topic || channel.name || '').match(/(?:#|・|ticket-)?(\d{1,9})\s*$/i);
   const number = numberMatch ? Number(numberMatch[1]) : null;
   const createdAt = Number(channel.createdTimestamp) || Date.now();
@@ -126,6 +148,15 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
   if (!ticket || ticket.status === 'deleted') throw new Error('التذكرة غير موجودة أو محذوفة.');
   const channel = await guild.channels.fetch(channelId).catch(() => null);
   if (!channel?.isTextBased?.() || channel.guildId !== guild.id) throw new Error('روم التذكرة غير موجود.');
+
+  if (action === 'claim') {
+    if (typeof actorId !== 'string' || !/^\d{17,20}$/.test(actorId)) throw new Error('تعذر تحديد عضو فريق الدعم.');
+    const changed = db.prepare("UPDATE tickets SET assigned_to=? WHERE channel=? AND guild=? AND status='open' AND (assigned_to IS NULL OR assigned_to=?)")
+      .run(actorId, channelId, guild.id, actorId).changes;
+    const current = db.prepare('SELECT assigned_to FROM tickets WHERE channel=? AND guild=?').get(channelId, guild.id);
+    if (!changed && current?.assigned_to !== actorId) throw new Error('التذكرة مستلمة بالفعل من عضو آخر في فريق الدعم.');
+    return { channelId, status: 'open', assignedTo: actorId, alreadyClaimed: !changed };
+  }
 
   if (action === 'close') {
     const reason = requireCloseReason(closeReason);
@@ -192,4 +223,4 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
   throw new Error('إجراء التذكرة غير مدعوم.');
 }
 
-module.exports = { manageTicket, requireCloseReason, fetchCompleteTranscript, getOrRecoverTicket };
+module.exports = { manageTicket, requireCloseReason, fetchCompleteTranscript, getOrRecoverTicket, extractTicketOwnerId, inferTicketStatus };
