@@ -119,7 +119,7 @@ async function createTicket(i){
   const old=db.prepare("SELECT channel,ticket_number FROM tickets WHERE guild=? AND owner=? AND status='open' ORDER BY created_at DESC LIMIT 1").get(i.guildId,i.user.id);
   if(old){
    const existingChannel=await i.guild.channels.fetch(old.channel).catch(()=>null);
-   if(existingChannel)return replyCard(i,'لديك تذكرة مفتوحة','عندك تذكرة مفتوحة بالفعل. تابع طلبك من هنا: '+existingChannel+'.',C.gold);
+   if(existingChannel)return replyCard(i,'لديك تذكرة مفتوحة','عندك تذكرة مفتوحة بالفعل. تابع طلبك من هنا: <#'+existingChannel.id+'>.',C.gold);
    // Keep the old row for history, but do not block the owner because its channel no longer exists.
    db.prepare("UPDATE tickets SET status='deleted' WHERE channel=? AND guild=? AND status='open'").run(old.channel,i.guildId);
   }
@@ -157,7 +157,7 @@ async function createTicket(i){
    persist:created=>db.prepare("INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number,message_id) VALUES(?,?,?,'open',?,?,?)").run(created.id,i.guildId,i.user.id,Date.now(),number,initialTicketMessageId)
   });
   await log(i.guild,'🎫 تذكرة جديدة **'+formatTicketNumber(number)+'**\n**صاحب التذكرة:** '+i.user.toString()+'\n**الروم:** '+ch);
-  return replyCard(i,'تذكرتك جاهزة 🎫','**رقم التذكرة:** '+formatTicketNumber(number)+'\n**روم التذكرة:** '+ch+'\n**صاحب التذكرة:** '+i.user.toString()+'\nاكتب طلبك داخل الروم، وفريق الدعم بيتابع معك.',C.ok);
+  return replyCard(i,'تذكرتك جاهزة 🎫','**رقم التذكرة:** '+formatTicketNumber(number)+'\n**روم التذكرة:** <#'+ch.id+'>\n**صاحب التذكرة:** '+i.user.toString()+'\nاكتب طلبك داخل الروم، وفريق الدعم بيتابع معك.',C.ok);
  }catch(error){
   console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Ticket creation failed:',error);
   return replyCard(i,'تعذّر إنشاء التذكرة','ما قدرنا ننشئ روم التذكرة. تأكد من صلاحيات البوت وإعدادات التصنيف، ثم حاول مرة ثانية.',C.bad);
