@@ -70,11 +70,49 @@ async function updateTicketPanel(channel, ticket, state, actorId, reason) {
   await message.edit({ embeds: [embed], components: [row] });
 }
 
+
+async function getOrRecoverTicket({ db, guild, channelId }) {
+  let ticket = db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(channelId, guild.id);
+  if (ticket) return ticket;
+  const channel = await guild.channels.fetch(channelId).catch(() => null);
+  if (!channel?.isTextBased?.() || channel.guildId !== guild.id) {
+    throw new Error('ما لقينا سجل للتذكرة، والروم نفسه غير موجود أو ما نقدر نوصل له.');
+  }
+
+  const messages = await channel.messages.fetch({ limit: 100 });
+  const panel = [...messages.values()].find(message =>
+    message.components?.some(row => row.components?.some(component =>
+      ['ticket_claim', 'ticket_close', 'ticket_reopen', 'ticket_delete'].includes(component.customId)
+    ))
+  );
+  const description = messages.find(message => message.embeds?.[0]?.description)?.embeds?.[0]?.description || '';
+  const ownerMatch = description.match(/<@!?([0-9]{17,20})>/);
+  let ownerId = ownerMatch?.[1] || null;
+  if (!ownerId) {
+    const overwrites = [...(channel.permissionOverwrites?.cache?.values?.() || [])];
+    const memberOverwrites = overwrites.filter(overwrite =>
+      overwrite.type === 1 && overwrite.id !== guild.id && overwrite.id !== guild.client?.user?.id &&
+      overwrite.allow?.has?.('ViewChannel') && overwrite.allow?.has?.('SendMessages')
+    );
+    if (memberOverwrites.length === 1) ownerId = memberOverwrites[0].id;
+  }
+  if (!ownerId) throw new Error('الروم موجود لكن ما قدرت أحدد صاحبه بأمان؛ ما عدّلت قاعدة البيانات.');
+
+  const numberMatch = String(channel.topic || channel.name || '').match(/(?:#|・|ticket-)?(\d{1,9})\s*$/i);
+  const number = numberMatch ? Number(numberMatch[1]) : null;
+  const createdAt = Number(channel.createdTimestamp) || Date.now();
+  db.prepare("INSERT OR IGNORE INTO tickets(channel,guild,owner,status,created_at,ticket_number,message_id) VALUES(?,?,?,'open',?,?,?)")
+    .run(channelId, guild.id, ownerId, createdAt, number, panel?.id || null);
+  ticket = db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(channelId, guild.id);
+  if (!ticket) throw new Error('تعذر استعادة سجل التذكرة. تأكد من أن قاعدة البيانات المستخدمة هي قاعدة البوت الحالية.');
+  return ticket;
+}
+
 async function manageTicket({ db, guild, channelId, action, logsChannelId, closedBy, closeReason, actorId }) {
   if (!db || !guild?.id || typeof channelId !== 'string' || !/^\d{17,20}$/.test(channelId)) {
     throw new Error('بيانات التذكرة غير صالحة.');
   }
-  const ticket = db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(channelId, guild.id);
+  const ticket = await getOrRecoverTicket({ db, guild, channelId });
   if (!ticket || ticket.status === 'deleted') throw new Error('التذكرة غير موجودة أو محذوفة.');
   const channel = await guild.channels.fetch(channelId).catch(() => null);
   if (!channel?.isTextBased?.() || channel.guildId !== guild.id) throw new Error('روم التذكرة غير موجود.');
@@ -144,4 +182,4 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
   throw new Error('إجراء التذكرة غير مدعوم.');
 }
 
-module.exports = { manageTicket, requireCloseReason, fetchCompleteTranscript };
+module.exports = { manageTicket, requireCloseReason, fetchCompleteTranscript, getOrRecoverTicket };
