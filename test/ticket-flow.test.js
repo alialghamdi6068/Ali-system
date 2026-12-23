@@ -77,3 +77,16 @@ test('ticket handlers surface the actual recovery failure instead of a generic u
   assert.match(source, /تعذر التحقق من التذكرة',error\.message/);
   assert.doesNotMatch(source, /ما قدرت أتحقق من سجل التذكرة/);
 });
+
+test('ticket user-facing replies do not expose technical error codes or raw ticket states', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.doesNotMatch(source, /رمز الخطأ:/);
+  assert.doesNotMatch(source, /حالة التذكرة الحالية:/);
+  assert.match(source, /ما تقدر تنفّذ هالإجراء لأن التذكرة/);
+  assert.match(source, /رابط رسالة السحب من ديسكورد/);
+});
+test('ticket transcripts use readable author names instead of Discord ID mentions', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'ticket-admin.js'), 'utf8');
+  assert.match(source, /message\.author\?\.username/);
+  assert.doesNotMatch(source, /const author = message\.author\?\.id \? '<@'/);
+});
