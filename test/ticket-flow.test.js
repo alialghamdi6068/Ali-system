@@ -1,0 +1,32 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createTicketCreationGate } = require('../src/ticket-service');
+
+test('ticket creation gate rejects a concurrent duplicate and releases cleanly', () => {
+  const gate = createTicketCreationGate();
+  const release = gate.acquire('guild-1', 'user-1');
+  assert.equal(typeof release, 'function');
+  assert.equal(gate.acquire('guild-1', 'user-1'), null);
+  assert.equal(typeof gate.acquire('guild-1', 'user-2'), 'function');
+  release();
+  assert.equal(typeof gate.acquire('guild-1', 'user-1'), 'function');
+});
+
+test('ticket controls include staff claim and require a close reason modal', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.match(source, /setCustomId\('ticket_claim'\)/);
+  assert.match(source, /ticket_close_reason/);
+  assert.match(source, /setRequired\(true\).*setMinLength\(10\)/);
+  assert.match(source, /close_reason/);
+  assert.match(source, /assigned_to/);
+});
+
+test('ticket creation acknowledges the interaction and releases its duplicate guard', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.match(source, /ticketCreationGate\.acquire\(i\.guildId,i\.user\.id\)/);
+  assert.match(source, /await i\.deferReply\(\{flags:MessageFlags\.Ephemeral\}\)/);
+  assert.match(source, /finally\{releaseTicketCreation\(\)\}/);
+});
