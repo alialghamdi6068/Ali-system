@@ -38,6 +38,7 @@ if(rowsAfter!==rowsBefore||integrityAfter!=='ok')throw new Error('Configuration 
 if(!migrationResult.alreadyApplied)console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Configuration migration:',JSON.stringify(migrationResult));
 const ticketColumns=db.prepare('PRAGMA table_info(tickets)').all().map(c=>c.name);
 if(!ticketColumns.includes('ticket_number'))db.exec('ALTER TABLE tickets ADD COLUMN ticket_number INTEGER');
+if(!ticketColumns.includes('message_id'))db.exec('ALTER TABLE tickets ADD COLUMN message_id TEXT');
 for(const [column,definition] of [['assigned_to','TEXT'],['closed_by','TEXT'],['close_reason','TEXT']]){
  if(!ticketColumns.includes(column))db.exec('ALTER TABLE tickets ADD COLUMN '+column+' '+definition);
 }
@@ -137,6 +138,7 @@ async function createTicket(i){
   if(permissionProblem)return replyCard(i,'صلاحيات البوت غير مكتملة',permissionProblem==='role hierarchy'?'يجب رفع رتبة البوت فوق رتبة فريق الدعم.':'يحتاج البوت إلى صلاحية **'+permissionProblem+'** لإنشاء التذاكر. لا يلزم منحه Administrator.',C.bad);
   if(category&&!category.permissionsFor(botMember)?.has(P.ViewChannel))return replyCard(i,'لا يمكن للبوت الوصول إلى التصنيف','اسمح لرتبة البوت بمشاهدة تصنيف التذاكر، أو اختر تصنيفًا آخر.',C.bad);
   const number=nextTicketNumber(i.guildId);
+  let initialTicketMessageId=null;
   const perms=[{id:i.guild.id,deny:[P.ViewChannel]},{id:i.user.id,allow:[P.ViewChannel,P.SendMessages,P.ReadMessageHistory,P.AttachFiles]},{id:client.user.id,allow:[P.ViewChannel,P.SendMessages,P.ReadMessageHistory,P.ManageChannels,P.AttachFiles]}];
   if(staffRole)perms.push({id:staffRole.id,allow:[P.ViewChannel,P.SendMessages,P.ReadMessageHistory]});
   const channelOptions={name:'🎫・'+formatTicketNumber(number),topic:'رقم التذكرة 🎫・'+formatTicketNumber(number),type:ChannelType.GuildText,parent:category?.id,permissionOverwrites:perms,reason:'Ticket #'+number+' opened by '+i.user.tag};
@@ -148,9 +150,10 @@ async function createTicket(i){
     const ticketColor=parseHexColor(configuration.getGuild(i.guildId,'ticket_color')||'#5865F2')??C.main;
     const welcome=new EmbedBuilder().setColor(ticketColor).setTitle(ticketTitle.replaceAll('{number}',String(number))).setDescription(ticketDescription).addFields({name:'صاحب التذكرة',value:i.user.tag,inline:true},{name:'رقم التذكرة',value:'🎫・'+formatTicketNumber(number),inline:true}).setTimestamp();
     const ticketImage=configuration.getGuild(i.guildId,'ticket_image');if(ticketImage)welcome.setImage(ticketImage);
-    await created.send({embeds:[welcome],components:[ticketButtons(false,i.guildId)]});
+    const ticketMessage=await created.send({embeds:[welcome],components:[ticketButtons(false,i.guildId)]});
+    initialTicketMessageId=ticketMessage.id;
    },
-   persist:created=>db.prepare("INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number) VALUES(?,?,?,'open',?,?)").run(created.id,i.guildId,i.user.id,Date.now(),number)
+   persist:created=>db.prepare("INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number,message_id) VALUES(?,?,?,'open',?,?,?)").run(created.id,i.guildId,i.user.id,Date.now(),number,initialTicketMessageId)
   });
   await log(i.guild,'🎫 فُتحت التذكرة #'+number+' | '+ch+' | بواسطة '+i.user);
   return replyCard(i,'تم إنشاء التذكرة','رقم التذكرة: **'+formatTicketNumber(number)+'**\nقناة الدعم: '+ch+'\nاكتب تفاصيل طلبك داخل القناة، وسيتابع معك فريق الدعم.',C.ok);
@@ -180,8 +183,7 @@ async function closeTicket(i,messageId,reason){
   if(!original||original.channelId!==i.channelId)throw new Error('رسالة لوحة التذكرة الأصلية غير موجودة في هذه القناة.');
   const result=await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'close',closedBy:i.user.id,closeReason:cleanReason});
   const t=db.prepare('SELECT ticket_number FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
-  const closedDescription=(configuration.getGuild(i.guildId,'ticket_closed_description')||'تم إغلاق هذه التذكرة. شكرًا لتواصلكم.')+'\\n\\n**سبب الإغلاق:** '+result.closeReason+'\\n**بواسطة:** '+i.user;
-  await original.edit({embeds:[makeCard(configuration.getGuild(i.guildId,'ticket_closed_title')||'تم إغلاق التذكرة 🔒',closedDescription,C.gold)],content:null,components:[ticketButtons(true,i.guildId)]});
+
   await i.editReply({content:'تم إغلاق التذكرة بنجاح.\\n**السبب:** '+result.closeReason,embeds:[],components:[]});
   await log(i.guild,'🔒 أُغلقت التذكرة 🎫・'+formatTicketNumber(t?.ticket_number)+' | '+i.channel+' | بواسطة '+i.user+' | السبب: '+result.closeReason);
  }catch(error){
@@ -205,7 +207,7 @@ async function reopenTicket(i){
  const t=db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
  if(!t||t.status!=='closed'||!isStaff(i))return replyCard(i,'ما عندك صلاحية','إعادة فتح التذكرة مخصصة لطاقم الإدارة.',C.bad);
  try{
-  await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'reopen'});
+  await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'reopen',closedBy:i.user.id});
   await i.update({embeds:[makeCard(configuration.getGuild(i.guildId,'ticket_reopen_title')||'🔓 التذكرة رجعت مفتوحة',(configuration.getGuild(i.guildId,'ticket_reopen_description')||'رقم التذكرة: **{number}**').replaceAll('{number}',formatTicketNumber(t.ticket_number)),C.ok)],content:null,components:[ticketButtons(false,i.guildId)]});
   await log(i.guild,'🔓 أعاد '+i.user+' فتح التذكرة 🎫・'+formatTicketNumber(t.ticket_number)+' | '+i.channel);
  }catch(error){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Ticket reopen failed:',error);if(!i.replied&&!i.deferred)await replyCard(i,'تعذر فتح التذكرة',error.message||'تأكد من صلاحيات البوت وحاول مرة ثانية.',C.bad).catch(()=>{});}
