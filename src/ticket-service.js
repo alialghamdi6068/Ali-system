@@ -23,4 +23,21 @@ function getTicketPermissionProblem({ canManageChannels, canManageRoles, botRole
   return null;
 }
 
-module.exports = { createTicketChannel, getTicketPermissionProblem };
+function createTicketCreationGate() {
+  const active = new Set();
+  return {
+    acquire(guildId, userId) {
+      const key = String(guildId) + ':' + String(userId);
+      if (active.has(key)) return null;
+      active.add(key);
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        active.delete(key);
+      };
+    }
+  };
+}
+
+module.exports = { createTicketChannel, getTicketPermissionProblem, createTicketCreationGate };
