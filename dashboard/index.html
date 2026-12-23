@@ -779,10 +779,10 @@ input[type=color]{padding:5px!important}
         <div class="grid">
           <div class="field"><label for="studio-brand">Brand name</label><input id="studio-brand" maxlength="40" placeholder="𝗤𝗲𝘃𝗼𝗿𝗮"></div>
           <div class="field"><label for="studio-logo">Logo image URL</label><input id="studio-logo" maxlength="500" placeholder="https://example.com/logo.png"><input id="studio-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload logo image"></div>
-          <div class="field"><label for="studio-accent">Accent color</label><input id="studio-accent" type="color" value="#5b8cff"></div>
-          <div class="field"><label for="studio-background">Page background</label><input id="studio-background" type="color" value="#0a1020"></div>
-          <div class="field"><label for="studio-surface">Panel surface</label><input id="studio-surface" type="color" value="#111a2b"></div>
-          <div class="field"><label for="studio-text">Main text color</label><input id="studio-text" type="color" value="#edf3ff"></div>
+          <div class="field"><label for="studio-accent">Accent color</label><input id="studio-accent" type="color" value="#ad8aff"></div>
+          <div class="field"><label for="studio-background">Page background</label><input id="studio-background" type="color" value="#080811"></div>
+          <div class="field"><label for="studio-surface">Panel surface</label><input id="studio-surface" type="color" value="#18172a"></div>
+          <div class="field"><label for="studio-text">Main text color</label><input id="studio-text" type="color" value="#f7f5ff"></div>
           <div class="field"><label for="studio-font">Font family</label><select id="studio-font"><option value="Inter">Inter</option><option value="Space Grotesk">Space Grotesk</option><option value="system-ui">System UI</option><option value="Arial">Arial</option></select></div>
           <div class="field"><label for="studio-radius">Corner radius</label><input id="studio-radius" type="range" min="8" max="32" value="19"></div>
           <div class="field"><label for="studio-width">Content width</label><input id="studio-width" type="range" min="1100" max="1600" step="10" value="1440"></div>
@@ -1006,7 +1006,7 @@ $('manager-list').addEventListener('click',async event=>{
  catch(error){notify(error.message,true);button.disabled=false}
 });
 
-const defaultStudio={brand:'𝗤𝗲𝘃𝗼𝗿𝗮',logo:'/brand.jpg',accent:'#5b8cff',background:'#0a1020',surface:'#111a2b',text:'#edf3ff',font:'Inter',radius:'19',width:'1440',sidebar:'250',tagline:'BOT CONTROL CENTER',heroTitle:'Everything under your control.',heroDescription:'Customize the bot and your servers from one place.',buttonRadius:'12',backgroundImage:''};
+const defaultStudio={brand:'𝗤𝗲𝘃𝗼𝗿𝗮',logo:'/brand.jpg',accent:'#ad8aff',background:'#080811',surface:'#18172a',text:'#f7f5ff',font:'Inter',radius:'19',width:'1440',sidebar:'250',tagline:'BOT CONTROL CENTER',heroTitle:'Everything under your control.',heroDescription:'Customize the bot and your servers from one place.',buttonRadius:'12',backgroundImage:''};
 function studioValues(){return {brand:$('studio-brand').value.trim(),logo:$('studio-logo').value.trim(),accent:$('studio-accent').value,background:$('studio-background').value,surface:$('studio-surface').value,text:$('studio-text').value,font:$('studio-font').value,radius:$('studio-radius').value,width:$('studio-width').value,sidebar:$('studio-sidebar').value,tagline:$('studio-tagline').value,heroTitle:$('studio-hero-title').value,heroDescription:$('studio-hero-description').value,buttonRadius:$('studio-button-radius').value,backgroundImage:$('studio-background-image').value.trim()}}
 function applyStudio(values={}){const v={...defaultStudio,...values},root=document.documentElement;root.style.setProperty('--site-accent',v.accent);root.style.setProperty('--purple',v.accent);root.style.setProperty('--bg',v.background);root.style.setProperty('--site-surface',v.surface);root.style.setProperty('--site-text',v.text);root.style.setProperty('--site-radius',v.radius+'px');root.style.setProperty('--site-button-radius',v.buttonRadius+'px');root.style.setProperty('--site-width',v.width+'px');root.style.setProperty('--sidebar-width',v.sidebar+'px');document.body.style.fontFamily='"'+v.font+'",system-ui,sans-serif';document.body.style.backgroundImage=v.backgroundImage?'linear-gradient(rgba(8,8,17,.78),rgba(8,8,17,.9)),url("'+v.backgroundImage.replace(/["\\\\]/g,'')+'")':'';document.querySelectorAll('.brand-name').forEach(el=>el.textContent=v.brand);document.querySelectorAll('.brand-sub').forEach(el=>el.textContent=v.tagline);document.querySelectorAll('.brand-mark img,.login-logo img').forEach(el=>el.src=v.logo||'/brand.jpg');const heroTitle=document.querySelector('.hero h2'),heroDescription=document.querySelector('.hero p');if(heroTitle)heroTitle.textContent=v.heroTitle;if(heroDescription)heroDescription.textContent=v.heroDescription;document.querySelectorAll('.btn').forEach(el=>el.style.borderRadius=v.buttonRadius+'px');document.title=v.brand+' — Control Center';const footer=document.querySelector('.footer');if(footer)footer.textContent=v.brand+' · Private control center';}
 async function loadPublicDesign(){const data=await api('/api/owner/site-design');applyStudio({...defaultStudio,...data.design})}
@@ -1296,6 +1296,36 @@ main{max-width:1180px!important;margin:0 auto!important}
  .content>.panel{padding:16px!important}
 }
 @media(max-width:420px){.quick-launch-grid{grid-template-columns:1fr 1fr}.launch-card{min-height:105px;padding:11px}.quick-launch-heading>small{display:none}.command-hero h2{font-size:27px!important}}
+</style>
+
+<style id="qevora-original-purple-palette">
+:root{
+ color-scheme:dark!important;
+ --bg:#080811!important;--surface:#10101d!important;--surface2:#151526!important;--surface3:#1b1a30!important;
+ --site-accent:#ad8aff!important;--purple:#9b72ff!important;--purple2:#7046e8!important;
+ --site-surface:#18172a!important;--site-text:#f7f5ff!important;--text:#f7f5ff!important;
+ --muted:#9995b2!important;--line:rgba(180,165,255,.13)!important;
+ --shadow:0 24px 70px rgba(0,0,0,.34)!important;
+}
+html,body{background-color:#080811!important;color:#f7f5ff}
+body{background-image:radial-gradient(ellipse at 80% -10%,rgba(111,65,213,.18),transparent 38%),radial-gradient(ellipse at 0% 70%,rgba(45,116,150,.07),transparent 32%)!important}
+.sidebar,.content>.panel,.login-card{background:#18172a!important;color:#f7f5ff!important;border-color:rgba(180,165,255,.13)!important}
+.command-hero{background:#171323!important;border-color:rgba(180,165,255,.16)!important}
+.command-hero h2 span,.hero-float b,.hero-action-secondary:hover{color:#ad8aff!important}
+.hero-action-primary{background:#ad8aff!important;color:#171323!important}
+.quick-launch{background:#18172a!important;border-color:rgba(180,165,255,.13)!important}
+.quick-launch-heading h2,.launch-copy strong{color:#f7f5ff!important}
+.quick-launch-heading span{color:#ad8aff!important}
+.quick-launch-heading>small,.launch-copy small{color:#9995b2!important}
+.launch-card{background:#10101d!important;border-color:rgba(180,165,255,.13)!important}
+.launch-card:hover{border-color:#ad8aff!important}
+.launch-icon{background:#252039!important;color:#ad8aff!important}
+.stat{background:#18172a!important;border-color:rgba(180,165,255,.13)!important}
+.stat:before{background:#ad8aff!important}
+.nav a.active{background:rgba(173,138,255,.13)!important;color:#fff!important}
+.nav a.active .nav-icon{color:#ad8aff!important}
+input,textarea,select{background:#10101d!important;color:#f7f5ff!important;border-color:rgba(180,165,255,.2)!important}
+input:focus,textarea:focus,select:focus{border-color:#ad8aff!important;box-shadow:0 0 0 3px rgba(173,138,255,.12)!important}
 </style>
 </body>
 </html>
