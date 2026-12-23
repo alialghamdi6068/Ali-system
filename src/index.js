@@ -111,8 +111,8 @@ async function createTicket(i){
  if(configuration.getGuild(i.guildId,'tickets_enabled')==='false')return replyCard(i,'نظام التذاكر متوقف','استقبال التذاكر متوقف حاليًا. يرجى التواصل مع إدارة السيرفر عند الحاجة.',C.gold);
  const releaseTicketCreation=ticketCreationGate.acquire(i.guildId,i.user.id);
  if(!releaseTicketCreation)return replyCard(i,'طلبك قيد التجهيز','وصلنا طلب فتح تذكرة لك بالفعل. انتظر قليلًا قبل المحاولة مرة ثانية.',C.gold);
- await i.deferReply({flags:MessageFlags.Ephemeral});
  try{
+  await i.deferReply({flags:MessageFlags.Ephemeral});
   const old=db.prepare("SELECT channel,ticket_number FROM tickets WHERE guild=? AND owner=? AND status='open'").get(i.guildId,i.user.id);
   if(old)return replyCard(i,'لديك تذكرة مفتوحة','عندك تذكرة مفتوحة بالفعل. تابع طلبك من هنا: <#'+old.channel+'>.',C.gold);
   const categoryId=get(i.guildId,'ticketcategory');
