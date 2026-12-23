@@ -25,11 +25,11 @@ async function fetchCompleteTranscript(channel, ticket) {
   const transcript = history
     .sort((a, b) => a.createdTimestamp - b.createdTimestamp)
     .map(message => {
-      const author = message.author?.id ? '<@' + message.author.id + '>' : 'Unknown';
+      const author = message.member?.displayName || message.author?.globalName || message.author?.username || 'عضو غير معروف';
       const attachments = message.attachments?.size
         ? ' | مرفقات: ' + [...message.attachments.values()].map(file => file.url).join(' , ')
         : '';
-      return '[' + new Date(message.createdTimestamp).toISOString() + '] ' + author + ': ' + (message.content || '[بدون نص]') + attachments;
+      return '[' + new Date(message.createdTimestamp).toLocaleString('ar-SA') + '] ' + author + ': ' + (message.content || '[بدون نص]') + attachments;
     })
     .join('\n') || 'ما فيه رسائل في التذكرة.';
   return { history, transcript };
