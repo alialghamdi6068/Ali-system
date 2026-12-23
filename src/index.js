@@ -207,7 +207,7 @@ async function reopenTicket(i){
  const t=db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
  if(!t||t.status!=='closed'||!isStaff(i))return replyCard(i,'ما عندك صلاحية','إعادة فتح التذكرة مخصصة لطاقم الإدارة.',C.bad);
  try{
-  await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'reopen',closedBy:i.user.id});
+  await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'reopen',actorId:i.user.id});
   await i.update({embeds:[makeCard(configuration.getGuild(i.guildId,'ticket_reopen_title')||'🔓 التذكرة رجعت مفتوحة',(configuration.getGuild(i.guildId,'ticket_reopen_description')||'رقم التذكرة: **{number}**').replaceAll('{number}',formatTicketNumber(t.ticket_number)),C.ok)],content:null,components:[ticketButtons(false,i.guildId)]});
   await log(i.guild,'🔓 أعاد '+i.user+' فتح التذكرة 🎫・'+formatTicketNumber(t.ticket_number)+' | '+i.channel);
  }catch(error){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Ticket reopen failed:',error);if(!i.replied&&!i.deferred)await replyCard(i,'تعذر فتح التذكرة',error.message||'تأكد من صلاحيات البوت وحاول مرة ثانية.',C.bad).catch(()=>{});}
