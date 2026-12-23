@@ -180,7 +180,7 @@ async function closeTicket(i,messageId){
   const t=db.prepare('SELECT ticket_number FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
 
   await i.editReply({embeds:[makeCard('تم إغلاق التذكرة 🔒','**صاحب التذكرة:** <@'+(db.prepare('SELECT owner FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId)?.owner||i.user.id)+'>\n**أغلقها:** '+i.user.toString(),C.ok)],content:null,components:[]});
-  await log(i.guild,'🔒 تم إغلاق التذكرة **'+formatTicketNumber(t?.ticket_number)+'**\n**صاحب التذكرة:** <@'+(db.prepare('SELECT owner FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId)?.owner||i.user.id)+'>\n**بواسطة:** '+i.user.toString()+'\n**الروم:** '+i.channel+'\n**السبب:** '+result.closeReason);
+  await log(i.guild,'🔒 تم إغلاق التذكرة **'+formatTicketNumber(t?.ticket_number)+'**\n**صاحب التذكرة:** <@'+(db.prepare('SELECT owner FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId)?.owner||i.user.id)+'>\n**بواسطة:** '+i.user.toString()+'\n**الروم:** '+i.channel);
  }catch(error){
   console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Ticket close failed:',error);
   return replyCard(i,'تعذّر إغلاق التذكرة','ما قدرنا نقفل التذكرة. تأكد من صلاحيات البوت وحاول مرة ثانية.',C.bad);
