@@ -1327,5 +1327,108 @@ body{background-image:radial-gradient(ellipse at 80% -10%,rgba(111,65,213,.18),t
 input,textarea,select{background:#10101d!important;color:#f7f5ff!important;border-color:rgba(180,165,255,.2)!important}
 input:focus,textarea:focus,select:focus{border-color:#ad8aff!important;box-shadow:0 0 0 3px rgba(173,138,255,.12)!important}
 </style>
+
+<style id="qevora-harmonized-purple-theme">
+/* Unified Qevora palette: deep violet, balanced neutrals, restrained cool accents. */
+:root{
+ --q-bg:#090811;--q-panel:#141222;--q-panel-2:#19162b;--q-panel-3:#211b37;
+ --q-border:rgba(185,157,255,.16);--q-border-strong:rgba(185,157,255,.28);
+ --q-accent:#a98aff;--q-accent-bright:#c2aaff;--q-accent-deep:#7650d8;
+ --q-text:#f4f0ff;--q-muted:#a49bbd;--q-subtle:#79718f;
+ --q-cyan:#83d9dc;--q-green:#76d9ad;--q-red:#f08b9b;
+}
+html,body{background-color:var(--q-bg)!important;color:var(--q-text)!important}
+body{
+ background-image:
+ radial-gradient(ellipse at 78% -8%,rgba(133,91,224,.19),transparent 38%),
+ radial-gradient(ellipse at 4% 70%,rgba(84,116,168,.07),transparent 34%)!important;
+}
+.sidebar,.content>.panel,.login-card,.quick-launch,.command-hero,.stat,.metric{
+ background:linear-gradient(145deg,var(--q-panel-2),var(--q-panel))!important;
+ border-color:var(--q-border)!important;color:var(--q-text)!important;
+}
+.sidebar{box-shadow:0 22px 65px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.025)!important}
+.brand-mark,.login-logo{
+ background:linear-gradient(145deg,#c3adff 0%,#9873ed 48%,#6342bd 100%)!important;
+ box-shadow:0 9px 28px rgba(137,99,225,.28),inset 0 1px rgba(255,255,255,.3)!important;
+}
+.nav-label,.page-desc,.panel-sub,.stat small,.quick-launch-heading>small,
+.launch-copy small,.hint,.footer{color:var(--q-muted)!important}
+.nav a{color:#bdb4d3!important}
+.nav a:hover,.nav a.active{
+ color:#fff!important;background:linear-gradient(100deg,rgba(169,138,255,.19),rgba(169,138,255,.06))!important;
+ border-color:var(--q-border-strong)!important;
+}
+.nav a.active .nav-icon,.nav a:hover .nav-icon{color:var(--q-accent-bright)!important}
+.eyebrow,.quick-launch-heading span,.preview-label,.activity-head{color:var(--q-accent-bright)!important}
+.page-title{
+ background:linear-gradient(100deg,#fff 8%,#d9ccff 72%,#a98aff 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.command-hero{
+ background:radial-gradient(ellipse at 85% 10%,rgba(137,99,225,.17),transparent 45%),
+ linear-gradient(120deg,#1c1730,#151323 72%)!important;
+ border-color:var(--q-border-strong)!important;
+}
+.command-hero .hero-tag{background:rgba(169,138,255,.10)!important;border-color:var(--q-border)!important;color:#d9cbff!important}
+.command-hero h2,.hero h2{color:var(--q-text)!important}
+.command-hero h2 span,.hero-float b{color:var(--q-accent-bright)!important}
+.command-hero p,.hero p{color:#b8b0cb!important}
+.hero-orbit{border-color:rgba(185,157,255,.2)!important}
+.hero-core{background:#211b35!important;border-color:var(--q-border-strong)!important}
+.hero-float{background:#211b35!important;border-color:var(--q-border)!important;color:#c3bad7!important}
+.hero-action-primary,.btn{
+ background:linear-gradient(115deg,#b49aff,#8965e7 58%,#704dcc)!important;
+ color:#171224!important;border:1px solid rgba(218,204,255,.22)!important;
+ box-shadow:0 8px 23px rgba(119,82,202,.22),inset 0 1px rgba(255,255,255,.25)!important;
+}
+.hero-action-primary:hover,.btn:hover{filter:brightness(1.08)!important}
+.hero-action-secondary,.btn.secondary{
+ background:#211b35!important;color:#ded5f5!important;border:1px solid var(--q-border-strong)!important;box-shadow:none!important;
+}
+.stats .stat{background:linear-gradient(145deg,#1b1730,#131120)!important}
+.stat-icon,.panel-symbol,.launch-icon{
+ background:rgba(169,138,255,.12)!important;color:var(--q-accent-bright)!important;
+ border:1px solid rgba(185,157,255,.15)!important;
+}
+.stat:before{background:var(--q-accent)!important}
+.quick-launch{background:linear-gradient(145deg,#19152a,#131120)!important}
+.quick-launch-heading h2,.launch-copy strong{color:var(--q-text)!important}
+.launch-card{
+ background:#100e1b!important;border-color:var(--q-border)!important;color:var(--q-text)!important;
+}
+.launch-card:hover{border-color:var(--q-accent)!important;box-shadow:0 12px 26px rgba(0,0,0,.22)!important}
+.launch-icon{background:#28203f!important;color:var(--q-accent-bright)!important}
+.panel:before{background:linear-gradient(90deg,transparent,rgba(185,157,255,.4),transparent)!important}
+.panel:hover{border-color:var(--q-border-strong)!important}
+.panel-title h2,.panel h2{color:var(--q-text)!important}
+.count,.pill{background:#211b35!important;border-color:var(--q-border)!important;color:#d4cbea!important}
+input,textarea,select,.image-upload,.smart-select-trigger{
+ background:#0e0c18!important;color:var(--q-text)!important;border-color:var(--q-border-strong)!important;
+}
+input::placeholder,textarea::placeholder{color:var(--q-subtle)!important}
+input:focus,textarea:focus,select:focus{
+ border-color:var(--q-accent)!important;box-shadow:0 0 0 3px rgba(169,138,255,.13)!important;
+}
+option{background:#191529!important;color:var(--q-text)!important}
+label{color:#d5cde5!important}
+.status{color:var(--q-accent-bright)!important}
+.status.success{color:var(--q-green)!important}.status.error{color:var(--q-red)!important}
+.secure-dot,.pill-dot{background:var(--q-green)!important;box-shadow:0 0 10px rgba(118,217,173,.5)!important}
+.profile-card,.ticket-preview,.metric,.activity-row{
+ background:#171328!important;border-color:var(--q-border)!important;color:var(--q-text)!important;
+}
+.profile-card img{border-color:var(--q-accent)!important}
+.profile-meta span{background:rgba(169,138,255,.1)!important;border-color:var(--q-border)!important;color:#d5c5ff!important}
+.preview-accent{background:var(--q-accent)!important}
+.preview-button{background:var(--q-accent-deep)!important;color:#fff!important}
+.toast{background:#1b1630!important;border-color:var(--q-border-strong)!important;color:#eee7ff!important}
+.actions{border-top-color:var(--q-border)!important}
+::selection{background:rgba(169,138,255,.45)!important;color:#fff!important}
+::-webkit-scrollbar-track{background:#0b0913!important}
+::-webkit-scrollbar-thumb{background:#51416f!important}
+::-webkit-scrollbar-thumb:hover{background:#8064b5!important}
+</style>
+
 </body>
 </html>
