@@ -28,5 +28,6 @@ test('ticket creation acknowledges the interaction and releases its duplicate gu
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
   assert.match(source, /ticketCreationGate\.acquire\(i\.guildId,i\.user\.id\)/);
   assert.match(source, /await i\.deferReply\(\{flags:MessageFlags\.Ephemeral\}\)/);
+  assert.match(source, /try\\{\\s*await i\\.deferReply/);
   assert.match(source, /finally\s*\{\s*releaseTicketCreation\(\)/);
 });
