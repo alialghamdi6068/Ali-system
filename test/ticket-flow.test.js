@@ -90,3 +90,12 @@ test('ticket transcripts use readable author names instead of Discord ID mention
   assert.match(source, /message\.author\?\.username/);
   assert.doesNotMatch(source, /const author = message\.author\?\.id \? '<@'/);
 });
+
+
+test('ticket close uses the exact panel message that initiated the close interaction', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'src', 'ticket-admin.js'), 'utf8');
+  assert.match(source, /closeReason:cleanReason,panelMessageId:original\.id/);
+  assert.match(admin, /const panelMessageId = preferredMessageId \|\| ticket\.message_id/);
+  assert.match(admin, /updateTicketPanel\(channel, ticket, 'closed', closedBy, reason, panelMessageId\)/);
+});
