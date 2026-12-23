@@ -185,7 +185,7 @@ async function closeTicket(i,messageId,reason){
   const result=await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'close',closedBy:i.user.id,closeReason:cleanReason});
   const t=db.prepare('SELECT ticket_number FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
 
-  await i.editReply({content:'تم إغلاق التذكرة بنجاح.\\n**السبب:** '+result.closeReason,embeds:[],components:[]});
+  await i.editReply({content:'تم إغلاق التذكرة بنجاح 🔒\n**صاحب التذكرة:** <@'+(db.prepare('SELECT owner FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId)?.owner||i.user.id)+'>\n**بواسطة:** '+i.user.toString()+'\n**السبب:** '+result.closeReason,embeds:[],components:[]});
   await log(i.guild,'🔒 تم إغلاق التذكرة **'+formatTicketNumber(t?.ticket_number)+'**\n**صاحب التذكرة:** <@'+(db.prepare('SELECT owner FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId)?.owner||i.user.id)+'>\n**بواسطة:** '+i.user.toString()+'\n**الروم:** '+i.channel+'\n**السبب:** '+result.closeReason);
  }catch(error){
   console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Ticket close failed:',error);
