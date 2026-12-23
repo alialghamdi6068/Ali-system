@@ -35,9 +35,12 @@ async function fetchCompleteTranscript(channel, ticket) {
   return { history, transcript };
 }
 
-async function updateTicketPanel(channel, ticket, state, actorId, reason) {
-  let message = ticket.message_id
-    ? await channel.messages.fetch(ticket.message_id).catch(() => null)
+async function updateTicketPanel(channel, ticket, state, actorId, reason, preferredMessageId) {
+  // Prefer the exact panel that initiated the close/reopen interaction. Older DB rows
+  // may have a missing or stale message_id, so the caller's verified message wins.
+  const panelMessageId = preferredMessageId || ticket.message_id;
+  let message = panelMessageId
+    ? await channel.messages.fetch(panelMessageId).catch(() => null)
     : null;
   if (!message) {
     const recent = await channel.messages.fetch({ limit: 100 });
@@ -142,7 +145,7 @@ async function getOrRecoverTicket({ db, guild, channelId }) {
   return ticket;
 }
 
-async function manageTicket({ db, guild, channelId, action, logsChannelId, closedBy, closeReason, actorId }) {
+async function manageTicket({ db, guild, channelId, action, logsChannelId, closedBy, closeReason, actorId, panelMessageId }) {
   if (!db || !guild?.id || typeof channelId !== 'string' || !/^\d{17,20}$/.test(channelId)) {
     throw new Error('بيانات التذكرة غير صالحة.');
   }
@@ -167,7 +170,7 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
     if (!changed) throw new Error('التذكرة مقفلة من قبل أو تغيرت حالتها.');
     try {
       await channel.permissionOverwrites.edit(ticket.owner, { SendMessages: false });
-      await updateTicketPanel(channel, ticket, 'closed', closedBy, reason);
+      await updateTicketPanel(channel, ticket, 'closed', closedBy, reason, panelMessageId);
     } catch (error) {
       db.prepare("UPDATE tickets SET status='open',closed_by=NULL,close_reason=NULL WHERE channel=? AND guild=? AND status='closed' AND closed_by=?").run(channelId, guild.id, closedBy);
       await channel.permissionOverwrites.edit(ticket.owner, { SendMessages: true }).catch(() => {});
