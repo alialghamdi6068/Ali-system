@@ -99,3 +99,11 @@ test('ticket close uses the exact panel message that initiated the close interac
   assert.match(admin, /const panelMessageId = preferredMessageId \|\| ticket\.message_id/);
   assert.match(admin, /updateTicketPanel\(channel, ticket, 'closed', closedBy, reason, panelMessageId\)/);
 });
+
+
+test('ticket opening replies render Discord channel mentions instead of raw channel IDs', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.match(source, /تابع طلبك من هنا: <#'\+existingChannel\.id\+'>/);
+  assert.match(source, /روم التذكرة:\*\* <#'\+ch\.id\+'>/);
+  assert.doesNotMatch(source, /روم التذكرة:\*\* '\+ch\+'/);
+});
