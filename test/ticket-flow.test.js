@@ -45,3 +45,23 @@ test('ticket close, reopen and delete use the shared lifecycle service', () => {
   assert.match(source, /action:'reopen'/);
   assert.match(source, /action:'delete'/);
 });
+
+const { extractTicketOwnerId, inferTicketStatus } = require('../src/ticket-admin');
+
+test('ticket recovery finds owner mentions in message content and embed fields', () => {
+  assert.equal(extractTicketOwnerId([{ content: 'Owner: <@12345678901234567>' }]), '12345678901234567');
+  assert.equal(extractTicketOwnerId([{ embeds: [{ description: 'Ticket opened', fields: [{ name: 'Owner', value: '<@!12345678901234568>' }] }] }]), '12345678901234568');
+});
+
+test('ticket recovery derives state from panel controls and permission fallback', () => {
+  assert.equal(inferTicketStatus({ components: [{ components: [{ customId: 'ticket_reopen' }] }] }, null), 'closed');
+  assert.equal(inferTicketStatus({ components: [{ components: [{ customId: 'ticket_claim' }] }] }, null), 'open');
+  assert.equal(inferTicketStatus(null, { deny: { has: name => name === 'SendMessages' }, allow: { has: () => false } }), 'closed');
+  assert.equal(inferTicketStatus(null, { allow: { has: name => name === 'SendMessages' }, deny: { has: () => false } }), 'open');
+  assert.equal(inferTicketStatus(null, null), null);
+});
+
+test('ticket claiming is routed through the shared lifecycle service', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.match(source, /action:'claim',actorId:i\.user\.id/);
+});
