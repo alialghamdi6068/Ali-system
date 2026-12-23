@@ -166,8 +166,8 @@ async function createTicket(i){
  }
 }
 async function requestTicketClose(i){
- const t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId}).catch(error=>{console.error('[Qevora] Ticket record recovery failed:',error);return null;});
- if(!t||t.status!=='open')return replyCard(i,'التذكرة غير متاحة','ما قدرت أتحقق من سجل التذكرة. تأكد أن البوت يستخدم قاعدة بياناته الصحيحة وأن عنده صلاحية قراءة الروم.',C.bad);
+ let t;try{t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId});}catch(error){console.error('[Qevora] Ticket record recovery failed:',error);return replyCard(i,'تعذر التحقق من التذكرة',error.message||'تعذر قراءة سجل التذكرة. تحقق من صلاحيات البوت وقاعدة بياناته.',C.bad);}
+ if(t.status!=='open')return replyCard(i,'التذكرة غير مفتوحة','حالة التذكرة الحالية: **'+t.status+'**.',C.bad);
  if(t.owner!==i.user.id&&!await isTicketStaff(i))return replyCard(i,'ما عندك صلاحية','إغلاق التذكرة متاح لصاحبها أو لفريق الدعم.',C.bad);
  const row=new ActionRowBuilder().addComponents(
   new ButtonBuilder().setCustomId('ticket_close_confirm:'+i.message.id).setLabel('تأكيد القفل').setStyle(ButtonStyle.Danger),
@@ -193,8 +193,8 @@ async function closeTicket(i,messageId,reason){
  }
 }
 async function claimTicket(i){
- const t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId}).catch(error=>{console.error('[Qevora] Ticket record recovery failed:',error);return null;});
- if(!t||t.status!=='open')return replyCard(i,'التذكرة غير متاحة','ما قدرت أتحقق من سجل التذكرة. تأكد من إعدادات البوت وصلاحياته.',C.bad);
+ let t;try{t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId});}catch(error){console.error('[Qevora] Ticket record recovery failed:',error);return replyCard(i,'تعذر التحقق من التذكرة',error.message||'تعذر قراءة سجل التذكرة. تحقق من صلاحيات البوت وقاعدة بياناته.',C.bad);}
+ if(t.status!=='open')return replyCard(i,'التذكرة غير مفتوحة','حالة التذكرة الحالية: **'+t.status+'**.',C.bad);
  if(!await isTicketStaff(i))return replyCard(i,'استلام التذكرة لفريق الدعم','هذا الزر مخصص لأعضاء رتبة فريق الدعم المحددة في إعدادات التكتات.',C.bad);
  if(!get(i.guildId,'ticketstaff')&&!has(i,P.ManageChannels))return replyCard(i,'رتبة فريق الدعم غير محددة','الإدارة تحتاج تحدد رتبة فريق الدعم من أمر /config قبل استخدام زر الاستلام.',C.bad);
  try{
@@ -206,8 +206,8 @@ async function claimTicket(i){
  }catch(error){return replyCard(i,'تعذر استلام التذكرة',error.message||'تحقق من حالة التذكرة وحاول مرة ثانية.',C.bad);}
 }
 async function reopenTicket(i){
- const t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId}).catch(()=>null);
- if(!t||t.status!=='closed'||!await isTicketStaff(i))return replyCard(i,'ما تقدر تعيد فتح التذكرة','إعادة الفتح متاحة لفريق الدعم على التذاكر المقفلة فقط.',C.bad);
+ let t;try{t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId});}catch(error){console.error('[Qevora] Ticket record recovery failed:',error);return replyCard(i,'تعذر التحقق من التذكرة',error.message||'تعذر قراءة سجل التذكرة.',C.bad);}
+ if(t.status!=='closed'||!await isTicketStaff(i))return replyCard(i,'ما تقدر تعيد فتح التذكرة','إعادة الفتح متاحة لفريق الدعم على التذاكر المقفلة فقط.',C.bad);
  try{
    await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'reopen',actorId:i.user.id});
   await i.update({embeds:[makeCard(configuration.getGuild(i.guildId,'ticket_reopen_title')||'🔓 التذكرة رجعت مفتوحة',(configuration.getGuild(i.guildId,'ticket_reopen_description')||'رقم التذكرة: **{number}**').replaceAll('{number}',formatTicketNumber(t.ticket_number)),C.ok)],content:null,components:[ticketButtons(false,i.guildId)]});
@@ -215,8 +215,8 @@ async function reopenTicket(i){
  }catch(error){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Ticket reopen failed:',error);if(!i.replied&&!i.deferred)await replyCard(i,'تعذر فتح التذكرة',error.message||'تأكد من صلاحيات البوت وحاول مرة ثانية.',C.bad).catch(()=>{});}
 }
 async function deleteTicket(i){
- const t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId}).catch(()=>null);
- if(!t||t.status==='deleted'||!await isTicketStaff(i))return replyCard(i,'ما تقدر تحذف التذكرة','الحذف متاح لفريق الدعم فقط، وبعد إغلاق التذكرة وحفظ نسختها.',C.bad);
+ let t;try{t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId});}catch(error){console.error('[Qevora] Ticket record recovery failed:',error);return replyCard(i,'تعذر التحقق من التذكرة',error.message||'تعذر قراءة سجل التذكرة.',C.bad);}
+ if(t.status==='deleted'||!await isTicketStaff(i))return replyCard(i,'ما تقدر تحذف التذكرة','الحذف متاح لفريق الدعم فقط، وبعد إغلاق التذكرة وحفظ نسختها.',C.bad);
  await i.deferReply({flags:MessageFlags.Ephemeral});
  try{
   const result=await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'delete',logsChannelId:get(i.guildId,'logs')||''});
