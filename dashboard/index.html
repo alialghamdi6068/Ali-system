@@ -702,14 +702,38 @@ input[type=color]{padding:5px!important}
     <div class="login-logo"><img src="/brand.jpg" alt="" /></div><h2>Welcome to 𝗤𝗲𝘃𝗼𝗿𝗮</h2><p>Sign in with an authorized Discord account to manage the bot dashboard.</p><a class="btn" href="/auth/discord">Continue with Discord ↗</a>
   </section>
   <div id="app">
-    <section class="hero" id="overview">
-      <div class="hero-content"><span class="hero-tag"><span class="pill-dot"></span> PRIVATE ADMINISTRATION</span><h2>Everything under your control.</h2><p>Welcome to Qevora. Monitor the bot and open the tools available to your account.</p>
+    <section class="hero command-hero" id="overview">
+      <div class="hero-content">
+        <span class="hero-tag"><span class="pill-dot"></span> QEVORA CONTROL / PRIVATE WORKSPACE</span>
+        <h2>One workspace.<br><span>Every system in reach.</span></h2>
+        <p>Manage your bot, review community activity, and configure each server from one focused control center.</p>
+        <div class="hero-actions">
+          <a class="hero-action-primary" href="#bot" data-dashboard-link>Open bot settings <span>↗</span></a>
+          <a class="hero-action-secondary" href="#analytics" data-dashboard-link>View activity</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-core"><img src="/brand.jpg" alt=""><span>Q</span></div>
+        <div class="hero-float float-top"><i></i><span>CONTROL</span><strong>ACTIVE</strong></div>
+        <div class="hero-float float-bottom"><b>✦</b><span>All systems</span><strong>Connected</strong></div>
+        <div class="hero-cross cross-one"></div><div class="hero-cross cross-two"></div>
+      </div>
     </section>
     <div class="stats owner-only">
       <div class="stat"><div class="stat-icon">◉</div><div><strong id="guild-count">—</strong><small>Available Servers</small></div></div>
       <div class="stat"><div class="stat-icon">✦</div><div><strong id="member-count">—</strong><small>Members in Selected Server</small></div></div>
       <div class="stat"><div class="stat-icon">⌁</div><div><strong id="open-ticket-count">—</strong><small>Open Tickets</small></div></div>
     </div>
+    <section class="quick-launch owner-only" aria-label="Quick access">
+      <div class="quick-launch-heading"><div><span>WORKSPACE SHORTCUTS</span><h2>Jump back into work</h2></div><small>QUICK ACCESS</small></div>
+      <div class="quick-launch-grid">
+        <a class="launch-card launch-tickets" href="#tickets" data-dashboard-link><span class="launch-icon">▣</span><span class="launch-copy"><strong>Ticket system</strong><small>Review and manage support</small></span><span class="launch-arrow">↗</span></a>
+        <a class="launch-card launch-community" href="#suggestions-center" data-dashboard-link><span class="launch-icon">✦</span><span class="launch-copy"><strong>Community hub</strong><small>Suggestions and applications</small></span><span class="launch-arrow">↗</span></a>
+        <a class="launch-card launch-tools" href="#moderation" data-dashboard-link><span class="launch-icon">⌘</span><span class="launch-copy"><strong>Bot tools</strong><small>Moderation and messages</small></span><span class="launch-arrow">↗</span></a>
+        <a class="launch-card launch-insights" href="#history-backups" data-dashboard-link><span class="launch-icon">◷</span><span class="launch-copy"><strong>Activity & backups</strong><small>Audit history and snapshots</small></span><span class="launch-arrow">↗</span></a>
+      </div>
+    </section>
     <div class="content">
       <section class="panel reveal manager-access" id="manager-area" hidden>
 <div class="panel reveal manager-access" id="manager-bot-status"><div class="panel-head"><div class="panel-title"><div class="panel-symbol">●</div><div><h2>Bot Status</h2><div class="panel-sub">Live connection and presence</div></div></div><div class="pill"><span class="pill-dot" id="bot-status-dot"></span><span id="bot-status-label">Checking bot status…</span></div></div><div class="analytics-grid"><div class="metric"><span>Bot username</span><strong id="manager-bot-username">—</strong></div><div class="metric"><span>Gateway ping</span><strong id="manager-bot-ping">—</strong></div><div class="metric"><span>Presence</span><strong id="manager-bot-presence">—</strong></div></div></div>      <section class="panel reveal owner-only" id="dashboard-access" hidden>
@@ -1174,5 +1198,99 @@ updateModerationFields();
 boot();
 
 </script>
+
+<style id="qevora-structural-redesign">
+/* A genuinely rebuilt control-center composition: split hero, command shortcuts and editorial hierarchy. */
+.layout{grid-template-columns:252px minmax(0,1fr)!important;gap:30px!important;padding:28px 34px!important}
+.sidebar{height:calc(100vh - 56px)!important;top:28px!important;border-radius:18px!important;padding:24px 17px 17px!important}
+.brand{padding-bottom:34px!important}
+.nav{gap:6px!important}
+.nav-group{margin-bottom:19px!important}
+.nav-label{padding:9px 12px 9px!important}
+.nav a{min-height:45px!important;border-radius:11px!important}
+main{max-width:1180px!important;margin:0 auto!important}
+.topbar{margin-bottom:30px!important;padding:8px 0 20px!important}
+.topbar>div:first-child{position:relative;padding-left:17px}
+.topbar>div:first-child:before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:3px;border-radius:9px;background:var(--site-accent)}
+.top-actions{gap:11px!important}
+.command-hero{
+ min-height:270px!important;display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr)!important;
+ align-items:center!important;gap:20px!important;padding:35px 40px!important;position:relative!important;
+ overflow:hidden!important;border-radius:22px!important;background:#171b21!important;border:1px solid #252b33!important;
+}
+.command-hero:before{width:420px!important;height:420px!important;left:auto!important;right:-110px!important;top:-230px!important;
+ background:radial-gradient(circle,color-mix(in srgb,var(--site-accent) 24%,transparent),transparent 68%)!important;filter:blur(8px)!important}
+.command-hero .hero-content{max-width:590px!important}
+.command-hero .hero-tag{background:#ffffff0a!important;border:1px solid #ffffff20!important;color:#c7cbd0!important;letter-spacing:1.2px!important}
+.command-hero h2{font-size:clamp(29px,3.5vw,43px)!important;line-height:1.12!important;letter-spacing:-1.8px!important;margin:18px 0 12px!important}
+.command-hero h2 span{color:var(--site-accent)!important}
+.command-hero p{max-width:480px!important;color:#a4abb3!important;font-size:13px!important;line-height:1.9!important}
+.hero-actions{display:flex;align-items:center;gap:10px;margin-top:23px;flex-wrap:wrap}
+.hero-action-primary,.hero-action-secondary{display:inline-flex;align-items:center;gap:18px;min-height:43px;padding:0 15px;border-radius:10px;font-size:11px;font-weight:750;transition:transform .18s,background .18s}
+.hero-action-primary{background:var(--site-accent);color:#201a16}
+.hero-action-primary span{font-size:16px}
+.hero-action-secondary{border:1px solid #ffffff24;color:#e5e5e2;background:#ffffff08}
+.hero-action-primary:hover,.hero-action-secondary:hover{transform:translateY(-2px)}
+.hero-visual{height:205px;position:relative;display:grid;place-items:center;isolation:isolate}
+.hero-orbit{position:absolute;border:1px solid #ffffff17;border-radius:50%;transform:rotate(-24deg)}
+.orbit-one{width:220px;height:145px}
+.orbit-two{width:285px;height:190px;transform:rotate(35deg);border-color:color-mix(in srgb,var(--site-accent) 30%,transparent)}
+.hero-core{width:104px;height:104px;border-radius:30px;background:#242a32;border:1px solid #ffffff25;display:grid;place-items:center;box-shadow:0 22px 60px #0007;transform:rotate(-8deg);overflow:hidden;position:relative}
+.hero-core img{width:62px;height:62px;object-fit:contain;border-radius:15px}
+.hero-core span{position:absolute;right:10px;bottom:5px;font:700 10px Inter,sans-serif;color:var(--site-accent)}
+.hero-float{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #ffffff1c;border-radius:10px;background:#252a31;box-shadow:0 12px 28px #0005;font-size:9px;color:#b6bdc4}
+.hero-float strong{font-size:9px;color:#7cdbad;letter-spacing:.6px}
+.hero-float i{width:7px;height:7px;border-radius:50%;background:#70d6a1;box-shadow:0 0 10px #70d6a1}
+.float-top{top:15px;right:2px}
+.float-bottom{bottom:13px;left:0}
+.float-bottom b{font-size:16px;color:var(--site-accent)}
+.float-bottom strong{color:#e8e9e7}
+.hero-cross{position:absolute;width:9px;height:9px;border:1px solid var(--site-accent);transform:rotate(45deg);opacity:.7}
+.cross-one{top:30px;left:27px}.cross-two{bottom:27px;right:25px;width:6px;height:6px}
+.stats{gap:15px!important;margin:18px 0 26px!important}
+.stat{min-height:98px!important;border-radius:15px!important;padding:18px 19px!important;position:relative!important}
+.stat:before{content:"";position:absolute;left:0;top:17px;bottom:17px;width:3px;border-radius:5px;background:var(--site-accent);opacity:.8}
+.stat-icon{width:43px!important;height:43px!important;border-radius:13px!important}
+.stat strong{font-size:20px!important}
+.quick-launch{margin:0 0 28px;padding:22px 23px 24px;border:1px solid var(--line);border-radius:17px;background:#fffefa}
+.quick-launch-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
+.quick-launch-heading span{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#a65e37}
+.quick-launch-heading h2{font-size:19px;letter-spacing:-.5px;margin:5px 0 0;color:#20242b}
+.quick-launch-heading>small{font-size:9px;letter-spacing:1px;color:#8a8d8e}
+.quick-launch-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.launch-card{min-width:0;min-height:112px;padding:14px 13px;border:1px solid #e8e5de;border-radius:12px;background:#f8f7f2;display:flex;flex-direction:column;align-items:flex-start;gap:10px;position:relative;transition:transform .18s,border-color .18s,box-shadow .18s}
+.launch-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--site-accent) 55%,#e8e5de);box-shadow:0 12px 24px #1b20250d}
+.launch-icon{width:31px;height:31px;border-radius:9px;background:#252a31;color:var(--site-accent);display:grid;place-items:center;font-size:15px}
+.launch-copy{display:grid;gap:4px;min-width:0}
+.launch-copy strong{font-size:11px;color:#252a30}
+.launch-copy small{font-size:9px;color:#858a8e;white-space:normal;line-height:1.5}
+.launch-arrow{position:absolute;right:12px;top:14px;color:#a3a5a5;font-size:13px}
+.content{gap:19px!important}
+.content>.panel{border-radius:16px!important;padding:24px!important}
+@media(max-width:1120px){.quick-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.command-hero{grid-template-columns:minmax(0,1fr) 260px!important;padding:29px!important}}
+@media(max-width:760px){
+ .layout{padding:12px!important;gap:12px!important}
+ .sidebar{height:auto!important;top:8px!important;padding:12px!important;border-radius:14px!important}
+ .brand{padding-bottom:12px!important}
+ .nav-group{margin:0 8px 0 0!important;flex:0 0 auto!important}
+ .nav{display:flex!important;overflow-x:auto!important;gap:3px!important}
+ .nav-label{display:none!important}
+ .nav a{min-height:39px!important;padding:8px 10px!important}
+ main{padding:0!important}
+ .topbar{margin:0 0 16px!important;padding:5px 2px 13px!important}
+ .command-hero{grid-template-columns:1fr!important;min-height:0!important;padding:23px!important;gap:0!important}
+ .command-hero h2{font-size:30px!important}
+ .hero-visual{height:155px!important;margin-top:9px}
+ .hero-orbit.orbit-one{width:185px;height:120px}.hero-orbit.orbit-two{width:235px;height:155px}
+ .hero-core{width:80px;height:80px;border-radius:23px}.hero-core img{width:48px;height:48px}
+ .float-top{right:calc(50% - 130px);top:4px}.float-bottom{left:calc(50% - 130px);bottom:0}
+ .stats{margin:13px 0 17px!important}
+ .quick-launch{padding:17px!important;margin-bottom:19px}
+ .quick-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick-launch-heading h2{font-size:17px}
+ .content>.panel{padding:16px!important}
+}
+@media(max-width:420px){.quick-launch-grid{grid-template-columns:1fr 1fr}.launch-card{min-height:105px;padding:11px}.quick-launch-heading>small{display:none}.command-hero h2{font-size:27px!important}}
+</style>
 </body>
 </html>
