@@ -65,3 +65,15 @@ test('ticket claiming is routed through the shared lifecycle service', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
   assert.match(source, /action:'claim',actorId:i\.user\.id/);
 });
+
+test('ticket recovery prioritizes the ticket panel owner over later chat mentions', () => {
+  const { extractTicketOwnerId } = require('../src/ticket-admin');
+  const panel = { id: 'panel', embeds: [{ description: 'مرحبًا <@12345678901234567>' }] };
+  const later = { id: 'later', content: 'تم تحويل الموضوع إلى <@12345678901234568>' };
+  assert.equal(extractTicketOwnerId([panel, later]), '12345678901234567');
+});
+test('ticket handlers surface the actual recovery failure instead of a generic unregistered message', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.match(source, /تعذر التحقق من التذكرة',error\.message/);
+  assert.doesNotMatch(source, /ما قدرت أتحقق من سجل التذكرة/);
+});
