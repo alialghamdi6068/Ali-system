@@ -70,7 +70,7 @@ async function updateTicketPanel(channel, ticket, state, actorId, reason) {
   await message.edit({ embeds: [embed], components: [row] });
 }
 
-async function manageTicket({ db, guild, channelId, action, logsChannelId, closedBy, closeReason }) {
+async function manageTicket({ db, guild, channelId, action, logsChannelId, closedBy, closeReason, actorId }) {
   if (!db || !guild?.id || typeof channelId !== 'string' || !/^\d{17,20}$/.test(channelId)) {
     throw new Error('بيانات التذكرة غير صالحة.');
   }
@@ -100,7 +100,7 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
     if (!changed) throw new Error('التذكرة مو مقفلة أو تغيرت حالتها.');
     try {
       await channel.permissionOverwrites.edit(ticket.owner, { ViewChannel: true, SendMessages: true, ReadMessageHistory: true });
-      await updateTicketPanel(channel, ticket, 'open', closedBy || '0');
+      await updateTicketPanel(channel, ticket, 'open', actorId || closedBy || 'system');
     } catch (error) {
       db.prepare("UPDATE tickets SET status='closed' WHERE channel=? AND guild=? AND status='open'").run(channelId, guild.id);
       await channel.permissionOverwrites.edit(ticket.owner, { SendMessages: false }).catch(() => {});
