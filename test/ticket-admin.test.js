@@ -10,7 +10,7 @@ function fixture(status = 'open', overrides = {}) {
   db.exec("CREATE TABLE tickets(channel TEXT PRIMARY KEY,guild TEXT NOT NULL,owner TEXT NOT NULL,status TEXT NOT NULL,created_at INTEGER NOT NULL,ticket_number INTEGER,message_id TEXT,closed_by TEXT,close_reason TEXT);");
   db.prepare('INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number,message_id) VALUES(?,?,?,?,?,?,?)').run('11111111111111111','22222222222222222','33333333333333333',status,1,7,'66666666666666666');
   const calls = [];
-  const message = {id:'66666666666666666',channelId:'11111111111111111',embeds:[new EmbedBuilder().setTitle('Original ticket').setDescription('Ticket is open.')],edit:async payload=>{calls.push(['panel',payload]);message.lastEdit=payload;return message;}};
+  const message = {id:'66666666666666666',channelId:'11111111111111111',embeds:[new EmbedBuilder().setTitle('Original ticket').setDescription('Ticket is open.')],edit:async payload=>{calls.push(['panel',payload]);if(overrides.panelError)throw new Error('panel update failed');message.lastEdit=payload;return message;}};
   const channel = {
     id: '11111111111111111', guildId: '22222222222222222', name: 'ticket-7', isTextBased: () => true,
     permissionOverwrites: { edit: async (user, permissions) => { calls.push(['permissions', user, permissions]); if (overrides.permissionError) throw new Error('permission failed'); } },
@@ -93,5 +93,31 @@ test('ticket admin never deletes a channel when transcript delivery fails', asyn
     await assert.rejects(manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'delete', logsChannelId:'44444444444444444' }), /transcript delivery failed/);
     assert.equal(f.calls.some(call=>call[0]==='delete'),false);
     assert.equal(f.db.prepare('SELECT status FROM tickets WHERE channel=?').get(f.channel.id).status,'closed');
+  } finally { f.db.close(); }
+});
+
+test('ticket admin rolls back close when the ticket panel cannot be updated', async () => {
+  const f = fixture('open',{panelError:true});
+  try {
+    await assert.rejects(manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'close', closedBy:'55555555555555555', closeReason:'تم حل مشكلة العضو بنجاح' }), /panel update failed/);
+    assert.equal(f.db.prepare('SELECT status FROM tickets WHERE channel=?').get(f.channel.id).status,'open');
+    assert.ok(f.calls.some(call=>call[0]==='permissions'&&call[2].SendMessages===true));
+  } finally { f.db.close(); }
+});
+
+test('ticket admin refuses to delete an open ticket', async () => {
+  const f = fixture('open');
+  try {
+    await assert.rejects(manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'delete', logsChannelId:'44444444444444444' }), /اقفل التذكرة أول/);
+    assert.equal(f.calls.length,0);
+    assert.equal(f.db.prepare('SELECT status FROM tickets WHERE channel=?').get(f.channel.id).status,'open');
+  } finally { f.db.close(); }
+});
+
+test('ticket admin refuses to store a transcript in the ticket channel itself', async () => {
+  const f = fixture('closed');
+  try {
+    await assert.rejects(manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'delete', logsChannelId:f.channel.id }), /روم سجلات مختلف/);
+    assert.equal(f.calls.length,0);
   } finally { f.db.close(); }
 });
