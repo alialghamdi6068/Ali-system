@@ -15,13 +15,14 @@ test('ticket creation gate rejects a concurrent duplicate and releases cleanly',
   assert.equal(typeof gate.acquire('guild-1', 'user-1'), 'function');
 });
 
-test('ticket controls include staff claim and require a close reason modal', () => {
+test('ticket controls include staff claim and close directly without a reason modal', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
   const admin = fs.readFileSync(path.join(__dirname, '..', 'src', 'ticket-admin.js'), 'utf8');
   assert.match(source, /setCustomId\('ticket_claim'\)/);
-  assert.match(source, /ticket_close_reason/);
-  assert.match(source, /setRequired\(true\).*setMinLength\(10\)/);
-  assert.match(admin, /close_reason/);
+  assert.doesNotMatch(source, /ticket_close_reason/);
+  assert.doesNotMatch(source, /ticket_close_confirm/);
+  assert.match(source, /return closeTicket\(i,i\.message\.id\)/);
+  assert.match(admin, /close_reason=NULL/);
   assert.match(source, /assigned_to/);
 });
 
@@ -106,4 +107,10 @@ test('ticket opening replies render Discord channel mentions instead of raw chan
   assert.match(source, /تابع طلبك من هنا: <#'\+existingChannel\.id\+'>/);
   assert.match(source, /روم التذكرة:\*\* <#'\+ch\.id\+'>/);
   assert.doesNotMatch(source, /روم التذكرة:\*\* '\+ch\+'/);
+});
+
+test('claiming a ticket sends a public confirmation mentioning the staff member', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.match(source, /تم استلام التذكرة بواسطة '\+i\.user\.toString\(\)/);
+  assert.match(source, /allowedMentions:\{users:\[i\.user\.id\]\}/);
 });
