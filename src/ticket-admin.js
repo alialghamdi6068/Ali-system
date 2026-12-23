@@ -92,7 +92,7 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
     const changed = db.prepare("UPDATE tickets SET status='deleted' WHERE channel=? AND guild=? AND status=?").run(channelId, guild.id, previousStatus).changes;
     if (!changed) throw new Error('تغيرت حالة التذكرة أثناء الحذف؛ أعد المحاولة.');
     try {
-      await channel.delete('Ticket deleted from Qevora after transcript delivery');
+      await channel.delete('Ticket deleted from 𝗤𝗲𝘃𝗼𝗿𝗮 after transcript delivery');
     } catch (error) {
       db.prepare("UPDATE tickets SET status=? WHERE channel=? AND guild=? AND status='deleted'").run(previousStatus, channelId, guild.id);
       throw error;
