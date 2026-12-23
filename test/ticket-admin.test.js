@@ -7,7 +7,7 @@ const { EmbedBuilder } = require('discord.js');
 
 function fixture(status = 'open', overrides = {}) {
   const db = new Database(':memory:');
-  db.exec("CREATE TABLE tickets(channel TEXT PRIMARY KEY,guild TEXT NOT NULL,owner TEXT NOT NULL,status TEXT NOT NULL,created_at INTEGER NOT NULL,ticket_number INTEGER,message_id TEXT,closed_by TEXT,close_reason TEXT);");
+  db.exec("CREATE TABLE tickets(channel TEXT PRIMARY KEY,guild TEXT NOT NULL,owner TEXT NOT NULL,status TEXT NOT NULL,created_at INTEGER NOT NULL,ticket_number INTEGER,message_id TEXT,assigned_to TEXT,closed_by TEXT,close_reason TEXT);");
   db.prepare('INSERT INTO tickets(channel,guild,owner,status,created_at,ticket_number,message_id) VALUES(?,?,?,?,?,?,?)').run('11111111111111111','22222222222222222','33333333333333333',status,1,7,'66666666666666666');
   const calls = [];
   const message = {id:'66666666666666666',channelId:'11111111111111111',embeds:[new EmbedBuilder().setTitle('Original ticket').setDescription('Ticket is open.')],edit:async payload=>{calls.push(['panel',payload]);if(overrides.panelError)throw new Error('panel update failed');message.lastEdit=payload;return message;}};
@@ -119,5 +119,20 @@ test('ticket admin refuses to store a transcript in the ticket channel itself', 
   try {
     await assert.rejects(manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'delete', logsChannelId:f.channel.id }), /روم سجلات مختلف/);
     assert.equal(f.calls.length,0);
+  } finally { f.db.close(); }
+});
+
+test('ticket admin lets one staff member claim an open ticket and prevents another claim', async () => {
+  const f = fixture();
+  try {
+    const first = await manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'claim', actorId:'55555555555555555' });
+    assert.equal(first.assignedTo,'55555555555555555');
+    assert.equal(first.alreadyClaimed,false);
+    const stored = f.db.prepare('SELECT assigned_to FROM tickets WHERE channel=?').get(f.channel.id);
+    assert.equal(stored.assigned_to,'55555555555555555');
+    await assert.rejects(
+      manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'claim', actorId:'77777777777777777' }),
+      /مستلمة بالفعل/
+    );
   } finally { f.db.close(); }
 });
