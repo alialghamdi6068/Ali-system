@@ -17,10 +17,11 @@ test('ticket creation gate rejects a concurrent duplicate and releases cleanly',
 
 test('ticket controls include staff claim and require a close reason modal', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'src', 'ticket-admin.js'), 'utf8');
   assert.match(source, /setCustomId\('ticket_claim'\)/);
   assert.match(source, /ticket_close_reason/);
   assert.match(source, /setRequired\(true\).*setMinLength\(10\)/);
-  assert.match(source, /close_reason/);
+  assert.match(admin, /close_reason/);
   assert.match(source, /assigned_to/);
 });
 
@@ -30,4 +31,17 @@ test('ticket creation acknowledges the interaction and releases its duplicate gu
   assert.match(source, /await i\.deferReply\(\{flags:MessageFlags\.Ephemeral\}\)/);
   assert.match(source, /try\{\s*await i\.deferReply/);
   assert.match(source, /finally\s*\{\s*releaseTicketCreation\(\)/);
+});
+
+test('ticket creation repairs stale open records without deleting ticket history', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.match(source, /existingChannel=await i\.guild\.channels\.fetch\(old\.channel\)/);
+  assert.match(source, /UPDATE tickets SET status='deleted' WHERE channel=\? AND guild=\? AND status='open'/);
+});
+
+test('ticket close, reopen and delete use the shared lifecycle service', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+  assert.match(source, /manageTicket\(\{db,guild:i\.guild,channelId:i\.channelId,action:'close'/);
+  assert.match(source, /action:'reopen'/);
+  assert.match(source, /action:'delete'/);
 });
