@@ -98,6 +98,16 @@ async function getOrRecoverTicket({ db, guild, channelId }) {
   }
   if (!ownerId) throw new Error('الروم موجود لكن ما قدرت أحدد صاحبه بأمان؛ ما عدّلت قاعدة البيانات.');
 
+  const panelButtons = panel?.components?.flatMap(row => row.components || []).map(component => component.customId) || [];
+  let recoveredStatus = panelButtons.some(id => ['ticket_reopen', 'ticket_delete'].includes(id)) ? 'closed'
+    : panelButtons.some(id => ['ticket_claim', 'ticket_close'].includes(id)) ? 'open'
+    : null;
+  if (!recoveredStatus) {
+    const ownerOverwrite = channel.permissionOverwrites?.cache?.get(ownerId);
+    if (ownerOverwrite?.deny?.has?.('SendMessages')) recoveredStatus = 'closed';
+    else if (ownerOverwrite?.allow?.has?.('SendMessages')) recoveredStatus = 'open';
+  }
+  if (!recoveredStatus) throw new Error('قدرت أحدد صاحب التذكرة لكن ما قدرت أحدد إذا كانت مفتوحة أو مقفلة؛ ما عدّلت قاعدة البيانات.');
   const numberMatch = String(channel.topic || channel.name || '').match(/(?:#|・|ticket-)?(\d{1,9})\s*$/i);
   const number = numberMatch ? Number(numberMatch[1]) : null;
   const createdAt = Number(channel.createdTimestamp) || Date.now();
