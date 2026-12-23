@@ -118,7 +118,9 @@ async function getOrRecoverTicket({ db, guild, channelId }) {
       ['ticket_claim', 'ticket_close', 'ticket_reopen', 'ticket_delete'].includes(component.customId)
     ))
   ) || null;
-  let ownerId = extractTicketOwnerId(messageList);
+  // The ticket panel is authoritative; later chat messages can mention other users.
+  const ownerMessages = panel ? [panel, ...messageList.filter(message => message.id !== panel.id)] : messageList;
+  let ownerId = extractTicketOwnerId(ownerMessages);
   if (!ownerId) {
     const overwrites = [...(channel.permissionOverwrites?.cache?.values?.() || [])];
     const memberOverwrites = overwrites.filter(overwrite =>
