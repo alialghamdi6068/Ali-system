@@ -110,6 +110,8 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
   }
 
   if (action === 'delete') {
+    if (ticket.status !== 'closed') throw new Error('اقفل التذكرة أول قبل حذفها وحفظ نسختها.');
+    if (logsChannelId === channelId) throw new Error('اختر روم سجلات مختلف عن روم التذكرة.');
     if (typeof logsChannelId !== 'string' || !/^\d{17,20}$/.test(logsChannelId)) {
       throw new Error('حدد روم السجلات أول عشان نحفظ نسخة التذكرة.');
     }
