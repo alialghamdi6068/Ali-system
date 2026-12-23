@@ -1,6 +1,6 @@
 'use strict';
 
-const { AttachmentBuilder } = require('discord.js');
+const { AttachmentBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 function requireCloseReason(reason) {
   const value = String(reason || '').trim();
@@ -35,6 +35,41 @@ async function fetchCompleteTranscript(channel, ticket) {
   return { history, transcript };
 }
 
+async function updateTicketPanel(channel, ticket, state, actorId, reason) {
+  let message = ticket.message_id
+    ? await channel.messages.fetch(ticket.message_id).catch(() => null)
+    : null;
+  if (!message) {
+    const recent = await channel.messages.fetch({ limit: 100 });
+    message = [...recent.values()].find(candidate =>
+      candidate.components?.some(row => row.components?.some(component =>
+        ['ticket_claim', 'ticket_close', 'ticket_reopen', 'ticket_delete'].includes(component.customId)
+      ))
+    ) || null;
+  }
+  if (!message) throw new Error('ما لقينا رسالة لوحة التذكرة؛ لم نكمل تغيير الحالة.');
+  const embed = message.embeds?.[0]
+    ? EmbedBuilder.from(message.embeds[0])
+    : new EmbedBuilder().setColor(0x5865F2);
+  let row;
+  if (state === 'closed') {
+    embed.setTitle('تم إغلاق التذكرة 🔒')
+      .setDescription('**سبب الإغلاق:** ' + reason + '\n**بواسطة:** <@' + actorId + '>');
+    row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('ticket_reopen').setLabel('إعادة فتح').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId('ticket_delete').setLabel('حذف التذكرة').setStyle(ButtonStyle.Danger)
+    );
+  } else {
+    embed.setTitle('🔓 التذكرة رجعت مفتوحة')
+      .setDescription('تمت إعادة فتح التذكرة بواسطة <@' + actorId + '>. يمكن متابعة المحادثة الآن.');
+    row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('ticket_claim').setLabel('استلام التذكرة').setEmoji('🙋').setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId('ticket_close').setLabel('إغلاق التذكرة').setStyle(ButtonStyle.Danger)
+    );
+  }
+  await message.edit({ embeds: [embed], components: [row] });
+}
+
 async function manageTicket({ db, guild, channelId, action, logsChannelId, closedBy, closeReason }) {
   if (!db || !guild?.id || typeof channelId !== 'string' || !/^\d{17,20}$/.test(channelId)) {
     throw new Error('بيانات التذكرة غير صالحة.');
@@ -51,8 +86,10 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
     if (!changed) throw new Error('التذكرة مقفلة من قبل أو تغيرت حالتها.');
     try {
       await channel.permissionOverwrites.edit(ticket.owner, { SendMessages: false });
+      await updateTicketPanel(channel, ticket, 'closed', closedBy, reason);
     } catch (error) {
       db.prepare("UPDATE tickets SET status='open',closed_by=NULL,close_reason=NULL WHERE channel=? AND guild=? AND status='closed' AND closed_by=?").run(channelId, guild.id, closedBy);
+      await channel.permissionOverwrites.edit(ticket.owner, { SendMessages: true }).catch(() => {});
       throw error;
     }
     return { channelId, status: 'closed', closedBy, closeReason: reason };
@@ -63,8 +100,10 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
     if (!changed) throw new Error('التذكرة مو مقفلة أو تغيرت حالتها.');
     try {
       await channel.permissionOverwrites.edit(ticket.owner, { ViewChannel: true, SendMessages: true, ReadMessageHistory: true });
+      await updateTicketPanel(channel, ticket, 'open', closedBy || '0');
     } catch (error) {
       db.prepare("UPDATE tickets SET status='closed' WHERE channel=? AND guild=? AND status='open'").run(channelId, guild.id);
+      await channel.permissionOverwrites.edit(ticket.owner, { SendMessages: false }).catch(() => {});
       throw error;
     }
     return { channelId, status: 'open' };
