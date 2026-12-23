@@ -25,7 +25,7 @@ async function fetchCompleteTranscript(channel, ticket) {
   const transcript = history
     .sort((a, b) => a.createdTimestamp - b.createdTimestamp)
     .map(message => {
-      const author = message.author?.tag || message.author?.id || 'Unknown';
+      const author = message.author?.id ? '<@' + message.author.id + '>' : 'Unknown';
       const attachments = message.attachments?.size
         ? ' | مرفقات: ' + [...message.attachments.values()].map(file => file.url).join(' , ')
         : '';
@@ -101,8 +101,8 @@ async function getOrRecoverTicket({ db, guild, channelId }) {
   const numberMatch = String(channel.topic || channel.name || '').match(/(?:#|・|ticket-)?(\d{1,9})\s*$/i);
   const number = numberMatch ? Number(numberMatch[1]) : null;
   const createdAt = Number(channel.createdTimestamp) || Date.now();
-  db.prepare("INSERT OR IGNORE INTO tickets(channel,guild,owner,status,created_at,ticket_number,message_id) VALUES(?,?,?,'open',?,?,?)")
-    .run(channelId, guild.id, ownerId, createdAt, number, panel?.id || null);
+  db.prepare("INSERT OR IGNORE INTO tickets(channel,guild,owner,status,created_at,ticket_number,message_id) VALUES(?,?,?,?,?,?,?)")
+    .run(channelId, guild.id, ownerId, recoveredStatus, createdAt, number, panel?.id || null);
   ticket = db.prepare('SELECT * FROM tickets WHERE channel=? AND guild=?').get(channelId, guild.id);
   if (!ticket) throw new Error('تعذر استعادة سجل التذكرة. تأكد من أن قاعدة البيانات المستخدمة هي قاعدة البوت الحالية.');
   return ticket;
