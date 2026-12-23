@@ -490,7 +490,6 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       return send(res,200,fs.readFileSync(file,'utf8'),'text/html; charset=utf-8');
     }
     if(req.method==='GET' && url.pathname==='/') {
-      if(authenticated){res.writeHead(302,{location:'/dashboard','cache-control':'no-store'});return res.end();}
       const file=path.join(publicDir,'home.html');
       if(!fs.existsSync(file))return send(res,500,{error:'Homepage UI missing.'});
       return send(res,200,fs.readFileSync(file,'utf8'),'text/html; charset=utf-8');
