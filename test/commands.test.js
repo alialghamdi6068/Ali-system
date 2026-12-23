@@ -56,3 +56,10 @@ test('/announce allows mentions and checks the bot mention permission', () => {
   assert.match(source, /P\.MentionEveryone/);
   assert.doesNotMatch(source, /channel\.send\(\{content:message,allowedMentions:\{parse:\[\]\}\}\)/);
 });
+
+test('reroll accepts a Discord message link instead of asking users to copy an ID', () => {
+  const reroll = commands.find(command => command.name === 'reroll');
+  assert.ok(reroll);
+  assert.equal(reroll.options[0].name, 'message');
+  assert.match(reroll.options[0].description, /رابط رسالة السحب/);
+});
