@@ -58,7 +58,7 @@ const pendingDmJobs=new Map();
 const ticketCreationGate=createTicketCreationGate();
 const has=(i,p)=>i.memberPermissions?.has(p);
 const isStaff=i=>{const role=get(i.guildId,'ticketstaff');return has(i,P.ManageChannels)||!!(role&&(i.member?.roles?.cache?.has(role)||i.member?.roles?.includes?.(role)));};
-async function isTicketStaff(i){if(has(i,P.ManageChannels))return true;const roleId=get(i.guildId,'ticketstaff');if(!roleId)return false;const member=await i.guild.members.fetch(i.user.id).catch(()=>null);return !!member?.roles?.cache?.has(roleId);}
+async function isTicketStaff(i){if(has(i,P.ManageChannels))return true;const roleId=get(i.guildId,'ticketstaff');if(!roleId)return false;const member=await i.guild.members.fetch(i.user.id).catch(()=>null);if(member?.roles?.cache?.has(roleId))return true;const roles=i.member?.roles;return Array.isArray(roles)&&roles.includes(roleId);}
 function makeCard(title,description,color=C.main){return new EmbedBuilder().setColor(color).setTitle(String(title).slice(0,256)).setDescription(String(description||'').slice(0,4000)).setFooter({text:'𝗤𝗲𝘃𝗼𝗿𝗮'}).setTimestamp();}
 async function replyCard(i,title,description,color=C.main,ephemeral=true){const payload={embeds:[makeCard(title,description,color)],...(ephemeral?ep:{})};if(i.deferred)return i.editReply(payload);if(i.replied)return i.followUp(payload);return i.reply(payload);}
 async function log(guild,message,embed){
@@ -196,13 +196,14 @@ async function claimTicket(i){
  const t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId}).catch(error=>{console.error('[Qevora] Ticket record recovery failed:',error);return null;});
  if(!t||t.status!=='open')return replyCard(i,'التذكرة غير متاحة','ما قدرت أتحقق من سجل التذكرة. تأكد من إعدادات البوت وصلاحياته.',C.bad);
  if(!await isTicketStaff(i))return replyCard(i,'استلام التذكرة لفريق الدعم','هذا الزر مخصص لأعضاء رتبة فريق الدعم المحددة في إعدادات التكتات.',C.bad);
- const changed=db.prepare("UPDATE tickets SET assigned_to=? WHERE channel=? AND guild=? AND status='open' AND (assigned_to IS NULL OR assigned_to=?)").run(i.user.id,i.channelId,i.guildId,i.user.id).changes;
- const current=db.prepare('SELECT assigned_to FROM tickets WHERE channel=? AND guild=?').get(i.channelId,i.guildId);
- if(!changed&&current?.assigned_to!==i.user.id)return replyCard(i,'التذكرة مستلمة بالفعل','استلم هذه التذكرة عضو آخر من فريق الدعم.',C.gold);
- const embed=i.message.embeds[0]?EmbedBuilder.from(i.message.embeds[0]):makeCard('تذكرة دعم','تم استلام التذكرة من فريق الدعم.');
- embed.setFooter({text:'تم استلام التذكرة من فريق الدعم'}).setDescription('**صاحب التذكرة:** <@'+t.owner+'>\n**استلمها:** '+i.user.toString());
- await i.update({embeds:[embed],components:[ticketButtons(false,i.guildId)]});
- await log(i.guild,'🙋 تم استلام التذكرة **'+formatTicketNumber(t.ticket_number)+'**\n**الموظف:** '+i.user.toString()+'\n**صاحب التذكرة:** <@'+t.owner+'>\n**الروم:** '+i.channel);
+ if(!get(i.guildId,'ticketstaff')&&!has(i,P.ManageChannels))return replyCard(i,'رتبة فريق الدعم غير محددة','الإدارة تحتاج تحدد رتبة فريق الدعم من أمر /config قبل استخدام زر الاستلام.',C.bad);
+ try{
+  const result=await manageTicket({db,guild:i.guild,channelId:i.channelId,action:'claim',actorId:i.user.id});
+  const embed=i.message.embeds[0]?EmbedBuilder.from(i.message.embeds[0]):makeCard('تذكرة دعم','تم استلام التذكرة من فريق الدعم.');
+  embed.setFooter({text:'تم استلام التذكرة من فريق الدعم'}).setDescription('**صاحب التذكرة:** <@'+t.owner+'>\n**استلمها:** '+i.user.toString());
+  await i.update({embeds:[embed],components:[ticketButtons(false,i.guildId)]});
+  if(!result.alreadyClaimed)await log(i.guild,'🙋 تم استلام التذكرة **'+formatTicketNumber(t.ticket_number)+'**\n**الموظف:** '+i.user.toString()+'\n**صاحب التذكرة:** <@'+t.owner+'>\n**الروم:** '+i.channel);
+ }catch(error){return replyCard(i,'تعذر استلام التذكرة',error.message||'تحقق من حالة التذكرة وحاول مرة ثانية.',C.bad);}
 }
 async function reopenTicket(i){
  const t=await getOrRecoverTicket({db,guild:i.guild,channelId:i.channelId}).catch(()=>null);
