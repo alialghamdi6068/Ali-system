@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090914">
 <link rel="icon" type="image/svg+xml" href="/brand.jpg">
-<title>𝗤𝗲𝘃𝗼𝗿𝗮 — Control Center</title>
+<title>Qevora — Control Center</title>
 
 
 
@@ -16,40 +16,39 @@
 
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
   color-scheme: dark;
-  --q-bg: #0b0a10;
-  --q-panel: #13111b;
-  --q-panel-raised: #191624;
-  --q-panel-soft: #100f17;
-  --q-line: rgba(190, 169, 255, .13);
-  --q-line-strong: rgba(190, 169, 255, .24);
-  --q-text: #f5f1fc;
-  --q-muted: #938ba4;
-  --q-accent: #b69aff;
-  --q-accent-strong: #9874e9;
-  --q-cyan: #7bded7;
-  --q-green: #78dfb2;
-  --q-red: #ff879c;
-  --q-radius: 18px;
-  --q-shadow: 0 22px 60px rgba(0, 0, 0, .28);
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --bg: #09090f;
+  --surface: #11111a;
+  --surface-2: #171722;
+  --surface-3: #20202d;
+  --line: rgba(205, 193, 235, .11);
+  --line-strong: rgba(205, 193, 235, .2);
+  --text: #f2f0f7;
+  --muted: #918da0;
+  --purple: #b69aff;
+  --purple-strong: #9570e8;
+  --mint: #83dfc2;
+  --red: #ff8297;
+  --radius: 17px;
+  --shadow: 0 24px 70px rgba(0, 0, 0, .32);
+  font-family: 'DM Sans', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 28px; }
+html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 125px; }
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  color: var(--q-text);
+  color: var(--text);
   background:
-    radial-gradient(ellipse at 82% -18%, rgba(125, 86, 205, .17), transparent 38%),
-    radial-gradient(ellipse at 0% 78%, rgba(54, 133, 145, .08), transparent 32%),
-    var(--q-bg);
-  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    radial-gradient(ellipse at 50% -28%, rgba(133, 98, 202, .18), transparent 44%),
+    radial-gradient(ellipse at 100% 55%, rgba(76, 155, 153, .06), transparent 34%),
+    var(--bg);
+  font-family: 'DM Sans', system-ui, sans-serif;
 }
 body::before {
   position: fixed;
@@ -57,10 +56,9 @@ body::before {
   inset: 0;
   pointer-events: none;
   content: "";
-  opacity: .2;
-  background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: linear-gradient(to bottom, #000, transparent 88%);
+  opacity: .16;
+  background-image: radial-gradient(rgba(255,255,255,.4) .65px, transparent .65px);
+  background-size: 19px 19px;
 }
 [hidden] { display: none !important; }
 button, input, textarea, select { font: inherit; }
@@ -68,127 +66,87 @@ button, a, select { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
 button { color: inherit; }
 img { max-width: 100%; }
-.layout {
-  display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
-  gap: 26px;
-  width: min(1540px, 100%);
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 24px;
-}
-.sidebar {
+.layout { width: min(1500px, 100%); min-height: 100vh; margin: 0 auto; padding: 0 34px 40px; }
+.workspace-header {
   position: sticky;
-  top: 24px;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  min-width: 0;
-  height: calc(100vh - 48px);
-  min-height: 620px;
-  padding: 18px 13px;
-  overflow: hidden;
-  border: 1px solid var(--q-line);
-  border-radius: 22px;
-  background: rgba(18, 16, 26, .88);
-  box-shadow: var(--q-shadow);
-  backdrop-filter: blur(22px);
+  z-index: 80;
+  top: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  min-height: 94px;
+  margin: 0 -34px 30px;
+  padding: 16px 34px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(9, 9, 15, .88);
+  backdrop-filter: blur(24px) saturate(150%);
 }
-.brand { display: flex; align-items: center; gap: 12px; padding: 3px 7px 8px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .brand-mark {
   display: grid;
-  flex: 0 0 43px;
-  width: 43px;
-  height: 43px;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
   place-items: center;
   overflow: hidden;
-  border: 1px solid rgba(222, 207, 255, .35);
+  border: 1px solid rgba(213, 196, 255, .35);
   border-radius: 14px;
-  background: linear-gradient(145deg, #c7b2ff, #7655bd);
-  box-shadow: 0 8px 24px rgba(147, 108, 225, .2);
+  background: linear-gradient(145deg, #cdbaff, #7454bd);
+  box-shadow: 0 8px 28px rgba(149, 112, 232, .23);
 }
 .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
-.brand-name { color: #faf7ff; font: 700 17px 'Space Grotesk', sans-serif; letter-spacing: -.4px; }
-.brand-sub { margin-top: 4px; color: #827b91; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: 1.35px; }
-.nav { display: grid; gap: 17px; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #383044 transparent; }
-.nav-group { display: grid; gap: 4px; }
-.nav-label { padding: 0 11px 7px; color: #6f687d; font: 700 8px 'Space Grotesk', sans-serif; letter-spacing: 1.65px; }
+.brand-name { color: #fff; font: 700 17px 'Space Grotesk', sans-serif; letter-spacing: -.55px; }
+.brand-sub { margin-top: 3px; color: #777286; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: 1.15px; }
+.nav { display: flex; align-items: center; justify-content: flex-end; gap: 5px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav-group { display: contents; }
+.nav-label { display: none; }
 .nav a {
   position: relative;
-  display: flex;
+  display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 11px;
-  min-height: 40px;
-  padding: 9px 11px;
+  gap: 7px;
+  min-height: 39px;
+  padding: 0 11px;
   border: 1px solid transparent;
-  border-radius: 11px;
-  color: #a49caf;
-  font-size: 11px;
-  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+  border-radius: 10px;
+  color: #a5a1b2;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color .18s ease, background .18s ease, border-color .18s ease;
 }
-.nav a::before {
-  position: absolute;
-  inset: 8px auto 8px 0;
-  width: 2px;
-  border-radius: 3px;
-  background: var(--q-accent);
-  content: "";
-  opacity: 0;
-  transform: scaleY(.35);
-  transition: opacity .2s ease, transform .2s ease;
-}
-.nav a:hover, .nav a.active {
-  border-color: rgba(190,169,255,.12);
-  background: linear-gradient(100deg, rgba(182,154,255,.14), rgba(182,154,255,.035));
-  color: #fff;
-  transform: translateX(-2px);
-}
-.nav a.active::before { opacity: 1; transform: scaleY(1); }
-.nav-icon { display: inline-grid; width: 19px; place-items: center; color: #9e8cbd; font-size: 14px; }
-.nav a.active .nav-icon, .nav a:hover .nav-icon { color: #d4c1ff; }
-.side-bottom { margin-top: auto; }
-.secure-note {
-  padding: 12px;
-  border: 1px solid var(--q-line);
-  border-radius: 13px;
-  background: rgba(255,255,255,.025);
-  color: #8d859c;
-  font-size: 9px;
-  line-height: 1.9;
-}
-.secure-dot, .pill-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--q-green);
-  box-shadow: 0 0 12px rgba(120,223,178,.45);
-}
-.secure-dot { margin-inline-end: 7px; }
-main { min-width: 0; padding: 2px 0 28px; }
+.nav a:hover { border-color: var(--line); background: rgba(255,255,255,.045); color: #fff; }
+.nav a.active { border-color: rgba(182,154,255,.2); background: rgba(182,154,255,.12); color: #e8ddff; }
+.nav a.active::after { position: absolute; right: 12px; bottom: -17px; left: 12px; height: 2px; border-radius: 2px; background: var(--purple); content: ""; }
+.nav-icon { display: inline-grid; width: 17px; place-items: center; color: #a994d8; font-size: 13px; }
+.side-bottom { display: none; }
+main { min-width: 0; width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 0 28px; }
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  min-height: 88px;
-  margin: 0 0 22px;
-  padding: 8px 2px 19px;
-  border-bottom: 1px solid rgba(190,169,255,.1);
+  gap: 20px;
+  min-height: 86px;
+  margin: 0 0 24px;
+  padding: 4px 0 18px;
+  border-bottom: 1px solid var(--line);
 }
-.eyebrow { color: #bba4eb; font: 600 9px 'Space Grotesk', sans-serif; letter-spacing: 1.7px; }
-.page-title { margin: 7px 0 4px; color: #f7f3fc; font-size: clamp(25px, 2.5vw, 34px); font-weight: 700; letter-spacing: -.9px; line-height: 1.15; }
-.page-desc { color: var(--q-muted); font-size: 10px; line-height: 1.7; }
+.eyebrow { color: #ad94e5; font: 600 9px 'Space Grotesk', sans-serif; letter-spacing: 1.2px; }
+.page-title { margin: 6px 0 3px; color: #f8f6fc; font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; letter-spacing: -.9px; line-height: 1.2; }
+.page-desc { color: var(--muted); font-size: 10px; line-height: 1.7; }
 .top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; min-width: 0; }
-.header-guild-picker { width: min(220px, 24vw); }
-.profile-card { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border: 1px solid var(--q-line); border-radius: 13px; background: var(--q-panel); }
-.profile-card img { width: 35px; height: 35px; border: 1px solid var(--q-line-strong); border-radius: 10px; object-fit: cover; }
+.header-guild-picker { width: min(245px, 27vw); }
+.profile-card { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.profile-card img { width: 34px; height: 34px; border: 1px solid var(--line-strong); border-radius: 10px; object-fit: cover; }
 .profile-info { min-width: 0; }
-.profile-info strong { display: block; max-width: 150px; overflow: hidden; color: #eee8fa; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.profile-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-.profile-meta span { padding: 3px 5px; border: 1px solid rgba(190,169,255,.1); border-radius: 5px; color: #91879f; font-size: 7px; }
-.pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--q-line); border-radius: 999px; background: rgba(255,255,255,.025); color: #b9b0c9; font-size: 9px; }
+.profile-info strong { display: block; max-width: 150px; overflow: hidden; color: #eeeaf5; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.profile-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.profile-meta span { padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; color: #928da0; font-size: 7px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.025); color: #bbb5c9; font-size: 9px; }
+.pill-dot, .secure-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px rgba(131,223,194,.5); }
 .btn {
   display: inline-flex;
   align-items: center;
@@ -196,325 +154,290 @@ main { min-width: 0; padding: 2px 0 28px; }
   gap: 8px;
   min-height: 42px;
   padding: 0 15px;
-  border: 1px solid rgba(223,207,255,.28);
-  border-radius: 11px;
-  background: linear-gradient(135deg, #c2aaff, #9b7cde);
-  color: #171020;
+  border: 1px solid rgba(221,207,255,.26);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #c4afff, #9b7be3);
+  color: #17111f;
   font-size: 10px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(142,105,216,.17);
+  box-shadow: 0 7px 20px rgba(149,112,232,.15);
   transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
 }
-.btn:hover { filter: brightness(1.07); box-shadow: 0 12px 26px rgba(142,105,216,.24); transform: translateY(-2px); }
+.btn:hover { filter: brightness(1.08); box-shadow: 0 10px 26px rgba(149,112,232,.23); transform: translateY(-2px); }
 .btn:active { transform: translateY(0) scale(.98); }
-.btn.secondary { border-color: var(--q-line-strong); background: #1a1723; color: #ddd5e9; box-shadow: none; }
+.btn.secondary { border-color: var(--line-strong); background: #171620; color: #d9d4e2; box-shadow: none; }
 .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 #login-view {
-  width: min(570px, 100%);
-  margin: clamp(36px, 8vh, 90px) auto;
-  padding: 44px 34px;
-  border: 1px solid var(--q-line-strong);
-  border-radius: 24px;
-  background: radial-gradient(ellipse at 50% 0, rgba(182,154,255,.12), transparent 65%), var(--q-panel);
-  box-shadow: var(--q-shadow);
+  width: min(510px, 100%);
+  margin: clamp(32px, 8vh, 84px) auto;
+  padding: 42px 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(29,25,42,.98), rgba(15,14,22,.98));
+  box-shadow: var(--shadow);
   text-align: center;
 }
-.login-logo {
-  display: grid;
-  width: 68px;
-  height: 68px;
-  margin: 0 auto 19px;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid rgba(222,207,255,.3);
-  border-radius: 20px;
-  background: linear-gradient(145deg, #c7b2ff, #7655bd);
-}
+.login-logo { display: grid; width: 64px; height: 64px; margin: 0 auto 18px; place-items: center; overflow: hidden; border: 1px solid rgba(222,207,255,.3); border-radius: 19px; background: linear-gradient(145deg, #c7b2ff, #7655bd); }
 .login-logo img { width: 100%; height: 100%; object-fit: cover; }
-.login-card h2 { margin: 0 0 9px; color: #f5efff; font-size: 23px; }
-.login-card p { max-width: 410px; margin: 0 auto 22px; color: #a49bb3; font-size: 11px; line-height: 1.9; }
+.login-card h2 { margin: 0 0 9px; color: #f5efff; font-size: 22px; }
+.login-card p { max-width: 390px; margin: 0 auto 22px; color: #a49bb3; font-size: 11px; line-height: 1.9; }
 #app { display: none; }
-.content { display: grid; gap: 18px; }
+.content { display: grid; gap: 16px; }
 .command-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(240px, .85fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
   align-items: center;
-  gap: 20px;
-  min-height: 300px;
+  gap: 24px;
+  min-height: 285px;
   margin-bottom: 18px;
   padding: 34px 38px;
   overflow: hidden;
-  border: 1px solid rgba(190,169,255,.2);
+  border: 1px solid rgba(190,169,255,.18);
   border-radius: 22px;
   background:
-    radial-gradient(ellipse at 82% 18%, rgba(155,119,224,.2), transparent 42%),
-    linear-gradient(125deg, #211a30, #15121e 58%, #11121a);
-  box-shadow: var(--q-shadow);
+    linear-gradient(112deg, rgba(27,23,39,.98), rgba(17,17,27,.94) 62%, rgba(22,28,34,.94)),
+    var(--surface);
+  box-shadow: var(--shadow);
 }
 .command-hero::before {
   position: absolute;
-  right: -135px;
-  bottom: -270px;
+  top: -190px;
+  right: 7%;
   width: 440px;
   height: 440px;
-  border: 1px solid rgba(197,174,255,.15);
+  border: 1px solid rgba(182,154,255,.17);
   border-radius: 50%;
-  box-shadow: 0 0 0 35px rgba(197,174,255,.035), 0 0 0 75px rgba(197,174,255,.025), 0 0 0 120px rgba(197,174,255,.015);
+  box-shadow: 0 0 0 32px rgba(182,154,255,.025), 0 0 0 72px rgba(182,154,255,.02), 0 0 0 118px rgba(182,154,255,.014);
   content: "";
   pointer-events: none;
 }
-.hero-content { position: relative; z-index: 1; max-width: 620px; }
-.hero-tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid rgba(190,169,255,.2); border-radius: 999px; background: rgba(182,154,255,.08); color: #d4c3f4; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: 1px; }
-.command-hero h2 { margin: 20px 0 12px; color: #f8f4ff; font-size: clamp(34px, 4vw, 53px); line-height: 1.12; letter-spacing: -2px; }
-.command-hero h2 span { color: #c2aaff; }
-.command-hero p { max-width: 490px; margin: 0; color: #aaa1b9; font-size: 11px; line-height: 2; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
-.hero-action-primary, .hero-action-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 41px; padding: 0 14px; border-radius: 10px; font-size: 9px; font-weight: 700; transition: transform .2s ease, background .2s ease; }
-.hero-action-primary { background: var(--q-accent); color: #171020; }
-.hero-action-secondary { border: 1px solid rgba(205,187,244,.2); background: rgba(255,255,255,.035); color: #e3d9f3; }
+.hero-content { position: relative; z-index: 1; max-width: 600px; }
+.hero-tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid rgba(190,169,255,.19); border-radius: 999px; background: rgba(182,154,255,.075); color: #d3c4f1; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: .7px; }
+.command-hero h2 { margin: 19px 0 11px; color: #f8f5fc; font-size: clamp(33px, 4vw, 50px); line-height: 1.12; letter-spacing: -1.9px; }
+.command-hero h2 span { color: #c4adff; }
+.command-hero p { max-width: 470px; margin: 0; color: #aaa4b6; font-size: 11px; line-height: 2; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 21px; }
+.hero-action-primary, .hero-action-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 41px; padding: 0 14px; border-radius: 9px; font-size: 9px; font-weight: 700; transition: transform .18s ease, background .18s ease; }
+.hero-action-primary { background: var(--purple); color: #171020; }
+.hero-action-secondary { border: 1px solid var(--line-strong); background: rgba(255,255,255,.035); color: #e3ddec; }
 .hero-action-primary:hover, .hero-action-secondary:hover { transform: translateY(-2px); }
-.hero-visual { position: relative; display: grid; min-width: 0; height: 235px; place-items: center; isolation: isolate; }
-.hero-orbit { position: absolute; border: 1px solid rgba(198,173,255,.24); border-radius: 50%; }
-.orbit-one { width: 290px; height: 165px; transform: rotate(-22deg); }
-.orbit-two { width: 225px; height: 255px; border-color: rgba(123,222,215,.2); transform: rotate(42deg); }
-.hero-core {
-  display: grid;
-  width: 125px;
-  height: 140px;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid rgba(224,211,255,.48);
-  border-radius: 27px 27px 40px 40px;
-  background: linear-gradient(145deg, #d1c0f5, #7657ad 48%, #21192f 85%);
-  box-shadow: 0 22px 55px rgba(0,0,0,.45), 0 0 55px rgba(169,138,255,.15);
-  transform: rotate(7deg);
-}
-.hero-core img { width: 66px; height: 66px; object-fit: contain; }
+.hero-visual { position: relative; display: grid; min-width: 0; height: 225px; place-items: center; isolation: isolate; }
+.hero-orbit { position: absolute; border: 1px solid rgba(198,173,255,.23); border-radius: 50%; }
+.orbit-one { width: 270px; height: 155px; transform: rotate(-22deg); }
+.orbit-two { width: 210px; height: 235px; border-color: rgba(131,223,194,.18); transform: rotate(42deg); }
+.hero-core { display: grid; width: 112px; height: 126px; place-items: center; overflow: hidden; border: 1px solid rgba(224,211,255,.42); border-radius: 24px 24px 35px 35px; background: linear-gradient(145deg, #d1c0f5, #7657ad 48%, #21192f 85%); box-shadow: 0 22px 55px rgba(0,0,0,.4), 0 0 55px rgba(169,138,255,.14); transform: rotate(7deg); }
+.hero-core img { width: 61px; height: 61px; object-fit: contain; }
 .hero-core span { display: none; }
-.hero-float { position: absolute; display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid rgba(193,170,255,.2); border-radius: 9px; background: rgba(24,20,35,.9); color: #aaa0bc; font: 600 8px 'Space Grotesk', sans-serif; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
-.hero-float strong { color: var(--q-green); font-size: 8px; }
-.float-top { top: 15px; right: 0; }
-.float-bottom { bottom: 12px; left: 0; }
-.hero-cross { position: absolute; width: 9px; height: 9px; border: 1px solid rgba(206,189,255,.45); transform: rotate(45deg); }
-.cross-one { top: 30px; left: 12%; }
-.cross-two { right: 12%; bottom: 30px; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin: 0 0 18px; }
-.stat {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  min-width: 0;
-  min-height: 96px;
-  padding: 16px 18px;
-  overflow: hidden;
-  border: 1px solid var(--q-line);
-  border-radius: 15px;
-  background: linear-gradient(145deg, #191625, #12101a);
-  transition: transform .2s ease, border-color .2s ease;
-}
-.stat:hover { border-color: var(--q-line-strong); transform: translateY(-3px); }
-.stat-icon { display: grid; flex: 0 0 39px; width: 39px; height: 39px; place-items: center; border: 1px solid rgba(190,169,255,.12); border-radius: 12px; background: rgba(182,154,255,.1); color: #d0bdff; font-size: 17px; }
+.hero-float { position: absolute; display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid rgba(193,170,255,.2); border-radius: 9px; background: rgba(24,20,35,.94); color: #aaa0bc; font: 600 8px 'Space Grotesk', sans-serif; box-shadow: 0 12px 30px rgba(0,0,0,.24); }
+.hero-float strong { color: var(--mint); font-size: 8px; }
+.float-top { top: 12px; right: 0; }
+.float-bottom { bottom: 10px; left: 0; }
+.hero-cross { position: absolute; width: 8px; height: 8px; border: 1px solid rgba(206,189,255,.4); transform: rotate(45deg); }
+.cross-one { top: 25px; left: 12%; }
+.cross-two { right: 12%; bottom: 25px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 11px; margin: 0 0 18px; }
+.stat { position: relative; display: flex; align-items: center; gap: 13px; min-width: 0; min-height: 91px; padding: 15px 17px; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, #171722, #11111a); transition: transform .18s ease, border-color .18s ease; }
+.stat:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.stat-icon { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(190,169,255,.12); border-radius: 11px; background: rgba(182,154,255,.09); color: #d0bdff; font-size: 16px; }
 .stat strong { display: block; color: #f3edff; font: 600 20px 'Space Grotesk', sans-serif; }
-.stat small { display: block; margin-top: 3px; color: #938ba4; font-size: 9px; }
-.quick-launch { margin: 0 0 20px; padding: 22px; border: 1px solid var(--q-line); border-radius: 17px; background: linear-gradient(135deg, #171421, #111019); }
-.quick-launch-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.quick-launch-heading span, .quick-launch-heading > small { color: #a994d8; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: 1.5px; }
-.quick-launch-heading h2 { margin: 6px 0 0; color: #f3eff9; font-size: 18px; }
-.quick-launch-heading > small { color: #746c82; }
-.quick-launch-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
-.launch-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 13px;
-  min-width: 0;
-  min-height: 120px;
-  padding: 15px;
-  overflow: hidden;
-  border: 1px solid rgba(190,169,255,.12);
-  border-radius: 13px;
-  background: rgba(255,255,255,.025);
-  transition: transform .2s ease, border-color .2s ease, background .2s ease;
-}
-.launch-card:hover { border-color: var(--q-line-strong); background: rgba(182,154,255,.07); transform: translateY(-3px); }
-.launch-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: rgba(182,154,255,.11); color: #d2c0ff; font-size: 15px; }
+.stat small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+.quick-launch { margin: 0 0 18px; padding: 21px; border: 1px solid var(--line); border-radius: 16px; background: rgba(17,17,26,.82); }
+.quick-launch-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+.quick-launch-heading span, .quick-launch-heading > small { color: #ad94e5; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: 1px; }
+.quick-launch-heading h2 { margin: 6px 0 0; color: #f3eff9; font-size: 17px; }
+.quick-launch-heading > small { color: #777184; }
+.quick-launch-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 9px; }
+.launch-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; min-height: 112px; padding: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.022); transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+.launch-card:hover { border-color: var(--line-strong); background: rgba(182,154,255,.065); transform: translateY(-2px); }
+.launch-icon { display: grid; width: 33px; height: 33px; place-items: center; border-radius: 9px; background: rgba(182,154,255,.1); color: #d2c0ff; font-size: 15px; }
 .launch-copy { display: grid; gap: 4px; }
 .launch-copy strong { color: #eee8f7; font-size: 10px; }
 .launch-copy small { color: #92899f; font-size: 8px; line-height: 1.6; }
-.launch-arrow { position: absolute; top: 13px; left: 13px; color: #a994d8; font-size: 12px; }
-.panel {
-  min-width: 0;
-  padding: 23px;
-  border: 1px solid var(--q-line);
-  border-radius: var(--q-radius);
-  background: linear-gradient(145deg, rgba(24,21,34,.96), rgba(17,15,24,.98));
-  box-shadow: 0 14px 38px rgba(0,0,0,.16);
-  scroll-margin-top: 22px;
-}
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+.launch-arrow { position: absolute; top: 12px; left: 12px; color: #a994d8; font-size: 12px; }
+.panel { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(145deg, rgba(22,22,33,.97), rgba(15,15,23,.98)); box-shadow: 0 12px 34px rgba(0,0,0,.14); scroll-margin-top: 118px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .panel-title { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.panel-symbol { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(190,169,255,.15); border-radius: 11px; background: rgba(182,154,255,.09); color: #d1bdff; font-size: 15px; }
+.panel-symbol { display: grid; flex: 0 0 37px; width: 37px; height: 37px; place-items: center; border: 1px solid rgba(190,169,255,.14); border-radius: 11px; background: rgba(182,154,255,.085); color: #d1bdff; font-size: 15px; }
 .panel h2 { margin: 0; color: #f1ecf8; font-size: 14px; font-weight: 700; }
-.panel-sub { margin-top: 4px; color: #92899f; font-size: 9px; line-height: 1.6; }
-.count { padding: 5px 8px; border: 1px solid var(--q-line); border-radius: 7px; background: rgba(182,154,255,.06); color: #bba8e5; font: 600 9px 'Space Grotesk', sans-serif; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.panel-sub { margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.6; }
+.count { padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: rgba(182,154,255,.06); color: #bba8e5; font: 600 9px 'Space Grotesk', sans-serif; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; }
 .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .wide { grid-column: 1 / -1; }
-label { color: #c8bfd5; font-size: 10px; font-weight: 600; }
+label { color: #c8c1d2; font-size: 10px; font-weight: 600; }
 input, textarea, select {
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 43px;
+  min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid #383044;
-  border-radius: 10px;
+  border: 1px solid #373442;
+  border-radius: 9px;
   outline: none;
-  background: #0d0b13;
-  color: #f3effa;
+  background: #0c0c13;
+  color: #f1edf7;
   font-size: 11px;
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
-input:hover, textarea:hover, select:hover { border-color: #5a4a72; }
-input:focus, textarea:focus, select:focus { border-color: var(--q-accent); background: #100d18; box-shadow: 0 0 0 3px rgba(182,154,255,.13); }
-input::placeholder, textarea::placeholder { color: #6f687c; }
-textarea { min-height: 94px; resize: vertical; line-height: 1.75; }
+input:hover, textarea:hover, select:hover { border-color: #5b4d73; }
+input:focus, textarea:focus, select:focus { border-color: var(--purple); background: #11101a; box-shadow: 0 0 0 3px rgba(182,154,255,.12); }
+input::placeholder, textarea::placeholder { color: #716b7d; }
+textarea { min-height: 96px; resize: vertical; line-height: 1.75; }
 select { cursor: pointer; }
-select option { background: #171421; color: #f3effa; }
-input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; accent-color: var(--q-accent-strong); }
-input[type="color"] { min-height: 43px; padding: 5px; cursor: pointer; }
-input[type="file"] { min-height: 43px; padding: 8px; color: #a9a0b7; }
+select option { background: #171622; color: #f1edf7; }
+input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; accent-color: var(--purple-strong); }
+input[type="color"] { min-height: 44px; padding: 5px; cursor: pointer; }
+input[type="file"] { min-height: 44px; padding: 8px; color: #aaa2b6; }
 .hint { margin-top: 10px; color: #8d859b; font-size: 9px; line-height: 1.8; }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(190,169,255,.1); }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--line); }
 .status { min-height: 19px; margin-top: 10px; color: #c6b2f2; font-size: 10px; }
-.status.success { color: var(--q-green); }
-.status.error { color: var(--q-red); }
-.analytics-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
-.metric { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; min-height: 88px; padding: 14px; border: 1px solid var(--q-line); border-radius: 12px; background: var(--q-panel-soft); }
-.metric span { color: #92899f; font-size: 9px; }
-.metric strong { overflow-wrap: anywhere; color: #e8def8; font: 600 18px 'Space Grotesk', sans-serif; }
-.activity-head { margin: 19px 0 10px; color: #bba4eb; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: 1.5px; }
+.status.success { color: var(--mint); }
+.status.error { color: var(--red); }
+.analytics-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
+.metric { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; min-height: 86px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: #0e0e16; }
+.metric span { color: var(--muted); font-size: 9px; }
+.metric strong { overflow-wrap: anywhere; color: #e8def8; font: 600 17px 'Space Grotesk', sans-serif; }
+.activity-head { margin: 18px 0 10px; color: #bba4eb; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: .8px; }
 .activity-feed { display: grid; gap: 8px; min-width: 0; }
-.activity-row, .ticket-preview, .empty-state {
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--q-line);
-  border-radius: 11px;
-  background: rgba(10,9,15,.55);
-  color: #cfc7dc;
-  font-size: 10px;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
+.activity-row, .ticket-preview, .empty-state { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(10,10,16,.58); color: #cfc7dc; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; }
 .empty-state { color: #898197; text-align: center; }
-.preview-wrap { margin-top: 18px; padding: 15px; border: 1px solid var(--q-line); border-radius: 14px; background: #0e0c14; }
-.preview-label { margin-bottom: 10px; color: #bba4eb; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: 1.5px; }
-.ticket-preview { overflow: hidden; background: #171421; }
-.preview-accent { min-height: 4px; background: var(--q-accent-strong); }
+.preview-wrap { margin-top: 17px; padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: #0e0d15; }
+.preview-label { margin-bottom: 10px; color: #bba4eb; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: 1px; }
+.ticket-preview { overflow: hidden; background: #171622; }
+.preview-accent { min-height: 4px; background: var(--purple-strong); }
 .preview-body { padding: 14px; }
 .preview-title { color: #f3effa; font-size: 13px; font-weight: 700; }
 .preview-description { margin-top: 7px; color: #b5adbf; font-size: 10px; line-height: 1.8; white-space: pre-wrap; }
-.preview-button { display: inline-flex; align-items: center; margin-top: 12px; padding: 7px 11px; border-radius: 8px; background: #7654c5; color: white; font-size: 9px; }
-.image-upload { padding: 12px; border: 1px dashed #66577b; border-radius: 11px; background: rgba(182,154,255,.035); }
+.preview-button { display: inline-flex; align-items: center; margin-top: 12px; padding: 7px 11px; border-radius: 7px; background: #7654c5; color: white; font-size: 9px; }
+.image-upload { padding: 12px; border: 1px dashed #66577b; border-radius: 10px; background: rgba(182,154,255,.03); }
 .image-upload .upload-hint { color: #91879e; font-size: 9px; line-height: 1.7; }
-.image-preview { max-width: 100%; border-radius: 10px; object-fit: contain; }
-.reveal { animation: qFadeUp .42s ease both; }
-.toast {
-  position: fixed;
-  z-index: 100;
-  right: 22px;
-  bottom: 22px;
-  max-width: min(420px, calc(100vw - 44px));
-  padding: 12px 15px;
-  border: 1px solid var(--q-line-strong);
-  border-radius: 12px;
-  background: #211a30;
-  color: #f0e8ff;
-  font-size: 10px;
-  box-shadow: var(--q-shadow);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(12px);
-  transition: opacity .2s ease, transform .2s ease;
-}
+.image-preview { max-width: 100%; border-radius: 9px; object-fit: contain; }
+.reveal { animation: fadeIn .35s ease both; }
+.toast { position: fixed; z-index: 3000; right: 22px; bottom: 22px; max-width: min(420px, calc(100vw - 44px)); padding: 12px 15px; border: 1px solid var(--line-strong); border-radius: 11px; background: #211a30; color: #f0e8ff; font-size: 10px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .2s ease, transform .2s ease; }
 .toast.show { opacity: 1; transform: translateY(0); }
-.footer { padding: 25px 0 8px; color: #716a7e; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: 1px; text-align: center; }
-#manager-area, #manager-bot-status, #dashboard-access, #owner-studio, #bot, #manager-save, #tickets, #giveaways, #suggestions-center, #applications-center, #welcome-section, #channels, #moderation, #embed-editor, #announce-editor, #analytics, #history-backups { scroll-margin-top: 25px; }
-:target { animation: qTarget .9s ease; }
-@keyframes qFadeUp { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
-@keyframes qTarget { 0% { box-shadow: 0 0 0 0 rgba(182,154,255,0); } 35% { box-shadow: 0 0 0 4px rgba(182,154,255,.12); } 100% { box-shadow: 0 0 0 0 rgba(182,154,255,0); } }
+.footer { padding: 24px 0 8px; color: #716a7e; font: 600 8px 'Space Grotesk', sans-serif; letter-spacing: .7px; text-align: center; }
+#manager-area, #manager-bot-status, #dashboard-access, #owner-studio, #bot, #manager-save, #tickets, #giveaways, #suggestions-center, #applications-center, #welcome-section, #channels, #moderation, #embed-editor, #announce-editor, #analytics, #history-backups { scroll-margin-top: 118px; }
+:target { animation: targetFlash .8s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes targetFlash { 0% { box-shadow: 0 0 0 0 rgba(182,154,255,0); } 35% { box-shadow: 0 0 0 4px rgba(182,154,255,.1); } 100% { box-shadow: 0 0 0 0 rgba(182,154,255,0); } }
 
-@media (max-width: 1180px) {
-  .layout { grid-template-columns: 218px minmax(0,1fr); gap: 18px; padding: 18px; }
+/* Custom select: native select stays connected to the existing application logic. */
+.smart-select { position: relative; z-index: 2; width: 100%; min-width: 0; }
+.smart-select.open { z-index: 1200; }
+.smart-select:has(> .native-select-source[style*="display: none"]) { display: none; }
+.smart-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 45px;
+  padding: 0 13px;
+  border: 1px solid #393645;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #15141e, #101018);
+  color: #eae5f2;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.smart-select-trigger:hover { border-color: #665582; background: #171521; }
+.smart-select.open .smart-select-trigger, .smart-select-trigger:focus-visible { border-color: var(--purple); outline: none; box-shadow: 0 0 0 3px rgba(182,154,255,.13); }
+.smart-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.smart-select-arrow { display: grid; flex: 0 0 24px; width: 24px; height: 24px; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: #c3b0ed; font-size: 15px; transition: transform .18s ease; }
+.smart-select.open .smart-select-arrow { transform: rotate(180deg); }
+.smart-select-menu {
+  position: absolute;
+  z-index: 1300;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  display: none;
+  min-width: min(100%, 320px);
+  max-height: min(330px, 52vh);
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(195,174,237,.23);
+  border-radius: 13px;
+  background: rgba(19,18,28,.98);
+  box-shadow: 0 22px 55px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.025) inset;
+  backdrop-filter: blur(20px);
+}
+.smart-select.open .smart-select-menu { display: flex; flex-direction: column; gap: 7px; }
+.smart-select.open-up .smart-select-menu { top: auto; bottom: calc(100% + 8px); }
+.smart-select-search { flex: 0 0 auto; width: 100%; min-height: 39px; padding: 8px 11px; border-color: var(--line); border-radius: 8px; background: #0d0c14; font-size: 10px; }
+.smart-select-options { display: grid; gap: 3px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4c405f transparent; }
+.smart-select-option { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 39px; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #c7c1d1; font-size: 10px; text-align: left; cursor: pointer; transition: color .15s ease, background .15s ease, border-color .15s ease; }
+.smart-select-option:hover, .smart-select-option:focus-visible { border-color: rgba(182,154,255,.15); outline: none; background: rgba(182,154,255,.1); color: #fff; }
+.smart-select-option[aria-selected="true"] { border-color: rgba(182,154,255,.2); background: rgba(182,154,255,.13); color: #e1d4ff; }
+.smart-select-empty { padding: 18px 10px; color: #827b90; font-size: 10px; text-align: center; }
+.native-select-source { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; opacity: 0 !important; pointer-events: none !important; }
+.smart-select:has(.native-select-source:focus-visible) .smart-select-trigger { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+@media (max-width: 1120px) {
+  .layout { padding-right: 22px; padding-left: 22px; }
+  .workspace-header { grid-template-columns: 1fr; gap: 12px; margin-right: -22px; margin-left: -22px; padding-right: 22px; padding-left: 22px; }
+  .nav { justify-content: flex-start; }
+  .nav a.active::after { bottom: -13px; }
   .quick-launch-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .command-hero { padding: 28px; }
-  .hero-visual { height: 210px; }
-  .orbit-one { width: 250px; }
-  .orbit-two { width: 205px; }
 }
-@media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
-  .sidebar { position: relative; top: auto; height: auto; min-height: 0; gap: 10px; padding: 12px; }
-  .brand { padding: 0 4px 3px; }
-  .nav { display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; padding: 0 2px 3px; }
-  .nav-group { display: contents; }
-  .nav-label, .side-bottom { display: none; }
-  .nav a { flex: 0 0 auto; min-height: 37px; padding: 8px 10px; white-space: nowrap; }
-  .nav a::before { display: none; }
-  .topbar { min-height: 75px; margin-bottom: 16px; }
-  .command-hero { grid-template-columns: minmax(0,1fr) minmax(190px,.7fr); }
-}
-@media (max-width: 680px) {
-  .layout { padding: 10px; }
-  .sidebar { border-radius: 16px; }
-  .topbar { align-items: flex-start; gap: 10px; }
+@media (max-width: 760px) {
+  html { scroll-padding-top: 145px; }
+  .layout { padding: 0 14px 28px; }
+  .workspace-header { gap: 10px; min-height: 0; margin: 0 -14px 20px; padding: 12px 14px 10px; }
+  .brand-mark { flex-basis: 37px; width: 37px; height: 37px; border-radius: 11px; }
+  .brand-name { font-size: 15px; }
+  .brand-sub { font-size: 7px; }
+  .nav { justify-content: flex-start; gap: 4px; margin: 0 -2px; padding: 0 2px 3px; }
+  .nav a { min-height: 37px; padding: 0 10px; font-size: 9px; }
+  .nav-icon { font-size: 12px; }
+  .topbar { align-items: flex-start; gap: 12px; margin-bottom: 17px; padding-bottom: 14px; }
   .top-actions { flex-wrap: wrap; }
-  .header-guild-picker { width: 100%; max-width: 190px; }
-  .profile-card { max-width: 185px; }
+  .header-guild-picker { width: min(210px, 42vw); }
+  .profile-card { max-width: 190px; }
   .profile-meta span:nth-child(n+2) { display: none; }
-  .top-actions .btn { min-height: 38px; padding: 0 10px; }
-  .command-hero { grid-template-columns: 1fr; gap: 0; min-height: 0; padding: 24px 20px 12px; }
+  .top-actions .btn { min-height: 38px; padding: 0 11px; }
+  .command-hero { grid-template-columns: 1fr; gap: 0; min-height: 0; padding: 24px 20px 10px; }
   .command-hero h2 { font-size: clamp(31px, 8vw, 42px); }
-  .hero-visual { height: 185px; margin-top: 8px; }
-  .orbit-one { width: 225px; height: 135px; }
-  .orbit-two { width: 185px; height: 210px; }
-  .hero-core { width: 100px; height: 112px; }
-  .hero-core img { width: 52px; height: 52px; }
-  .float-top { top: 0; right: calc(50% - 125px); }
-  .float-bottom { bottom: 0; left: calc(50% - 125px); }
+  .hero-visual { height: 180px; margin-top: 8px; }
+  .orbit-one { width: 220px; height: 130px; }
+  .orbit-two { width: 180px; height: 205px; }
+  .hero-core { width: 96px; height: 108px; }
+  .hero-core img { width: 50px; height: 50px; }
+  .float-top { top: 0; right: calc(50% - 122px); }
+  .float-bottom { bottom: 0; left: calc(50% - 122px); }
   .stats { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
-  .stat { min-height: 80px; padding: 11px; gap: 9px; }
+  .stat { min-height: 78px; padding: 10px; gap: 8px; }
   .stat:last-child { display: none; }
-  .stat-icon { flex-basis: 33px; width: 33px; height: 33px; }
+  .stat-icon { flex-basis: 32px; width: 32px; height: 32px; }
   .quick-launch { padding: 15px; }
-  .quick-launch-grid { gap: 8px; }
-  .launch-card { min-height: 108px; padding: 11px; }
-  .panel { padding: 16px; border-radius: 15px; }
+  .launch-card { min-height: 105px; padding: 11px; }
+  .panel { padding: 16px; border-radius: 14px; }
   .panel-head { align-items: flex-start; }
-  .grid { gap: 11px; }
+  .grid { gap: 10px; }
   .analytics-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
   #login-view { margin: 28px auto; padding: 34px 19px; }
 }
-@media (max-width: 430px) {
+@media (max-width: 480px) {
   .topbar { flex-direction: column; }
   .top-actions { justify-content: flex-start; width: 100%; }
-  .header-guild-picker { max-width: none; flex: 1 1 100%; }
+  .header-guild-picker { width: 100%; max-width: none; }
   .profile-card { max-width: none; }
   .page-title { font-size: 25px; }
-  .page-desc { max-width: 100%; }
   .stats { grid-template-columns: 1fr 1fr; }
   .quick-launch-heading { align-items: flex-start; }
   .quick-launch-heading > small { display: none; }
   .quick-launch-grid { grid-template-columns: 1fr 1fr; }
-  .launch-card { min-height: 104px; }
+  .launch-card { min-height: 101px; }
   .grid { grid-template-columns: 1fr; }
   .wide { grid-column: auto; }
   .actions .btn { flex: 1 1 auto; }
   .panel { padding: 14px; }
+  .smart-select-menu { max-height: 48vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -523,39 +446,39 @@ input[type="file"] { min-height: 43px; padding: 8px; color: #a9a0b7; }
 </head>
 <body>
 <div class="layout">
-<aside class="sidebar">
-  <div class="brand"><div class="brand-mark"><img src="/brand.jpg" alt="" /></div><div><div class="brand-name">𝗤𝗲𝘃𝗼𝗿𝗮</div><div class="brand-sub">ANDROID CONTROL APP</div></div></div>
-  <div class="nav-label">MAIN MENU</div>
+<header class="workspace-header">
+  <div class="brand"><div class="brand-mark"><img src="/brand.jpg" alt="" /></div><div><div class="brand-name">Qevora</div><div class="brand-sub">BOT CONTROL</div></div></div>
+  <div class="nav-label">Navigation</div>
   <nav class="nav">
-<div class="nav-group"><div class="nav-label">WORKSPACE</div><a class="active" href="#overview"><span class="nav-icon">◈</span>Overview</a>
+<div class="nav-group"><div class="nav-label">Workspace</div><a class="active" href="#overview"><span class="nav-icon">◈</span>Overview</a>
 <a id="manager-nav" class="manager-access" href="#manager-area" hidden><span class="nav-icon">⌘</span>Manager Area</a>
 <a id="owner-studio-nav" class="owner-only" href="#owner-studio" hidden><span class="nav-icon">✦</span>Owner Studio</a></div>
-<div class="nav-group"><div class="nav-label">COMMUNITY</div><a class="owner-only" href="#tickets"><span class="nav-icon">▣</span>Tickets</a>
+<div class="nav-group"><div class="nav-label">Community</div><a class="owner-only" href="#tickets"><span class="nav-icon">▣</span>Tickets</a>
 <a class="owner-only" href="#giveaways"><span class="nav-icon">🎉</span>Giveaways</a>
 <a class="owner-only" href="#suggestions-center"><span class="nav-icon">✦</span>Suggestions</a>
 <a class="owner-only" href="#applications-center"><span class="nav-icon">▤</span>Applications</a></div>
-<div class="nav-group"><div class="nav-label">BOT TOOLS</div><a class="owner-only" href="#moderation"><span class="nav-icon">♜</span>Moderation</a>
+<div class="nav-group"><div class="nav-label">Bot tools</div><a class="owner-only" href="#moderation"><span class="nav-icon">♜</span>Moderation</a>
 <a class="owner-only" href="#embed-editor"><span class="nav-icon">✎</span>Message Builder</a>
 <a class="owner-only" href="#announce-editor"><span class="nav-icon">↗</span>Announcements</a>
 <a class="owner-only" href="#welcome-section"><span class="nav-icon">✦</span>Welcome</a></div>
-<div class="nav-group"><div class="nav-label">INSIGHTS & SETTINGS</div><a class="owner-only" href="#channels"><span class="nav-icon">⚙</span>Channels & Roles</a>
+<div class="nav-group"><div class="nav-label">Insights & settings</div><a class="owner-only" href="#channels"><span class="nav-icon">⚙</span>Channels & Roles</a>
 <a class="owner-only" href="#analytics"><span class="nav-icon">◷</span>Analytics & Activity</a>
 <a class="owner-only" href="#history-backups"><span class="nav-icon">⟲</span>Backups & Audit Log</a></div>
 </nav>
   <div class="side-bottom"><div class="secure-note"><span class="secure-dot"></span>Secure session<br>Your settings are securely stored in the bot database.</div></div>
-</aside>
+</header>
 <main>
   <header class="topbar">
-    <div><div class="eyebrow">𝗤𝗲𝘃𝗼𝗿𝗮 / Dashboard</div><h1 class="page-title">Control Center</h1><div class="page-desc">Bot presence is global; system settings are isolated per server.</div></div>
+    <div><div class="eyebrow">Qevora / Dashboard</div><h1 class="page-title">Control Center</h1><div class="page-desc">Bot presence is global; system settings are isolated per server.</div></div>
 <div class="top-actions"><select id="guild" class="header-guild-picker" aria-label="Select a server to manage its resources" style="display:none"><option value="">Select server</option></select><div class="profile-card" id="profile-card" style="display:none"><img id="owner-avatar" alt="صورة الحساب"><div class="profile-info"><strong id="owner-name">—</strong><div class="profile-meta"><span>Dashboard Manager</span><span id="profile-guilds">0 Servers</span><span id="bot-presence">—</span></div></div></div><a id="logout" class="btn secondary" href="/logout" style="display:none">Log out</a></div>
   </header>
   <section id="login-view" class="login-card">
-    <div class="login-logo"><img src="/brand.jpg" alt="" /></div><h2>Welcome to 𝗤𝗲𝘃𝗼𝗿𝗮</h2><p>Sign in with an authorized Discord account to manage the bot dashboard.</p><a class="btn" href="/auth/discord">Continue with Discord ↗</a>
+    <div class="login-logo"><img src="/brand.jpg" alt="" /></div><h2>Welcome to Qevora</h2><p>Sign in with an authorized Discord account to manage the bot dashboard.</p><a class="btn" href="/auth/discord">Continue with Discord ↗</a>
   </section>
   <div id="app">
     <section class="hero command-hero" id="overview">
       <div class="hero-content">
-        <span class="hero-tag"><span class="pill-dot"></span> QEVORA CONTROL / PRIVATE WORKSPACE</span>
+        <span class="hero-tag"><span class="pill-dot"></span> QEVORA CONTROL / PRIVATE Workspace</span>
         <h2>One workspace.<br><span>Every system in reach.</span></h2>
         <p>Manage your bot, review community activity, and configure each server from one focused control center.</p>
         <div class="hero-actions">
@@ -577,7 +500,7 @@ input[type="file"] { min-height: 43px; padding: 8px; color: #a9a0b7; }
       <div class="stat"><div class="stat-icon">⌁</div><div><strong id="open-ticket-count">—</strong><small>Open Tickets</small></div></div>
     </div>
     <section class="quick-launch owner-only" aria-label="Quick access">
-      <div class="quick-launch-heading"><div><span>WORKSPACE SHORTCUTS</span><h2>Jump back into work</h2></div><small>QUICK ACCESS</small></div>
+      <div class="quick-launch-heading"><div><span>Workspace SHORTCUTS</span><h2>Jump back into work</h2></div><small>Quick access</small></div>
       <div class="quick-launch-grid">
         <a class="launch-card launch-tickets" href="#tickets" data-dashboard-link><span class="launch-icon">▣</span><span class="launch-copy"><strong>Ticket system</strong><small>Review and manage support</small></span><span class="launch-arrow">↗</span></a>
         <a class="launch-card launch-community" href="#suggestions-center" data-dashboard-link><span class="launch-icon">✦</span><span class="launch-copy"><strong>Community hub</strong><small>Suggestions and applications</small></span><span class="launch-arrow">↗</span></a>
@@ -600,7 +523,7 @@ input[type="file"] { min-height: 43px; padding: 8px; color: #a9a0b7; }
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⌘</div><div><h2>Bot Settings</h2><div class="panel-sub">Global bot presence and per-server system controls</div></div></div></div>
         
         <div class="grid" style="margin-top:14px">
-          <div class="field"><label for="activity_text">Activity text</label><input id="activity_text" placeholder="Example: 𝗤𝗲𝘃𝗼𝗿𝗮 | /help"></div>
+          <div class="field"><label for="activity_text">Activity text</label><input id="activity_text" placeholder="Example: Qevora | /help"></div>
           <div class="field"><label for="activity_type">Activity type</label><select id="activity_type"><option value="Playing">Playing</option><option value="Listening">Listening</option><option value="Watching">Watching</option><option value="Competing">Competing</option></select></div>
           <div class="field"><label for="activity_status">Bot status</label><select id="activity_status"><option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do Not Disturb</option><option value="invisible">Invisible</option></select></div>
         </div>
@@ -628,7 +551,7 @@ input[type="file"] { min-height: 43px; padding: 8px; color: #a9a0b7; }
       <section class="panel reveal owner-only" id="owner-studio" hidden>
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">✦</div><div><h2>Owner Studio</h2><div class="panel-sub">Full website appearance controls. Only the bot owner can access this studio.</div></div></div></div>
         <div class="grid">
-          <div class="field"><label for="studio-brand">Brand name</label><input id="studio-brand" maxlength="40" placeholder="𝗤𝗲𝘃𝗼𝗿𝗮"></div>
+          <div class="field"><label for="studio-brand">Brand name</label><input id="studio-brand" maxlength="40" placeholder="Qevora"></div>
           <div class="field"><label for="studio-logo">Logo image URL</label><input id="studio-logo" maxlength="500" placeholder="https://example.com/logo.png"><input id="studio-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload logo image"></div>
           <div class="field"><label for="studio-accent">Accent color</label><input id="studio-accent" type="color" value="#ad8aff"></div>
           <div class="field"><label for="studio-background">Page background</label><input id="studio-background" type="color" value="#080811"></div>
@@ -790,7 +713,7 @@ input[type="file"] { min-height: 43px; padding: 8px; color: #a9a0b7; }
       
     </div>
   </div>
-  <footer class="footer">𝗤𝗲𝘃𝗼𝗿𝗮 · Private control center</footer>
+  <footer class="footer">Qevora · Private control center</footer>
 </main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -798,7 +721,7 @@ input[type="file"] { min-height: 43px; padding: 8px; color: #a9a0b7; }
 
 
 const dashboardTranslations={
-'MAIN MENU':'MAIN MENU','نظرة عامة':'Overview','Dashboard Managers':'Dashboard Managers','Bot Settings':'Bot Settings','Tickets':'Ticket System','Giveaways':'Giveaways','Suggestions':'Suggestions','Applications':'Applications','Moderation':'Moderation','Message Builder':'Message Builder','Announcements':'Announcements','Welcome':'Welcome','Channels & Roles':'Channels & Roles','Analytics & Activity':'Analytics & Activity','Backups & Audit Log':'Backups & Audit Log','Secure session':'Secure session','Your settings are securely stored in the bot database.':'Your settings are securely stored in the bot database.','Control Center':'Control Center','النشاط موحد على مستوى البوت، وإعدادات الأنظمة مستقلة لكل سيرفر.':'Bot presence is global; system settings are isolated per server.','جاري التحقق من البوت...':'Checking bot status…','Select a server to manage its resources':'Select a server to manage','اختر السيرفر':'Select a server','صورة الحساب':'Account avatar','Dashboard Manager':'Dashboard Manager','Log out':'Log out','Welcome to 𝗤𝗲𝘃𝗼𝗿𝗮':'Welcome to 𝗤𝗲𝘃𝗼𝗿𝗮','Sign in with an authorized Discord account to manage the bot dashboard.':'Sign in with an authorized Discord account to manage the bot dashboard.','Continue with Discord ↗':'Continue with Discord ↗','PRIVATE ADMINISTRATION':'PRIVATE ADMINISTRATION','Everything under your control.':'Everything under your control.','خصص تجربة سيرفرك، عدّل رسائل Welcome والتكتات، واضبط Channels & Roles. اختر السيرفر وابدأ التعديل.':'Customize your server experience, messages, channels and roles. Select a server to get started.','Available Servers':'Available Servers','Members in Selected Server':'Members in Selected Server','Open Tickets':'Open Tickets','Add or remove people who can access the dashboard as Managers.':'Add or remove people who can access the dashboard as Managers.','Add Manager':'Add Manager','Only the dashboard owner can manage Managers. Enter a Discord User ID, not a server or role ID.':'Only the dashboard owner can manage Managers. Enter a Discord User ID, not a server or role ID.','Loading managers…':'Loading managers…','النشاط عام للبوت — إعدادات الأنظمة خاصة بالسيرفر المحدد':'Global bot presence — system settings apply to the selected server','Activity text':'Activity text','Activity type':'Activity type','Bot status':'Bot status','Enable or disable systems for the selected server':'Enable or disable systems for the selected server','Tickets':'Tickets','Enabled':'Enabled','Disabled':'Disabled','Welcome':'Welcome','Auto-role':'Auto-role','Logs':'Logs','Moderation':'Moderation','Suggestions':'Suggestions','Applications':'Applications','Direct Messages':'Direct Messages','Embed Builder':'Embed Builder','Activity text وBot status عامة؛ أما الأنظمة هنا فتخص السيرفر المحدد. عند إيقاف نظام تختفي أوامره وصفحته من هذا السيرفر، وترجع عند تفعيله. إعداداته وبياناته تبقى محفوظة.':'Activity text and bot status are global. Systems apply only to the selected server. Disabled systems hide their slash commands and dashboard pages; enabling them restores both. Existing settings and data are preserved.','Ticket design and messages are specific to the selected server.':'Ticket design and messages are specific to the selected server.','Ticket panel title':'Ticket panel title','Panel color (HEX)':'Panel color (HEX)','Panel description':'Panel description','Ticket panel image':'Panel image','Choose an image (PNG / JPG / WEBP / GIF)':'Choose an image (PNG / JPG / WEBP / GIF)','Open ticket button label':'Open ticket button label','Ticket message title':'Ticket message title','Ticket message':'Ticket message','Support':'Support','Write a clear description for members…':'Write a clear description for members…','How can we help you?':'How can we help you?','Run action':'Run action','Actions use the bot permissions and are recorded in the audit log.':'Actions use the bot permissions and are recorded in the audit log.','No activity recorded yet.':'No activity recorded yet.','Backups (latest 10)':'Backups (latest 10)','No backups available yet.':'No backups available yet.','Latest settings changes':'Recent settings changes','حفظ ونشر':'Save & Publish','Save settings':'Save Settings','All changes saved':'All changes saved','عندك تعديلات ما انحفظت':'You have unsaved changes','جاري الحفظ...':'Saving…','تم Download الإعدادات العامة وموارد السيرفر المحدد.':'Global settings and selected server resources loaded.','عندك تعديلات ما انحفظت. تبي تبدّل السيرفر وتفقدها؟':'You have unsaved changes. Switch servers and discard them?','Not selected':'Not selected','Select a publishing channel':'Select a publishing channel','Select a channel':'Select a channel','اختر Announcement channel':'Select announcement channel','Select a role':'Select a role','Select a member':'Select a member','Reroll':'Reroll','End':'End','Close':'Close','Reopen':'Reopen','Delete':'Delete','Download':'Download','إضافة':'Add','Remove':'Remove','No Managers have been added yet.':'No Managers have been added yet.','تأكيد Remove صلاحية Manager من هذا الحساب؟':'Remove Manager access from this account?','تمت Add Manager ✓':'Manager added ✓','تمت Remove Manager ✓':'Manager removed ✓','البوت متصل':'Online','البوت غير متصل':'Offline','متصل':'Online','غير متصل':'Offline','البوت مو موجود بأي سيرفر.':'The bot is not in any server.','سجّل دخولك أول.':'Please sign in first.','غير مصرح.':'Unauthorized.','السيرفر غير موجود.':'Server not found.','انحفظت التعديلات بنجاح ✓':'Changes saved ✓','تحديث':'Refresh','نشر':'Publish','Create backup now':'Create backup now','إنشاء نسخة احتياطية':'Create backup','Send announcement':'Send announcement','نشر الإيمبد':'Publish embed','Publish ticket panel':'Publish ticket panel','Select a publishing channel أول':'Select a publishing channel first','جاري النشر...':'Publishing…','جاري الإرسال...':'Sending…','جاري إنشاء النسخة...':'Creating backup…','تم إنشاء النسخة الاحتياطية ✓':'Backup created ✓','تم نشر الإيمبد ✓':'Embed published ✓','تم Send announcement ✓':'Announcement sent ✓','تم تحديث الطلب ✓':'Request updated ✓','تم تحديث التذكرة ✓':'Ticket updated ✓','تم حفظ النسخة وDelete التذكرة ✓':'Transcript saved and ticket deleted ✓','تحدث السجل ✓':'Audit log refreshed ✓','تحدثت البيانات ✓':'Data refreshed ✓','تم تصدير إعدادات السيرفر ✓':'Server settings exported ✓','Announcement title':'Announcement title','Enter message content to preview it here.':'Enter message content to preview it here.','Manage open and closed tickets':'Manage open and closed tickets','Latest tickets':'Latest tickets','سجل التغييرات والنسخ الاحتياطية':'Audit log and backups','ملخص البوت والسيرفر المحدد':'Bot and selected server overview','إدارة الحسابات المصرح لها فقط':'Manage authorized dashboard accounts','الحالة والنشاط والتحكم العام':'Bot status, presence and global controls','إدارة السحوبات والwinnersين':'Manage giveaways and winners','مراجعة اقتراحات الأعضاء':'Review member suggestions','إدارة طلبات الانضمام':'Manage applications','إجراءات Moderation على أعضاء السيرفر':'Moderation actions for server members','إنشاء وتخصيص رسائل Embed':'Create and customize Embed messages','Send Text Announcement للسيرفر':'Send a text announcement to the server','تخصيص رسائل Welcome':'Customize welcome messages','تحديد موارد السيرفر المحدد':'Configure resources for the selected server','متابعة نشاط البوت والسيرفر':'Monitor bot and server activity','إدارة المدراء متاحة لمالك اللوحة فقط.':'Manager administration is owner-only.','تأكيد Approve الطلب؟':'Approve this request?','تأكيد Reject الطلب؟':'Reject this request?','تأكيد End Giveaways واختيار الwinnersين؟':'End this giveaway and select winners?','تأكد Delete التذكرة؟ بينحفظ Transcript في Log channel قبل الDelete.':'Delete this ticket? A transcript will be saved to the log channel first.','تم تحديث Suggestions ✓':'Suggestions refreshed ✓','تم تحديث Applications ✓':'Applications refreshed ✓','تم تحديث السحوبات ✓':'Giveaways refreshed ✓','تم اختيار winnersين جدد ✓':'New winners selected ✓','اننشرت لوحة التكتات ✓':'Ticket panel published ✓','تم Publish ticket panel بنجاح.':'Ticket panel published successfully.','تم Download الإعدادات العامة وموارد السيرفر المحدد.':'Global settings and server resources loaded.'
+'Navigation':'Navigation','نظرة عامة':'Overview','Dashboard Managers':'Dashboard Managers','Bot Settings':'Bot Settings','Tickets':'Ticket System','Giveaways':'Giveaways','Suggestions':'Suggestions','Applications':'Applications','Moderation':'Moderation','Message Builder':'Message Builder','Announcements':'Announcements','Welcome':'Welcome','Channels & Roles':'Channels & Roles','Analytics & Activity':'Analytics & Activity','Backups & Audit Log':'Backups & Audit Log','Secure session':'Secure session','Your settings are securely stored in the bot database.':'Your settings are securely stored in the bot database.','Control Center':'Control Center','النشاط موحد على مستوى البوت، وإعدادات الأنظمة مستقلة لكل سيرفر.':'Bot presence is global; system settings are isolated per server.','جاري التحقق من البوت...':'Checking bot status…','Select a server to manage its resources':'Select a server to manage','اختر السيرفر':'Select a server','صورة الحساب':'Account avatar','Dashboard Manager':'Dashboard Manager','Log out':'Log out','Welcome to Qevora':'Welcome to Qevora','Sign in with an authorized Discord account to manage the bot dashboard.':'Sign in with an authorized Discord account to manage the bot dashboard.','Continue with Discord ↗':'Continue with Discord ↗','PRIVATE ADMINISTRATION':'PRIVATE ADMINISTRATION','Everything under your control.':'Everything under your control.','خصص تجربة سيرفرك، عدّل رسائل Welcome والتكتات، واضبط Channels & Roles. اختر السيرفر وابدأ التعديل.':'Customize your server experience, messages, channels and roles. Select a server to get started.','Available Servers':'Available Servers','Members in Selected Server':'Members in Selected Server','Open Tickets':'Open Tickets','Add or remove people who can access the dashboard as Managers.':'Add or remove people who can access the dashboard as Managers.','Add Manager':'Add Manager','Only the dashboard owner can manage Managers. Enter a Discord User ID, not a server or role ID.':'Only the dashboard owner can manage Managers. Enter a Discord User ID, not a server or role ID.','Loading managers…':'Loading managers…','النشاط عام للبوت — إعدادات الأنظمة خاصة بالسيرفر المحدد':'Global bot presence — system settings apply to the selected server','Activity text':'Activity text','Activity type':'Activity type','Bot status':'Bot status','Enable or disable systems for the selected server':'Enable or disable systems for the selected server','Tickets':'Tickets','Enabled':'Enabled','Disabled':'Disabled','Welcome':'Welcome','Auto-role':'Auto-role','Logs':'Logs','Moderation':'Moderation','Suggestions':'Suggestions','Applications':'Applications','Direct Messages':'Direct Messages','Embed Builder':'Embed Builder','Activity text وBot status عامة؛ أما الأنظمة هنا فتخص السيرفر المحدد. عند إيقاف نظام تختفي أوامره وصفحته من هذا السيرفر، وترجع عند تفعيله. إعداداته وبياناته تبقى محفوظة.':'Activity text and bot status are global. Systems apply only to the selected server. Disabled systems hide their slash commands and dashboard pages; enabling them restores both. Existing settings and data are preserved.','Ticket design and messages are specific to the selected server.':'Ticket design and messages are specific to the selected server.','Ticket panel title':'Ticket panel title','Panel color (HEX)':'Panel color (HEX)','Panel description':'Panel description','Ticket panel image':'Panel image','Choose an image (PNG / JPG / WEBP / GIF)':'Choose an image (PNG / JPG / WEBP / GIF)','Open ticket button label':'Open ticket button label','Ticket message title':'Ticket message title','Ticket message':'Ticket message','Support':'Support','Write a clear description for members…':'Write a clear description for members…','How can we help you?':'How can we help you?','Run action':'Run action','Actions use the bot permissions and are recorded in the audit log.':'Actions use the bot permissions and are recorded in the audit log.','No activity recorded yet.':'No activity recorded yet.','Backups (latest 10)':'Backups (latest 10)','No backups available yet.':'No backups available yet.','Latest settings changes':'Recent settings changes','حفظ ونشر':'Save & Publish','Save settings':'Save Settings','All changes saved':'All changes saved','عندك تعديلات ما انحفظت':'You have unsaved changes','جاري الحفظ...':'Saving…','تم Download الإعدادات العامة وموارد السيرفر المحدد.':'Global settings and selected server resources loaded.','عندك تعديلات ما انحفظت. تبي تبدّل السيرفر وتفقدها؟':'You have unsaved changes. Switch servers and discard them?','Not selected':'Not selected','Select a publishing channel':'Select a publishing channel','Select a channel':'Select a channel','اختر Announcement channel':'Select announcement channel','Select a role':'Select a role','Select a member':'Select a member','Reroll':'Reroll','End':'End','Close':'Close','Reopen':'Reopen','Delete':'Delete','Download':'Download','إضافة':'Add','Remove':'Remove','No Managers have been added yet.':'No Managers have been added yet.','تأكيد Remove صلاحية Manager من هذا الحساب؟':'Remove Manager access from this account?','تمت Add Manager ✓':'Manager added ✓','تمت Remove Manager ✓':'Manager removed ✓','البوت متصل':'Online','البوت غير متصل':'Offline','متصل':'Online','غير متصل':'Offline','البوت مو موجود بأي سيرفر.':'The bot is not in any server.','سجّل دخولك أول.':'Please sign in first.','غير مصرح.':'Unauthorized.','السيرفر غير موجود.':'Server not found.','انحفظت التعديلات بنجاح ✓':'Changes saved ✓','تحديث':'Refresh','نشر':'Publish','Create backup now':'Create backup now','إنشاء نسخة احتياطية':'Create backup','Send announcement':'Send announcement','نشر الإيمبد':'Publish embed','Publish ticket panel':'Publish ticket panel','Select a publishing channel أول':'Select a publishing channel first','جاري النشر...':'Publishing…','جاري الإرسال...':'Sending…','جاري إنشاء النسخة...':'Creating backup…','تم إنشاء النسخة الاحتياطية ✓':'Backup created ✓','تم نشر الإيمبد ✓':'Embed published ✓','تم Send announcement ✓':'Announcement sent ✓','تم تحديث الطلب ✓':'Request updated ✓','تم تحديث التذكرة ✓':'Ticket updated ✓','تم حفظ النسخة وDelete التذكرة ✓':'Transcript saved and ticket deleted ✓','تحدث السجل ✓':'Audit log refreshed ✓','تحدثت البيانات ✓':'Data refreshed ✓','تم تصدير إعدادات السيرفر ✓':'Server settings exported ✓','Announcement title':'Announcement title','Enter message content to preview it here.':'Enter message content to preview it here.','Manage open and closed tickets':'Manage open and closed tickets','Latest tickets':'Latest tickets','سجل التغييرات والنسخ الاحتياطية':'Audit log and backups','ملخص البوت والسيرفر المحدد':'Bot and selected server overview','إدارة الحسابات المصرح لها فقط':'Manage authorized dashboard accounts','الحالة والنشاط والتحكم العام':'Bot status, presence and global controls','إدارة السحوبات والwinnersين':'Manage giveaways and winners','مراجعة اقتراحات الأعضاء':'Review member suggestions','إدارة طلبات الانضمام':'Manage applications','إجراءات Moderation على أعضاء السيرفر':'Moderation actions for server members','إنشاء وتخصيص رسائل Embed':'Create and customize Embed messages','Send Text Announcement للسيرفر':'Send a text announcement to the server','تخصيص رسائل Welcome':'Customize welcome messages','تحديد موارد السيرفر المحدد':'Configure resources for the selected server','متابعة نشاط البوت والسيرفر':'Monitor bot and server activity','إدارة المدراء متاحة لمالك اللوحة فقط.':'Manager administration is owner-only.','تأكيد Approve الطلب؟':'Approve this request?','تأكيد Reject الطلب؟':'Reject this request?','تأكيد End Giveaways واختيار الwinnersين؟':'End this giveaway and select winners?','تأكد Delete التذكرة؟ بينحفظ Transcript في Log channel قبل الDelete.':'Delete this ticket? A transcript will be saved to the log channel first.','تم تحديث Suggestions ✓':'Suggestions refreshed ✓','تم تحديث Applications ✓':'Applications refreshed ✓','تم تحديث السحوبات ✓':'Giveaways refreshed ✓','تم اختيار winnersين جدد ✓':'New winners selected ✓','اننشرت لوحة التكتات ✓':'Ticket panel published ✓','تم Publish ticket panel بنجاح.':'Ticket panel published successfully.','تم Download الإعدادات العامة وموارد السيرفر المحدد.':'Global settings and server resources loaded.'
 };
 Object.assign(dashboardTranslations,{
 'صورة الحساب':'Account avatar','معاينة الصورة':'Image preview','معاينة Embed image':'Embed image preview','نظرة عامة':'Overview','النشاط موحد على مستوى البوت، وإعدادات الأنظمة مستقلة لكل سيرفر.':'Bot presence is global; system settings are isolated per server.','جاري التحقق من البوت...':'Checking bot status…','اختر السيرفر':'Select server','خصص تجربة سيرفرك، عدّل رسائل Welcome والتكتات، واضبط Channels & Roles. اختر السيرفر وابدأ التعديل.':'Customize your server, update welcome and ticket messages, and manage channels and roles. Select a server to get started.','النشاط عام للبوت — إعدادات الأنظمة خاصة بالسيرفر المحدد':'Global bot presence — system settings apply to the selected server.','Activity text وBot status عامة؛ أما الأنظمة هنا فتخص السيرفر المحدد. عند إيقاف نظام تختفي أوامره وصفحته من هذا السيرفر، وترجع عند تفعيله. إعداداته وبياناته تبقى محفوظة.':'Activity text and bot status are global. Systems apply only to the selected server. Disabled systems hide their slash commands and dashboard pages; enabling them restores both. Existing settings and data are preserved.','حفظ ونشر':'Save & Publish','عندك تعديلات ما انحفظت':'You have unsaved changes','جاري الحفظ...':'Saving…','تم Download الإعدادات العامة وموارد السيرفر المحدد.':'Global settings and selected server resources loaded.','عندك تعديلات ما انحفظت. تبي تبدّل السيرفر وتفقدها؟':'You have unsaved changes. Switch servers and discard them?','اختر Announcement channel':'Select announcement channel','إضافة':'Add','تأكيد Remove صلاحية Manager من هذا الحساب؟':'Remove Manager access from this account?','تمت Add Manager ✓':'Manager added ✓','تمت Remove Manager ✓':'Manager removed ✓','البوت متصل':'Online','البوت غير متصل':'Offline','متصل':'Online','غير متصل':'Offline','البوت مو موجود بأي سيرفر.':'The bot is not in any server.','سجّل دخولك أول.':'Please sign in first.','غير مصرح.':'Unauthorized.','السيرفر غير موجود.':'Server not found.','انحفظت التعديلات بنجاح ✓':'Changes saved ✓','تحديث':'Refresh','نشر':'Publish','إنشاء نسخة احتياطية':'Create backup','نشر الإيمبد':'Publish Embed','Select a publishing channel أول':'Select a publishing channel first','جاري النشر...':'Publishing…','جاري الإرسال...':'Sending…','جاري إنشاء النسخة...':'Creating backup…','تم إنشاء النسخة الاحتياطية ✓':'Backup created ✓','تم نشر الإيمبد ✓':'Embed published ✓','تم Send announcement ✓':'Announcement sent ✓','تم تحديث الطلب ✓':'Request updated ✓','تم تحديث التذكرة ✓':'Ticket updated ✓','تم حفظ النسخة وDelete التذكرة ✓':'Transcript saved and ticket deleted ✓','تحدث السجل ✓':'Audit log refreshed ✓','تحدثت البيانات ✓':'Data refreshed ✓','تم تصدير إعدادات السيرفر ✓':'Server settings exported ✓','سجل التغييرات والنسخ الاحتياطية':'Settings history and backups','ملخص البوت والسيرفر المحدد':'Bot and selected server overview','إدارة الحسابات المصرح لها فقط':'Manage authorized dashboard accounts','الحالة والنشاط والتحكم العام':'Bot status, presence and global controls','إدارة السحوبات والwinnersين':'Manage giveaways and winners','مراجعة اقتراحات الأعضاء':'Review member suggestions','إدارة طلبات الانضمام':'Manage applications','إجراءات Moderation على أعضاء السيرفر':'Moderation actions for server members','إنشاء وتخصيص رسائل Embed':'Create and customize Embed messages','Send Text Announcement للسيرفر':'Send text announcements to the server','تخصيص رسائل Welcome':'Customize welcome messages','تحديد موارد السيرفر المحدد':'Configure resources for the selected server','متابعة نشاط البوت والسيرفر':'Monitor bot and server activity','إدارة المدراء متاحة لمالك اللوحة فقط.':'Manager administration is owner-only.','تأكيد Approve الطلب؟':'Approve this request?','تأكيد Reject الطلب؟':'Reject this request?','تأكيد End Giveaways واختيار الwinnersين؟':'End this giveaway and select winners?','تأكد Delete التذكرة؟ بينحفظ Transcript في Log channel قبل الDelete.':'Delete this ticket? A transcript will be saved to the log channel first.','تم تحديث Suggestions ✓':'Suggestions refreshed ✓','تم تحديث Applications ✓':'Applications refreshed ✓','تم تحديث السحوبات ✓':'Giveaways refreshed ✓','تم اختيار winnersين جدد ✓':'New winners selected ✓','اننشرت لوحة التكتات ✓':'Ticket panel published ✓','تم Publish ticket panel بنجاح.':'Ticket panel published successfully.','صار خطأ، حاول مرة ثانية':'Something went wrong. Please try again.','اقتراح قديم بدون نص محفوظ':'Legacy suggestion without saved text','الخبرة:':'Experience:','سبب التقديم:':'Why do you want to join:','التواجد:':'Availability:','اكتب Discord User ID صحيح.':'Enter a valid Discord User ID.','هذا حساب Discord غير مضاف كمالك أو Manager. ادخل بالحساب الصحيح أو خلّ المالك يضيف حسابك.':'This Discord account is not an authorized Owner or Manager. Sign in with an authorized account or ask the Owner to add you.','تم إلغاء تسجيل الدخول من Discord.':'Discord sign-in was cancelled.','انتهت جلسة تسجيل الدخول. حدّث الصفحة وحاول مرة ثانية.':'Your sign-in session expired. Refresh and try again.','Discord ما أكمل تسجيل الدخول. تأكد من Client ID وClient Secret وRedirect URI.':'Discord sign-in failed. Check the Client ID, Client Secret and Redirect URI.','تحدثت Suggestions ✓':'Suggestions refreshed ✓','تحدثت Applications ✓':'Applications refreshed ✓','انتهى السحب وتم اختيار الwinnersين ✓':'Giveaway ended and winners selected ✓','تحدثت السحوبات ✓':'Giveaways refreshed ✓','جاري التنفيذ...':'Executing…','تم تنفيذ':'Executed','بنجاح.':'successfully.','تم Run action ✓':'Action completed ✓','حجم الصورة أكبر من 8MB':'Image exceeds the 8 MB limit.','نوع الصورة غير مدعوم':'Unsupported image type.','تعذر رفع الصورة':'Unable to upload image.','تم رفع الصورة بنجاح ✓':'Image uploaded ✓','جاري الحفظ':'Saving','فشل الحفظ — حاول مرة ثانية':'Save failed — try again.','حفظ التعديلات ↗':'Save changes ↗','اختر Announcement channel أول':'Select an announcement channel first','اكتب إعلانًا من 1 إلى 1900 حرف':'Enter an announcement between 1 and 1,900 characters.','تأكيد Send announcement النصي إلى Channel المحدد؟':'Send this text announcement to the selected channel?','Select a channel Publish ticket panel أول':'Select a channel to publish the ticket panel first.','تصميم التكتات وإدارة الطلبات':'Ticket design and request management','ابحث في الخيارات':'Search options','اختر...':'Select…','ما لقيت نتيجة':'No results found'
@@ -857,7 +780,7 @@ $('manager-list').addEventListener('click',async event=>{
  catch(error){notify(error.message,true);button.disabled=false}
 });
 
-const defaultStudio={brand:'𝗤𝗲𝘃𝗼𝗿𝗮',logo:'/brand.jpg',accent:'#ad8aff',background:'#080811',surface:'#18172a',text:'#f7f5ff',font:'Inter',radius:'19',width:'1440',sidebar:'250',tagline:'BOT CONTROL CENTER',heroTitle:'Everything under your control.',heroDescription:'Customize the bot and your servers from one place.',buttonRadius:'12',backgroundImage:''};
+const defaultStudio={brand:'Qevora',logo:'/brand.jpg',accent:'#ad8aff',background:'#080811',surface:'#18172a',text:'#f7f5ff',font:'Inter',radius:'19',width:'1440',sidebar:'250',tagline:'BOT CONTROL CENTER',heroTitle:'Everything under your control.',heroDescription:'Customize the bot and your servers from one place.',buttonRadius:'12',backgroundImage:''};
 function studioValues(){return {brand:$('studio-brand').value.trim(),logo:$('studio-logo').value.trim(),accent:$('studio-accent').value,background:$('studio-background').value,surface:$('studio-surface').value,text:$('studio-text').value,font:$('studio-font').value,radius:$('studio-radius').value,width:$('studio-width').value,sidebar:$('studio-sidebar').value,tagline:$('studio-tagline').value,heroTitle:$('studio-hero-title').value,heroDescription:$('studio-hero-description').value,buttonRadius:$('studio-button-radius').value,backgroundImage:$('studio-background-image').value.trim()}}
 function applyStudio(values={}){const v={...defaultStudio,...values},root=document.documentElement;root.style.setProperty('--site-accent',v.accent);root.style.setProperty('--purple',v.accent);root.style.setProperty('--bg',v.background);root.style.setProperty('--site-surface',v.surface);root.style.setProperty('--site-text',v.text);root.style.setProperty('--site-radius',v.radius+'px');root.style.setProperty('--site-button-radius',v.buttonRadius+'px');root.style.setProperty('--site-width',v.width+'px');root.style.setProperty('--sidebar-width',v.sidebar+'px');document.body.style.fontFamily='"'+v.font+'",system-ui,sans-serif';document.body.style.backgroundImage=v.backgroundImage?'linear-gradient(rgba(8,8,17,.78),rgba(8,8,17,.9)),url("'+v.backgroundImage.replace(/["\\\\]/g,'')+'")':'';document.querySelectorAll('.brand-name').forEach(el=>el.textContent=v.brand);document.querySelectorAll('.brand-sub').forEach(el=>el.textContent=v.tagline);document.querySelectorAll('.brand-mark img,.login-logo img').forEach(el=>el.src=v.logo||'/brand.jpg');const heroTitle=document.querySelector('.hero h2'),heroDescription=document.querySelector('.hero p');if(heroTitle)heroTitle.textContent=v.heroTitle;if(heroDescription)heroDescription.textContent=v.heroDescription;document.querySelectorAll('.btn').forEach(el=>el.style.borderRadius=v.buttonRadius+'px');document.title=v.brand+' — Control Center';const footer=document.querySelector('.footer');if(footer)footer.textContent=v.brand+' · Private control center';}
 async function loadPublicDesign(){const data=await api('/api/owner/site-design');applyStudio({...defaultStudio,...data.design})}
@@ -965,7 +888,7 @@ $('publish').addEventListener('click',async()=>{const channelId=$('publish-chann
 $('create-backup').addEventListener('click',async()=>{const button=$('create-backup');button.disabled=true;button.textContent='جاري إنشاء النسخة...';try{await api('/api/backups',{method:'POST',body:'{}'});await loadHistory();notify('تم إنشاء النسخة الاحتياطية ✓')}catch(e){notify(e.message,true)}finally{button.disabled=false;button.textContent='Create backup now'}});
 $('refresh-history').addEventListener('click',()=>loadHistory().then(()=>notify('تحدث السجل ✓')).catch(e=>notify(e.message,true)));
 $('refresh-overview').addEventListener('click',()=>Promise.all([loadOverview(),loadResources()]).then(()=>notify('تحدثت البيانات ✓')).catch(e=>notify(e.message,true)));
-$('export-settings').addEventListener('click',()=>{const data={app:'𝗤𝗲𝘃𝗼𝗿𝗮',guildId,exportedAt:new Date().toISOString(),settings:currentValues()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='qevora-'+guildId+'-settings.json';a.click();URL.revokeObjectURL(url);notify('تم تصدير إعدادات السيرفر ✓')});
+$('export-settings').addEventListener('click',()=>{const data={app:'Qevora',guildId,exportedAt:new Date().toISOString(),settings:currentValues()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='qevora-'+guildId+'-settings.json';a.click();URL.revokeObjectURL(url);notify('تم تصدير إعدادات السيرفر ✓')});
 window.addEventListener('beforeunload',event=>{if(ids.some(id=>($(id)?.value.trim()||'')!==(baseline[id]||''))){event.preventDefault();event.returnValue=''}});
 function initReveal(){const items=document.querySelectorAll('.reveal');if(!('IntersectionObserver'in window)){items.forEach(x=>x.classList.add('visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08});items.forEach(x=>observer.observe(x))}
 const navLinks=[...document.querySelectorAll('.nav a')];
