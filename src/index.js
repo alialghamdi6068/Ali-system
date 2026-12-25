@@ -111,7 +111,25 @@ client.on('shardReconnecting',shardId=>console.warn('[𝗤𝗲𝘃𝗼𝗿𝗮] 
 client.on('shardResume',(shardId,replayedEvents)=>console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Gateway shard '+shardId+' resumed; replayed '+replayedEvents+' events.'))
 client.on('guildMemberAdd',async m=>{if(configuration.getGuild(m.guild.id,'antiraid_enabled')!=='false'){const joinRisk=abuseGuard.recordJoin(m.guild.id,m.id,{bot:m.user.bot});if(joinRisk.bot)log(m.guild,'🛡️ دخل حساب بوت جديد: '+m.user.tag+' ('+m.id+'). راجع صلاحية إضافته.');if(joinRisk.shouldAlert)log(m.guild,'🚨 تنبيه Anti-Raid: تم رصد '+joinRisk.count+' انضمامات خلال 15 ثانية. راجع الأعضاء الجدد وسجلات التدقيق.');}const wid=get(m.guild.id,'welcome');if(configuration.getGuild(m.guild.id,'welcome_enabled')!=='false'&&wid){const ch=await m.guild.channels.fetch(wid).catch(()=>null);if(ch?.isTextBased()){const title=configuration.getGuild(m.guild.id,'welcome_title')||'يا هلا والله!';const description=(configuration.getGuild(m.guild.id,'welcome_description')||'نورت السيرفر يا {user} ❤️').replaceAll('{user}',m.toString()).replaceAll('{server}',m.guild.name).replaceAll('{count}',String(m.guild.memberCount));const color=parseHexColor(configuration.getGuild(m.guild.id,'welcome_color')||'#5865F2')??C.main;const embed=new EmbedBuilder().setColor(color).setTitle(title).setDescription(description).setThumbnail(m.user.displayAvatarURL()).setTimestamp();const image=configuration.getGuild(m.guild.id,'welcome_image');if(image)embed.setImage(image);await ch.send({embeds:[embed]}).catch(()=>{});}}const role=get(m.guild.id,'autorole');if(configuration.getGuild(m.guild.id,'autorole_enabled')!=='false'&&role)await m.roles.add(role,'𝗤𝗲𝘃𝗼𝗿𝗮 autorole').catch(()=>{});});
 client.on('messageCreate',async m=>{if(!m.guild||m.author?.bot||m.webhookId)return;if(configuration.getGuild(m.guild.id,'antispam_enabled')==='false')return;const mentionCount=m.mentions.users.size+m.mentions.roles.size+(m.mentions.everyone?1:0);const result=abuseGuard.inspectMessage({guildId:m.guild.id,userId:m.author.id,content:m.content,mentionCount});if(!result.spam)return;const privileged=m.member?.permissions?.has(P.Administrator)||m.member?.permissions?.has(P.ManageMessages);if(privileged)return;await m.delete().catch(()=>{});log(m.guild,'🛡️ Anti-Spam: تم حذف رسالة مزعجة من '+m.author.toString()+' في '+m.channel.toString()+' | السبب: '+result.reason);});
-client.on('guildMemberRemove',m=>{abuseGuard.clearMember(m.guild.id,m.id);log(m.guild,'👋 طلع من السيرفر: '+m.user.toString());});
+client.on('guildMemberRemove',async m=>{
+ abuseGuard.clearMember(m.guild.id,m.id);
+ log(m.guild,'👋 طلع من السيرفر: '+m.user.toString());
+ if(configuration.getGuild(m.guild.id,'goodbye_enabled')==='false')return;
+ const channelId=configuration.getGuild(m.guild.id,'goodbye_channel');
+ if(!channelId)return;
+ const channel=await m.guild.channels.fetch(channelId).catch(()=>null);
+ if(!channel?.isTextBased?.())return;
+ const title=configuration.getGuild(m.guild.id,'goodbye_title')||'وداعًا 👋';
+ const description=(configuration.getGuild(m.guild.id,'goodbye_message')||'غادر {user} السيرفر. نتمى نشوفك على خير.')
+  .replaceAll('{user}',m.user.toString())
+  .replaceAll('{username}',m.user.username)
+  .replaceAll('{server}',m.guild.name)
+  .replaceAll('{count}',String(m.guild.memberCount));
+ const color=parseHexColor(configuration.getGuild(m.guild.id,'goodbye_color')||'#5865F2')??C.main;
+ const embed=new EmbedBuilder().setColor(color).setTitle(title).setDescription(description).setThumbnail(m.user.displayAvatarURL()).setTimestamp();
+ const image=configuration.getGuild(m.guild.id,'goodbye_image');if(image)embed.setImage(image);
+ await channel.send({embeds:[embed],allowedMentions:{parse:[]}}).catch(error=>console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Goodbye message failed:',error.message));
+});
 client.on('guildBanAdd',b=>log(b.guild,'⛔ انحظر العضو: '+b.user.toString()));
 client.on('guildBanRemove',b=>log(b.guild,'♻️ انشال الحظر عن: '+b.user.toString()));
 client.on('guildMemberUpdate',(oldM,newM)=>{const before=oldM.roles.cache,after=newM.roles.cache;const added=after.filter(r=>r.id!==newM.guild.id&&!before.has(r.id));const removed=before.filter(r=>r.id!==oldM.guild.id&&!after.has(r.id));if(added.size||removed.size)log(newM.guild,'🎭 تغيّرت رتب '+newM.user.toString()+' | إضافة: '+(added.map(r=>r.name).join(', ')||'لا يوجد')+' | إزالة: '+(removed.map(r=>r.name).join(', ')||'لا يوجد'));if(oldM.nickname!==newM.nickname)log(newM.guild,'✏️ تغيّر لقب '+newM.user.toString()+' من '+(oldM.nickname||'بدون')+' إلى '+(newM.nickname||'بدون'));});
