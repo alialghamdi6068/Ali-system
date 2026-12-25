@@ -348,7 +348,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         const logsChannelId=configuration?.getGuild(guildId,'logs')||'';
-        const result=await manageTicket({db,guild,channelId:String(body.channelId||''),action:body.action,logsChannelId,closedBy:session.userId,actorId:session.userId,closeReason:body.closeReason});
+        const result=await manageTicket({db,guild,channelId:String(body.channelId||''),action:body.action,logsChannelId,closedBy:session.userId,actorId:session.userId});
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'ticket_'+body.action,JSON.stringify({channelId:result.channelId,status:result.status,transcriptMessages:result.transcriptMessages||0}),Date.now());
         return send(res,200,{ok:true,result});
       }catch(error){logger.error('[Dashboard] Ticket action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ إجراء التذكرة.'});}
@@ -541,6 +541,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       return send(res,200,fs.readFileSync(file,'utf8'),'text/html; charset=utf-8');
     }
     if(req.method==='GET' && url.pathname==='/') {
+      if(authenticated){res.writeHead(302,{location:'/dashboard','cache-control':'no-store'});return res.end();}
       const file=path.join(publicDir,'home.html');
       if(!fs.existsSync(file))return send(res,500,{error:'Homepage UI missing.'});
       return send(res,200,fs.readFileSync(file,'utf8'),'text/html; charset=utf-8');
