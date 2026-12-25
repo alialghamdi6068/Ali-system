@@ -37,7 +37,7 @@ test('normalizes repeated whitespace before duplicate-message detection', () => 
   const guard = createAbuseGuard({ now: () => now, duplicateLimit: 2 });
   assert.equal(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'hello    world' }).spam, false);
   now += 100;
-  assert.deepEqual(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'hello\tworld' }), { spam: true, reason: 'duplicate' });
+  assert.deepEqual(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'hello\tworld' }), { spam: true, reason: 'duplicate', shouldAlert: true });
 });
 
 test('flags excessive mentions and ignores bots, webhooks, and other guilds', () => {
