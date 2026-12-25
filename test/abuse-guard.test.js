@@ -49,3 +49,23 @@ test('prunes expired activity and can clear one guild member state', () => {
   guard.clearMember('g', 'u');
   assert.equal(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'third' }).spam, false);
 });
+
+test('bounds retained guild and member activity state', () => {
+  const guard = createAbuseGuard({ maxTrackedGuilds: 2, maxTrackedMembers: 2 });
+  guard.recordJoin('g1', 'u1');
+  guard.recordJoin('g2', 'u2');
+  guard.recordJoin('g3', 'u3');
+  assert.deepEqual(guard.getStats(), { trackedGuilds: 2, trackedMembers: 0 });
+  guard.inspectMessage({ guildId: 'g2', userId: 'u2', content: 'one' });
+  guard.inspectMessage({ guildId: 'g2', userId: 'u3', content: 'two' });
+  guard.inspectMessage({ guildId: 'g2', userId: 'u4', content: 'three' });
+  assert.deepEqual(guard.getStats(), { trackedGuilds: 2, trackedMembers: 2 });
+});
+
+test('clears all abuse activity for a guild', () => {
+  const guard = createAbuseGuard();
+  guard.recordJoin('g1', 'u1');
+  guard.inspectMessage({ guildId: 'g1', userId: 'u1', content: 'hello' });
+  guard.clearGuild('g1');
+  assert.deepEqual(guard.getStats(), { trackedGuilds: 0, trackedMembers: 0 });
+});
