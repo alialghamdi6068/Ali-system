@@ -15,14 +15,14 @@ test('ticket creation gate rejects a concurrent duplicate and releases cleanly',
   assert.equal(typeof gate.acquire('guild-1', 'user-1'), 'function');
 });
 
-test('ticket controls require a reason before closing and retain staff claim', () => {
+test('ticket controls close immediately without requiring a reason and retain staff claim', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
   const admin = fs.readFileSync(path.join(__dirname, '..', 'src', 'ticket-admin.js'), 'utf8');
   assert.match(source, /setCustomId\('ticket_claim'\)/);
-  assert.match(source, /ticket_close_reason:'\+i\.message\.id/);
-  assert.match(source, /setRequired\(true\).*setMinLength\(10\).*setMaxLength\(500\)/);
-  assert.match(source, /closeReason:cleanReason/);
-  assert.match(admin, /close_reason=\?/);
+  assert.match(source, /return closeTicket\(i,i\.message\.id\)/);
+  assert.doesNotMatch(source, /ticket_close_reason/);
+  assert.doesNotMatch(admin, /requireCloseReason/);
+  assert.match(admin, /close_reason=NULL/);
   assert.match(source, /assigned_to/);
 });
 
