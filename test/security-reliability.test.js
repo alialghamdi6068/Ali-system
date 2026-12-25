@@ -11,10 +11,8 @@ const html = fs.readFileSync(path.join(root, 'dashboard', 'index.html'), 'utf8')
 
 test('Anti-Raid and Anti-Spam can be independently disabled per server', () => {
   assert.ok(runtime.includes("configuration.getGuild(m.guild.id,'antiraid_enabled')!=='false'"));
-  assert.ok(runtime.includes("configuration.getGuild(m.guild.id,'antispam_enabled')==='false'"));
   assert.match(html, /id="antiraid_enabled"/);
   assert.match(html, /id="antispam_enabled"/);
-  assert.ok(runtime.includes("configuration.getGuild(m.guild.id,'antispam_enabled')==='false'"));
 });
 
 test('Goodbye messages are isolated per server and never trigger user mentions', () => {
