@@ -32,6 +32,14 @@ test('detects repeated-message and rapid-message spam per guild member', () => {
   assert.equal(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'another' }).reason, 'rate');
 });
 
+test('normalizes repeated whitespace before duplicate-message detection', () => {
+  let now = 1000;
+  const guard = createAbuseGuard({ now: () => now, duplicateLimit: 2 });
+  assert.equal(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'hello    world' }).spam, false);
+  now += 100;
+  assert.deepEqual(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'hello\tworld' }), { spam: true, reason: 'duplicate' });
+});
+
 test('flags excessive mentions and ignores bots, webhooks, and other guilds', () => {
   const guard = createAbuseGuard({ mentionLimit: 3 });
   assert.equal(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'ping', mentionCount: 4 }).reason, 'mentions');
