@@ -22,7 +22,7 @@ if(!suggestionColumns.includes('channel'))db.exec('ALTER TABLE suggestions ADD C
 if(!suggestionColumns.includes('content'))db.exec('ALTER TABLE suggestions ADD COLUMN content TEXT');
 if(!suggestionColumns.includes('created_at'))db.exec('ALTER TABLE suggestions ADD COLUMN created_at INTEGER');
 const configuration=createConfigurationService({db});
-const migrationApplied=db.prepare("SELECT 1 FROM configuration_migrations WHERE version='legacy-global-settings-v1'").get();
+const migrationApplied=db.prepare("SELECT 1 FROM configuration_migrations WHERE version='legacy-global-settings-v2'").get();
 if(!migrationApplied && db.name && db.name!==':memory:') {
  const backupDir=path.join(path.dirname(path.resolve(db.name)),'backups');
  fs.mkdirSync(backupDir,{recursive:true});
