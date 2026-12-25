@@ -1,6 +1,6 @@
 'use strict';
 
-const GLOBAL_KEYS = ['activity_text', 'activity_type', 'activity_status'];
+const GLOBAL_KEYS = ['activity_text', 'activity_type', 'activity_status', 'welcome_title', 'welcome_description', 'welcome_image', 'welcome_color', 'ticket_panel_title', 'ticket_panel_description', 'ticket_panel_image', 'ticket_panel_color', 'ticket_title', 'ticket_description', 'ticket_image', 'ticket_color', 'ticket_button_label'];
 const GUILD_KEYS = [
   'tickets_enabled', 'welcome_enabled', 'autorole_enabled', 'logs_enabled', 'moderation_enabled',
   'suggestions_enabled', 'applications_enabled', 'giveaways_enabled', 'dm_enabled', 'embed_enabled', 'announce_enabled', 'antiraid_enabled', 'antispam_enabled', 'goodbye_enabled', 'levels_enabled',
@@ -8,9 +8,7 @@ const GUILD_KEYS = [
   'suggestion_title', 'suggestion_footer', 'suggestion_color', 'suggestion_accept_label', 'suggestion_reject_label',
   'application_panel_title', 'application_panel_description', 'application_button_label', 'application_title', 'application_color', 'application_accept_label', 'application_reject_label',
   'disabled_commands', 'command_shortcuts', 'logs_title', 'logs_color', 'ticket_close_button_label', 'ticket_reopen_button_label', 'ticket_delete_button_label', 'ticket_closed_title', 'ticket_closed_description', 'ticket_reopen_title', 'ticket_reopen_description',
-  'welcome_title', 'welcome_description', 'welcome_image', 'welcome_color', 'goodbye_title', 'goodbye_message', 'goodbye_image', 'goodbye_color', 'levelup_message',
-  'ticket_panel_title', 'ticket_panel_description', 'ticket_panel_image', 'ticket_panel_color',
-  'ticket_title', 'ticket_description', 'ticket_image', 'ticket_color', 'ticket_button_label',
+  'goodbye_title', 'goodbye_message', 'goodbye_image', 'goodbye_color', 'levelup_message',
   'ticketcategory', 'ticketstaff', 'modrole', 'logs', 'suggestions', 'applications', 'welcome', 'autorole', 'goodbye_channel', 'levelup_channel'
 ];
 
@@ -83,19 +81,19 @@ const SETTING_REGISTRY = Object.freeze({
   ticket_reopen_title: { ...stringRule(256), defaultValue: '🔓 التذكرة رجعت مفتوحة' },
   ticket_reopen_description: { ...stringRule(4000), defaultValue: 'رقم التذكرة: **{number}**' },
 
-  welcome_title: stringRule(256),
-  welcome_description: stringRule(4000),
-  welcome_image: imageRule(),
-  welcome_color: colorRule(),
-  ticket_panel_title: stringRule(256),
-  ticket_panel_description: stringRule(4000),
-  ticket_panel_image: imageRule(),
-  ticket_panel_color: colorRule(),
-  ticket_title: stringRule(256),
-  ticket_description: stringRule(4000),
-  ticket_image: imageRule(),
-  ticket_color: colorRule(),
-  ticket_button_label: { ...stringRule(80), defaultValue: 'افتح تذكرة' },
+  welcome_title: stringRule(256, {}, 'global'),
+  welcome_description: stringRule(4000, {}, 'global'),
+  welcome_image: imageRule('global'),
+  welcome_color: colorRule('global'),
+  ticket_panel_title: stringRule(256, {}, 'global'),
+  ticket_panel_description: stringRule(4000, {}, 'global'),
+  ticket_panel_image: imageRule('global'),
+  ticket_panel_color: colorRule('global'),
+  ticket_title: stringRule(256, {}, 'global'),
+  ticket_description: stringRule(4000, {}, 'global'),
+  ticket_image: imageRule('global'),
+  ticket_color: colorRule('global'),
+  ticket_button_label: { ...stringRule(80, {}, 'global'), defaultValue: 'افتح تذكرة' },
   ticketcategory: { scope: 'guild', type: 'discord-channel-category', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) },
   ticketstaff: { scope: 'guild', type: 'discord-role', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) },
   modrole: { scope: 'guild', type: 'discord-role', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) },
@@ -108,7 +106,7 @@ const SETTING_REGISTRY = Object.freeze({
   autorole: { scope: 'guild', type: 'discord-role', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) }
 });
 
-const MIGRATION_VERSION = 'legacy-global-settings-v1';
+const MIGRATION_VERSION = 'legacy-global-settings-v2';
 
 function createConfigurationService({ db }) {
   if (!db || typeof db.prepare !== 'function') throw new TypeError('A better-sqlite3 database instance is required.');
