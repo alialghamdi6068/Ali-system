@@ -23,7 +23,7 @@ function createLevelingService({ db, now = Date.now, randomXp = () => randomInt(
     if (typeof guildId !== 'string' || !/^\d{17,20}$/.test(guildId) || typeof userId !== 'string' || !/^\d{17,20}$/.test(userId)) throw new TypeError('Valid guild and user IDs are required.');
     const timestamp = Number(now());
     const current = getRow.get(guildId, userId) || { xp: 0, level: 0, last_message_at: 0 };
-    if (timestamp - current.last_message_at < cooldownMs) return { awarded: false, reason: 'cooldown', xp: current.xp, level: current.level, gained: 0, levelUp: false };
+    if (getRow.get(guildId, userId) && timestamp - current.last_message_at < cooldownMs) return { awarded: false, reason: 'cooldown', xp: current.xp, level: current.level, gained: 0, levelUp: false };
     const gained = Math.max(1, Math.min(100, Math.floor(Number(randomXp()) || 0)));
     const xp = current.xp + gained;
     const level = levelForXp(xp);
