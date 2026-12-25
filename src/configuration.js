@@ -3,7 +3,7 @@
 const GLOBAL_KEYS = ['activity_text', 'activity_type', 'activity_status'];
 const GUILD_KEYS = [
   'tickets_enabled', 'welcome_enabled', 'autorole_enabled', 'logs_enabled', 'moderation_enabled',
-  'suggestions_enabled', 'applications_enabled', 'giveaways_enabled', 'dm_enabled', 'embed_enabled', 'announce_enabled',
+  'suggestions_enabled', 'applications_enabled', 'giveaways_enabled', 'dm_enabled', 'embed_enabled', 'announce_enabled', 'antiraid_enabled', 'antispam_enabled',
   'giveaway_title', 'giveaway_description', 'giveaway_color', 'giveaway_button_label', 'giveaway_winner_message',
   'suggestion_title', 'suggestion_footer', 'suggestion_color', 'suggestion_accept_label', 'suggestion_reject_label',
   'application_panel_title', 'application_panel_description', 'application_button_label', 'application_title', 'application_color', 'application_accept_label', 'application_reject_label',
@@ -47,6 +47,8 @@ const SETTING_REGISTRY = Object.freeze({
   dm_enabled: booleanRule(),
   embed_enabled: booleanRule(),
   announce_enabled: booleanRule(),
+  antiraid_enabled: booleanRule(),
+  antispam_enabled: booleanRule(),
   giveaway_title: { ...stringRule(256), defaultValue: '🎉 قيف أواي' },
   giveaway_description: { ...stringRule(4000), defaultValue: '**الجائزة:** {prize}\\n**الفائزين:** {winners}\\n**ينتهي:** {endsAt}\\nاضغط الزر تحت عشان تدخل السحب.' },
   giveaway_color: colorRule(),
