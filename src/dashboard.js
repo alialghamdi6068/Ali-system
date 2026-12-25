@@ -8,6 +8,7 @@ const { manageTicket } = require('./ticket-admin');
 const { manageGiveaway } = require('./giveaway-admin');
 const { manageCommunityRequest } = require('./community-admin');
 const { SYSTEM_COMMANDS } = require('./system-commands');
+const { createRateLimiter, isSameOriginMutation } = require('./dashboard-security');
 
 const sessions = new Map();
 const states = new Map();
@@ -31,13 +32,23 @@ const DASHBOARD_PORT = 1748;
 const DASHBOARD_REDIRECT_URI = 'http://92.6.87.12:1748/auth/callback';
 const ALLOWED_DASHBOARD_USER_ID = String(process.env.DASHBOARD_OWNER_ID || '1293157778030071920').trim();
 const allowedKeys = new Set(Object.keys(SETTING_REGISTRY));
+const authRateLimiter = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 });
+const apiRateLimiter = createRateLimiter({ limit: 120, windowMs: 60 * 1000 });
 
 function send(res, status, body, type='application/json; charset=utf-8') {
   res.writeHead(status, {'content-type': type, 'cache-control': 'no-store', 'x-content-type-options':'nosniff'});
   res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
 }
 function parseCookies(header='') {
-  return Object.fromEntries(header.split(';').map(v=>v.trim().split('=')).filter(v=>v.length===2).map(([k,v])=>[k,decodeURIComponent(v)]));
+  const cookies = {};
+  for (const part of header.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator < 1) continue;
+    const key = part.slice(0, separator).trim();
+    const value = part.slice(separator + 1).trim();
+    try { cookies[key] = decodeURIComponent(value); } catch { continue; }
+  }
+  return cookies;
 }
 function readBody(req) {
   return new Promise((resolve,reject)=>{
@@ -65,6 +76,22 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
   if (db) db.prepare('DELETE FROM dashboard_sessions WHERE expires_at<=?').run(Date.now());
   const server = http.createServer(async (req,res)=>{
     const url = new URL(req.url, 'http://localhost');
+    res.setHeader('x-frame-options', 'DENY');
+    res.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
+    res.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('x-dns-prefetch-control', 'off');
+    res.setHeader('x-permitted-cross-domain-policies', 'none');
+    const clientAddress = req.socket?.remoteAddress || 'unknown';
+    if (url.pathname.startsWith('/auth/')) {
+      const result = authRateLimiter.check(clientAddress);
+      if (!result.allowed) { res.setHeader('retry-after', String(Math.max(1, Math.ceil((result.resetAt - Date.now()) / 1000)))); return send(res, 429, { error: 'Too many sign-in attempts. Try again later.' }); }
+    } else if (url.pathname.startsWith('/api/')) {
+      const result = apiRateLimiter.check(clientAddress);
+      if (!result.allowed) { res.setHeader('retry-after', String(Math.max(1, Math.ceil((result.resetAt - Date.now()) / 1000)))); return send(res, 429, { error: 'Too many dashboard requests. Try again shortly.' }); }
+    }
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && url.pathname.startsWith('/api/') && !isSameOriginMutation(req)) {
+      return send(res, 403, { error: 'Cross-origin dashboard requests are not allowed.' });
+    }
     if (req.method==='GET' && url.pathname==='/auth/discord') {
       if(!clientSecret)return send(res,503,{error:'Discord OAuth Client Secret is missing. Add CLIENT_SECRET to the bot .env file.'});
       for (const [key,entry] of states) if (Date.now()-entry.createdAt>10*60*1000) states.delete(key);
@@ -156,6 +183,17 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       const guilds=[...client.guilds.cache.values()].map(g=>({id:g.id,name:g.name,icon:g.iconURL()}));
       return send(res,200,{userId:session.userId,role:isOwner?'owner':'manager',isOwner,user:{username:session.username,avatar:session.avatar},bot:{online:client.isReady(),username:client.user?.username||null,ping:client.ws?.ping??null},guilds:isOwner?guilds:[]});
     }
+    if(req.method==='GET' && url.pathname==='/api/health') {
+      if(!authenticated)return send(res,401,{error:'Authentication required.'});
+      const guilds=[...client.guilds.cache.values()];
+      const memory=process.memoryUsage();
+      return send(res,200,{
+        status:client.isReady()?'online':'offline',
+        bot:{username:client.user?.username||null,ping:client.ws?.ping??null,guildCount:guilds.length,memberCount:guilds.reduce((total,guild)=>total+Number(guild.memberCount||0),0)},
+        runtime:{uptimeSeconds:Math.floor(process.uptime()),heapUsedMb:Math.round(memory.heapUsed/1024/1024*10)/10,rssMb:Math.round(memory.rss/1024/1024*10)/10,node:process.version},
+        checkedAt:Date.now()
+      });
+    }
     if(req.method==='POST' && url.pathname==='/api/upload-image') {
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       const mime=String(req.headers['content-type']||'').split(';')[0].toLowerCase();
@@ -234,7 +272,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         if(configuration?.getGuild(guildId,'moderation_enabled')==='false')return send(res,403,{error:'نظام الإشراف متوقف من إعدادات البوت.'});
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         const result=await executeModerationAction({guild,action:body.action,userId:body.userId,channelId:body.channelId,roleId:body.roleId,minutes:body.minutes,amount:body.amount,seconds:body.seconds,reason:body.reason});
-        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'moderation_action',JSON.stringify({action:result.action,userId:result.userId||null,channelId:result.channelId||null,roleId:result.roleId||null,deleted:result.deleted??null,seconds:result.seconds??null}),Date.now());
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'moderation_action',JSON.stringify({action:result.action,userId:result.userId||null,channelId:result.channelId||null,roleId:result.roleId||null,deleted:result.deleted??null,seconds:result.seconds??null}),Date.now());
         return send(res,200,{ok:true,result});
       } catch(error){logger.error('[Dashboard] Moderation action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ الإجراء.'});}
     }
@@ -295,7 +333,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         const logsChannelId=configuration?.getGuild(guildId,'logs')||'';
-        const result=await manageTicket({db,guild,channelId:String(body.channelId||''),action:body.action,logsChannelId,closedBy:ALLOWED_DASHBOARD_USER_ID,actorId:ALLOWED_DASHBOARD_USER_ID,closeReason:body.closeReason});
+        const result=await manageTicket({db,guild,channelId:String(body.channelId||''),action:body.action,logsChannelId,closedBy:session.userId,actorId:session.userId,closeReason:body.closeReason});
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'ticket_'+body.action,JSON.stringify({channelId:result.channelId,status:result.status,transcriptMessages:result.transcriptMessages||0}),Date.now());
         return send(res,200,{ok:true,result});
       }catch(error){logger.error('[Dashboard] Ticket action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ إجراء التذكرة.'});}
@@ -313,7 +351,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       try {
         const body=await readBody(req), values=body.settings||{};
         const changed=configuration.setGlobal(values);
-        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'global_settings_updated',JSON.stringify({scope:'global',keys:changed}),Date.now());
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',session.userId,'global_settings_updated',JSON.stringify({scope:'global',keys:changed}),Date.now());
         applySettings(null,values);
         return send(res,200,{ok:true,changed});
       } catch(error) { return send(res,400,{error:error.message}); }
@@ -393,7 +431,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       const guildId=url.searchParams.get('guild');
       if(!guildId || !client.guilds.cache.has(guildId))return send(res,404,{error:'السيرفر غير موجود.'});
       let items=[];
-      if(db)try{items=db.prepare("SELECT action,details,created_at FROM dashboard_audit WHERE guild IN (?, 'global') ORDER BY id DESC LIMIT 40").all(guildId).map(item=>({action:item.action,details:JSON.parse(item.details||'[]'),timestamp:item.created_at}));}catch{}
+      if(db)try{items=db.prepare("SELECT user_id AS userId,action,details,created_at FROM dashboard_audit WHERE guild IN (?, 'global') ORDER BY id DESC LIMIT 40").all(guildId).map(item=>({actorId:item.userId,action:item.action,details:JSON.parse(item.details||'[]'),timestamp:item.created_at}));}catch{}
       return send(res,200,{items});
     }
     if(req.method==='GET' && url.pathname==='/api/backups') {
@@ -454,6 +492,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const embed=new EmbedBuilder().setColor(parseInt(color.replace('#',''),16)).setTitle(title).setDescription(description).setFooter({text:'𝗤𝗲𝘃𝗼𝗿𝗮'}).setTimestamp();
         if(image)embed.setImage(image);
         const message=await channel.send({embeds:[embed]});
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'embed_published',JSON.stringify({channelId:channel.id,messageId:message.id}),Date.now());
         return send(res,200,{ok:true,url:message.url});
       } catch(error){logger.error('[Dashboard] Embed publish failed:',error);return send(res,500,{error:'تعذر نشر الإيمبد. تأكد من صلاحيات البوت.'});}
     }
@@ -474,6 +513,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const label=configuration.getGuild(guild.id,'ticket_button_label')||'افتح تذكرة';
         const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket_open').setLabel(label.slice(0,80)).setEmoji('🎫').setStyle(ButtonStyle.Primary));
         const message=await channel.send({embeds:[embed],components:[row]});
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'ticket_panel_published',JSON.stringify({channelId:channel.id,messageId:message.id}),Date.now());
         return send(res,200,{ok:true,url:message.url});
       } catch(error) { logger.error('[Dashboard] Ticket panel publish failed:',error);return send(res,500,{error:'تعذر نشر اللوحة. تأكد من صلاحيات البوت.'}); }
     }
