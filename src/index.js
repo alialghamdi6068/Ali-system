@@ -119,7 +119,7 @@ client.on('messageCreate',async m=>{
   const result=abuseGuard.inspectMessage({guildId:m.guild.id,userId:m.author.id,content:m.content,mentionCount});
   if(result.spam){
    const privileged=m.member?.permissions?.has(P.Administrator)||m.member?.permissions?.has(P.ManageMessages);
-   if(!privileged){await m.delete().catch(()=>{});log(m.guild,'🛡️ Anti-Spam: تم حذف رسالة مزعجة من '+m.author.toString()+' في '+m.channel.toString()+' | السبب: '+result.reason);return;}
+   if(!privileged){await m.delete().catch(()=>{});if(result.shouldAlert)log(m.guild,'🛡️ Anti-Spam: تم حذف رسائل مزعجة من '+m.author.toString()+' في '+m.channel.toString()+' | السبب: '+result.reason);return;}
   }
  }
  if(configuration.getGuild(m.guild.id,'levels_enabled')==='false'||!String(m.content||'').trim())return;
