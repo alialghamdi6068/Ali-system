@@ -66,6 +66,9 @@ test('system switches and message templates are independent per guild', () => {
     assert.equal(config.getGuild('11111111111111111', 'antiraid_enabled'), 'true');
     assert.equal(config.getGuild('11111111111111111', 'antispam_enabled'), 'true');
     assert.equal(config.getGuild('11111111111111111', 'goodbye_enabled'), 'true');
+    assert.equal(config.getGuild('11111111111111111', 'levels_enabled'), 'true');
+    assert.equal(config.getGuild('11111111111111111', 'levelup_channel'), '');
+    assert.ok(config.getGuild('11111111111111111', 'levelup_message').includes('{level}'));
     assert.equal(config.getGuild('11111111111111111', 'goodbye_channel'), '');
     assert.ok(config.getGuild('11111111111111111', 'goodbye_message').includes('{user}'));
     assert.equal(config.getGuild('33333333333333333', 'tickets_enabled'), 'true');
