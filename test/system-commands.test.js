@@ -7,7 +7,7 @@ const commands = ['help','config','giveaway','reroll','ticketpanel','ticketdelet
 
 test('disabled giveaway removes both giveaway slash commands but keeps unrelated commands', () => {
   const enabled = getEnabledCommands(commands, { giveaways_enabled: 'false' });
-  assert.deepEqual(enabled, ['help','config','ticketpanel','ticketdelete','suggest','applicationpanel','ban','userinfo']);
+  assert.deepEqual(enabled, ['help','config','ticketpanel','ticketdelete','suggest','applicationpanel','ban','userinfo','rank','leaderboard']);
 });
 
 test('re-enabling giveaway restores its commands without changing saved settings', () => {
