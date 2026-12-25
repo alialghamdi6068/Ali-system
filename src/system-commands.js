@@ -23,7 +23,8 @@ const SYSTEM_DASHBOARD_PAGES = Object.freeze({
   moderation_enabled: 'moderation',
   welcome_enabled: 'welcome-section',
   embed_enabled: 'embed-editor',
-  announce_enabled: 'announce-editor'
+  announce_enabled: 'announce-editor',
+  levels_enabled: 'leveling'
 });
 
 function getEnabledCommands(commandNames, settings = {}) {
