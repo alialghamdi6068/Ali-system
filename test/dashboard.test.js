@@ -112,11 +112,13 @@ test('Managers cannot read or mutate any user-server dashboard APIs', () => {
   assert.match(dashboardSource, /guilds:isOwner\?guilds:\[\]/);
 });
 
-test('Managers cannot download database backups or upload shared images', () => {
-  assert.ok(dashboardSource.includes("'GET /api/backups'"));
-  assert.ok(dashboardSource.includes("'POST /api/backups'"));
-  assert.ok(dashboardSource.includes("'POST /api/upload-image'"));
+test('Managers cannot access backups but can upload images for shared bot settings', () => {
+  const routeBlock = dashboardSource.slice(dashboardSource.indexOf('const ownerOnlyGuildRoutes'), dashboardSource.indexOf('if(authenticated&&!isOwner'));
+  assert.ok(routeBlock.includes("'GET /api/backups'"));
+  assert.ok(routeBlock.includes("'POST /api/backups'"));
+  assert.ok(!routeBlock.includes("'POST /api/upload-image'"));
   assert.match(dashboardSource, /url\.pathname\.startsWith\('\/api\/backups\/'\)/);
+  assert.match(dashboardSource, /url\.pathname==='\/api\/upload-image'/);
 });
 
 test('Owner Studio accepts locally uploaded logo and background images', () => {
@@ -138,7 +140,9 @@ test('Overview homepage remains available to Managers', () => {
 test('Manager dashboard is limited to global bot settings and Manager Area', () => {
   assert.match(dashboardHtml, /async function loadGlobalBotSettings\(\)/);
   assert.ok(dashboardHtml.includes("const endpoint=dashboardIsOwner?'/api/settings':'/api/config/global'"));
-  assert.match(dashboardHtml, /dashboardIsOwner\?settings:Object\.fromEntries\(Object\.entries\(settings\)\.filter\(\(\[key\]\)=>key\.startsWith\('activity_'\)\)\)/);
+  assert.match(dashboardHtml, /dashboardIsOwner\?settings:Object\.fromEntries\(Object\.entries\(settings\)\.filter\(\(\[key\]\)=>globalSettingIds\.includes\(key\)\)\)/);
+  assert.ok(dashboardHtml.includes("const globalPresentationIds=['welcome_title'"));
+  assert.ok(dashboardHtml.includes('id="global-presentation-fields"'));
   assert.match(dashboardHtml, /showDashboardPage\(location\.hash\.slice\(1\)\|\|'overview',false\)/);
   assert.match(dashboardHtml, /\$\('guild-system-controls'\)\.hidden=true/);
   assert.ok(dashboardHtml.includes("$('guild').closest('.smart-select').style.display='none'"));
