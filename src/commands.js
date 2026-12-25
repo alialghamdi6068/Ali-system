@@ -25,6 +25,8 @@ new SlashCommandBuilder().setName('role').setDescription('إضافة رتبة ل
 new SlashCommandBuilder().setName('userinfo').setDescription('عرض معلومات الحساب والعضوية والرتب').addUserOption(o=>o.setName('user').setDescription('العضو')),
 new SlashCommandBuilder().setName('serverinfo').setDescription('عرض إحصائيات السيرفر ومعلوماته الأساسية'),
 new SlashCommandBuilder().setName('poll').setDescription('إنشاء تصويت تفاعلي بسؤال واضح').addStringOption(o=>o.setName('question').setDescription('السؤال').setMaxLength(250).setRequired(true)),
+new SlashCommandBuilder().setName('rank').setDescription('عرض مستوى العضو ونقاط الخبرة والترتيب').addUserOption(o=>o.setName('user').setDescription('العضو')),
+new SlashCommandBuilder().setName('leaderboard').setDescription('عرض أفضل أعضاء السيرفر حسب المستوى والخبرة'),
 new SlashCommandBuilder().setName('help').setDescription('عرض الأوامر المتاحة ووصف مختصر لكل أمر')
 ];
 module.exports=commands.map(c=>c.toJSON());
