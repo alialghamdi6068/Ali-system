@@ -11,7 +11,8 @@ const SYSTEM_COMMANDS = Object.freeze({
   logs_enabled: ['logs'],
   dm_enabled: ['dm'],
   embed_enabled: ['embed'],
-  announce_enabled: ['announce']
+  announce_enabled: ['announce'],
+  levels_enabled: ['rank', 'leaderboard']
 });
 
 const SYSTEM_DASHBOARD_PAGES = Object.freeze({
