@@ -712,7 +712,7 @@ input[type="file"] { min-height: 44px; padding: 8px; color: #aaa2b6; }
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⟲</div><div><h2>Backups & Audit Log</h2><div class="panel-sub">SQLite backups and dashboard settings audit log.</div></div></div></div>
         <div class="actions"><button class="btn" id="create-backup" type="button">Create backup now</button><button class="btn secondary" id="refresh-history" type="button">Refresh log</button></div>
         <div class="activity-head">Backups (latest 10)</div><div id="backup-list" class="activity-feed"><div class="empty-state">No backups available yet.</div></div>
-        <div class="activity-head">Latest settings changes</div><div id="history-list" class="activity-feed"><div class="empty-state">No changes recorded yet.</div></div>
+        <div class="activity-head">Latest dashboard activity</div><div id="history-list" class="activity-feed"><div class="empty-state">No changes recorded yet.</div></div>
       </section>
       
     </div>
@@ -760,7 +760,7 @@ async function loadHistory(){
  const [history,backups]=await Promise.all([api('/api/history?guild='+encodeURIComponent(guildId)),api('/api/backups')]);
  $('history-list').innerHTML=history.items.length?history.items.map(item=>{
   const details=item.details||{},keys=Array.isArray(details)?details:(details.keys||[]);
-  const title=item.action==='global_settings_updated'?'Updated global settings':item.action==='guild_settings_updated'?'Updated server resources':item.action==='settings_updated'?'Updated settings':'Other activity';
+  const actionTitles={global_settings_updated:'Updated global settings',guild_settings_updated:'Updated server resources',settings_updated:'Updated settings',manager_added:'Added dashboard manager',manager_removed:'Removed dashboard manager',site_design_updated:'Updated website design',moderation_action:'Moderation action',announcement_sent:'Published announcement',embed_published:'Published embed',ticket_panel_published:'Published ticket panel',backup_created:'Created database backup'};const title=actionTitles[item.action]||String(item.action||'activity').replaceAll('_',' ');
   const scope=details.scope==='global'?' · All servers':details.scope==='guild'?' · Selected server':'';
   return '<div class="activity-row"><div><strong>'+safeText(title)+'</strong><small>'+safeText(keys.join(', ')+scope)+' · By '+safeText(item.actorId||'Unknown')+'</small></div><time>'+new Date(item.timestamp).toLocaleString('en-US')+'</time></div>';
  }).join(''):'<div class="empty-state">No changes recorded yet.</div>';
