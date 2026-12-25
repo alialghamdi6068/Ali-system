@@ -22,26 +22,27 @@ function fixture(status = 'open', overrides = {}) {
   return { db, calls, channel, guild, message };
 }
 
-test('ticket admin refuses closing without a meaningful reason', async () => {
+test('ticket admin closes an open ticket without asking for a reason', async () => {
   const f = fixture();
   try {
-    await assert.rejects(manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'close' }), /سبب الإغلاق/);
-    assert.equal(f.calls.length, 0);
-    assert.equal(f.db.prepare('SELECT status FROM tickets WHERE channel=?').get(f.channel.id).status, 'open');
+    const result = await manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'close', closedBy:'55555555555555555' });
+    assert.equal(result.status,'closed');
+    const ticket = f.db.prepare('SELECT status,closed_by,close_reason FROM tickets WHERE channel=?').get(f.channel.id);
+    assert.deepEqual(ticket,{status:'closed',closed_by:'55555555555555555',close_reason:null});
+    assert.deepEqual(f.calls[0],['permissions','33333333333333333',{SendMessages:false}]);
+    assert.ok(f.calls.some(call=>call[0]==='panel'));
+    assert.match(f.message.lastEdit.embeds[0].data.description,/تم إغلاق التذكرة بواسطة/);
+    assert.doesNotMatch(f.message.lastEdit.embeds[0].data.description,/سبب الإغلاق/);
+    assert.deepEqual(f.message.lastEdit.components[0].components.map(button=>button.data.custom_id),['ticket_reopen','ticket_delete']);
   } finally { f.db.close(); }
 });
 
-test('ticket admin closes an open ticket and stores who closed it and why', async () => {
-  const f = fixture();
+test('ticket admin rolls back close when the ticket panel cannot be updated', async () => {
+  const f = fixture('open',{panelError:true});
   try {
-    const result = await manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'close', closedBy:'55555555555555555', closeReason:'تم حل مشكلة العضو بنجاح' });
-    assert.equal(result.status,'closed');
-    const ticket = f.db.prepare('SELECT status,closed_by,close_reason FROM tickets WHERE channel=?').get(f.channel.id);
-    assert.deepEqual(ticket,{status:'closed',closed_by:'55555555555555555',close_reason:'تم حل مشكلة العضو بنجاح'});
-    assert.deepEqual(f.calls[0],['permissions','33333333333333333',{SendMessages:false}]);
-    assert.ok(f.calls.some(call=>call[0]==='panel'));
-    assert.match(f.message.lastEdit.embeds[0].data.description,/سبب الإغلاق/);
-    assert.deepEqual(f.message.lastEdit.components[0].components.map(button=>button.data.custom_id),['ticket_reopen','ticket_delete']);
+    await assert.rejects(manageTicket({ db:f.db, guild:f.guild, channelId:f.channel.id, action:'close', closedBy:'55555555555555555' }), /panel update failed/);
+    assert.equal(f.db.prepare('SELECT status FROM tickets WHERE channel=?').get(f.channel.id).status,'open');
+    assert.ok(f.calls.some(call=>call[0]==='permissions'&&call[2].SendMessages===true));
   } finally { f.db.close(); }
 });
 
