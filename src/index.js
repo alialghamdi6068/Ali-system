@@ -376,12 +376,10 @@ async function shutdown(signal){
   }
  }catch(error){console.error('[Qevora] Dashboard shutdown failed:',error);}
  try{client.destroy();}catch(error){console.error('[Qevora] Discord client shutdown failed:',error);}
- try{
-  if(db.open){
-   db.pragma('wal_checkpoint(TRUNCATE)');
-   db.close();
-  }
- }catch(error){console.error('[Qevora] Database shutdown failed:',error);}
+ try{if(db.open)db.pragma('wal_checkpoint(TRUNCATE)');}
+ catch(error){console.error('[Qevora] Database checkpoint failed:',error);}
+ try{if(db.open)db.close();}
+ catch(error){console.error('[Qevora] Database shutdown failed:',error);}
 }
 process.on('SIGINT',()=>{shutdown('SIGINT').catch(error=>console.error('[Qevora] Shutdown failed:',error));});
 process.on('SIGTERM',()=>{shutdown('SIGTERM').catch(error=>console.error('[Qevora] Shutdown failed:',error));});
