@@ -14,6 +14,16 @@ test('Anti-Raid and Anti-Spam can be independently disabled per server', () => {
   assert.ok(runtime.includes("configuration.getGuild(m.guild.id,'antispam_enabled')==='false'"));
   assert.match(html, /id="antiraid_enabled"/);
   assert.match(html, /id="antispam_enabled"/);
+  assert.ok(runtime.includes("configuration.getGuild(m.guild.id,'antispam_enabled')==='false'"));
+});
+
+test('Goodbye messages are isolated per server and never trigger user mentions', () => {
+  assert.ok(runtime.includes("configuration.getGuild(m.guild.id,'goodbye_enabled')==='false'"));
+  assert.ok(runtime.includes("configuration.getGuild(m.guild.id,'goodbye_channel')"));
+  assert.ok(runtime.includes("replaceAll('{username}',m.user.username)"));
+  assert.ok(runtime.includes("allowedMentions:{parse:[]}"));
+  assert.match(html, /id="goodbye-section"/);
+  assert.match(html, /id="goodbye_message"/);
 });
 
 test('Gateway disconnects and errors are logged while Discord.js handles reconnects', () => {
