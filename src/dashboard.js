@@ -517,12 +517,12 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const permissions=channel.permissionsFor(client.user);
         if(!permissions?.has(['ViewChannel','SendMessages','EmbedLinks']))return send(res,403,{error:'البوت يحتاج View Channel وSend Messages وEmbed Links في الروم.'});
         const {EmbedBuilder,ActionRowBuilder,ButtonBuilder,ButtonStyle}=require('discord.js');
-        const title=configuration.getGuild(guild.id,'ticket_panel_title')||'الدعم الفني';
-        const description=configuration.getGuild(guild.id,'ticket_panel_description')||'تحتاج مساعدة؟ اضغط الزر وبيفتح لك روم خاص بينك وبين الطاقم.';
-        const color=parseInt((configuration.getGuild(guild.id,'ticket_panel_color')||'#5865F2').replace('#',''),16);
+        const title=configuration.getGlobal('ticket_panel_title')||'الدعم الفني';
+        const description=configuration.getGlobal('ticket_panel_description')||'تحتاج مساعدة؟ اضغط الزر وبيفتح لك روم خاص بينك وبين الطاقم.';
+        const color=parseInt((configuration.getGlobal('ticket_panel_color')||'#5865F2').replace('#',''),16);
         const embed=new EmbedBuilder().setColor(color).setTitle(title).setDescription(description);
-        const image=configuration.getGuild(guild.id,'ticket_panel_image');if(image)embed.setImage(image);
-        const label=configuration.getGuild(guild.id,'ticket_button_label')||'افتح تذكرة';
+        const image=configuration.getGlobal('ticket_panel_image');if(image)embed.setImage(image);
+        const label=configuration.getGlobal('ticket_button_label')||'افتح تذكرة';
         const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket_open').setLabel(label.slice(0,80)).setEmoji('🎫').setStyle(ButtonStyle.Primary));
         const message=await channel.send({embeds:[embed],components:[row]});
         if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'ticket_panel_published',JSON.stringify({channelId:channel.id,messageId:message.id}),Date.now());
