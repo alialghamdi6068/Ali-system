@@ -294,7 +294,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         const result=await manageCommunityRequest({db,guild,kind:body.kind,messageId:String(body.messageId||''),action:body.action});
-        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,body.kind+'_'+body.action,JSON.stringify({messageId:result.messageId}),Date.now());
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,body.kind+'_'+body.action,JSON.stringify({messageId:result.messageId}),Date.now());
         return send(res,200,{ok:true,result});
       }catch(error){logger.error('[Dashboard] Community decision failed:',error);return send(res,400,{error:error.message||'تعذر تحديث الطلب.'});}
     }
@@ -312,7 +312,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const body=await readBody(req),guildId=String(body.guildId||''),guild=client.guilds.cache.get(guildId);
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         const result=await manageGiveaway({db,guildId,messageId:String(body.messageId||''),action:body.action,finishGiveaway});
-        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'giveaway_'+body.action,JSON.stringify({messageId:result.messageId,winners:result.winners.length}),Date.now());
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'giveaway_'+body.action,JSON.stringify({messageId:result.messageId,winners:result.winners.length}),Date.now());
         return send(res,200,{ok:true,result});
       }catch(error){logger.error('[Dashboard] Giveaway action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ إجراء القيف أواي.'});}
     }
@@ -334,7 +334,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         if(!guild)return send(res,404,{error:'السيرفر غير موجود.'});
         const logsChannelId=configuration?.getGuild(guildId,'logs')||'';
         const result=await manageTicket({db,guild,channelId:String(body.channelId||''),action:body.action,logsChannelId,closedBy:session.userId,actorId:session.userId,closeReason:body.closeReason});
-        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'ticket_'+body.action,JSON.stringify({channelId:result.channelId,status:result.status,transcriptMessages:result.transcriptMessages||0}),Date.now());
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'ticket_'+body.action,JSON.stringify({channelId:result.channelId,status:result.status,transcriptMessages:result.transcriptMessages||0}),Date.now());
         return send(res,200,{ok:true,result});
       }catch(error){logger.error('[Dashboard] Ticket action failed:',error);return send(res,400,{error:error.message||'تعذر تنفيذ إجراء التذكرة.'});}
     }
@@ -379,7 +379,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
           } else if(rule.type==='discord-role'&&!guild.roles.cache.has(value))return send(res,400,{error:'اختيار الرتبة غير صالح أو مو تابعة للسيرفر المحدد: '+key});
         }
         const changed=configuration.setGuild(guildId,values);
-        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'guild_settings_updated',JSON.stringify({scope:'guild',keys:changed}),Date.now());
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'guild_settings_updated',JSON.stringify({scope:'guild',keys:changed}),Date.now());
         applySettings(guildId,values);
         return send(res,200,{ok:true,changed});
       } catch(error) { return send(res,400,{error:error.message}); }
@@ -418,8 +418,8 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
           if(Object.keys(guildValues).length)configuration.setGuild(guildId,guildValues);
         })();
         if(db) {
-          if(Object.keys(globalValues).length)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'global_settings_updated',JSON.stringify({scope:'global',keys:Object.keys(globalValues)}),Date.now());
-          if(Object.keys(guildValues).length)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'guild_settings_updated',JSON.stringify({scope:'guild',keys:Object.keys(guildValues)}),Date.now());
+          if(Object.keys(globalValues).length)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',session.userId,'global_settings_updated',JSON.stringify({scope:'global',keys:Object.keys(globalValues)}),Date.now());
+          if(Object.keys(guildValues).length)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'guild_settings_updated',JSON.stringify({scope:'guild',keys:Object.keys(guildValues)}),Date.now());
         }
         if(Object.keys(globalValues).length||Object.keys(guildValues).length)applySettings(guildId,{...globalValues,...guildValues});
         if(Object.keys(guildValues).some(key=>Object.prototype.hasOwnProperty.call(SYSTEM_COMMANDS,key)))await syncGuildCommands(guildId);
@@ -450,7 +450,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         await db.backup(destination);
         const all=fs.readdirSync(backupDir).filter(file=>/^backup-\d{13}\.sqlite$/.test(file)).map(file=>({file,time:Number(file.slice(7,-7))})).sort((a,b)=>b.time-a.time);
         for(const old of all.slice(10))fs.unlinkSync(path.join(backupDir,old.file));
-        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',ALLOWED_DASHBOARD_USER_ID,'backup_created',JSON.stringify({name}),Date.now());
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',session.userId,'backup_created',JSON.stringify({name}),Date.now());
         return send(res,200,{ok:true,name});
       } catch(error){logger.error('[Dashboard] Backup failed:',error);return send(res,500,{error:'تعذر إنشاء النسخة الاحتياطية.'});}
     }
@@ -473,7 +473,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const channel=guild.channels.cache.get(channelId);
         if(!channel||channel.type!==0)return send(res,400,{error:'الروم المختار مو رومًا نصيًا تابعًا للسيرفر.'});
         const sent=await channel.send({content:message,allowedMentions:{parse:[]}});
-        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,ALLOWED_DASHBOARD_USER_ID,'announcement_sent',JSON.stringify({channelId,messageId:sent.id,length:message.length}),Date.now());
+        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run(guildId,session.userId,'announcement_sent',JSON.stringify({channelId,messageId:sent.id,length:message.length}),Date.now());
         return send(res,200,{ok:true,messageId:sent.id,url:sent.url});
       }catch(error){logger.error('[Dashboard] Announcement failed:',error);return send(res,400,{error:error.message||'تعذر إرسال الإعلان.'});}
     }
