@@ -75,15 +75,15 @@ test('dashboard keeps feature settings per guild and restricts manager administr
   });
   const post = (cookie, url, body) => request(cookie, url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
-  const globalSave = await post(ownerCookie, '/api/config/global', { settings: { activity_text: 'Ali System' } });
+  const globalSave = await post(ownerCookie, '/api/config/global', { settings: { activity_text: 'Ali System', ticket_panel_title: 'Shared support' } });
   assert.equal(globalSave.status, 200);
-  const invalidGlobalScope = await post(ownerCookie, '/api/config/global', { settings: { ticket_panel_title: 'Wrong scope' } });
+  const invalidGlobalScope = await post(ownerCookie, '/api/config/global', { settings: { logs: '55555555555555555' } });
   assert.equal(invalidGlobalScope.status, 400);
 
-  const compatibilitySave = await post(ownerCookie, '/api/settings', { guildId: guildA.id, settings: { ticket_panel_title: 'Server A panel', logs: channelA.id } });
+  const compatibilitySave = await post(ownerCookie, '/api/settings', { guildId: guildA.id, settings: { ticket_panel_title: 'Shared panel from compatibility API', logs: channelA.id } });
   assert.equal(compatibilitySave.status, 200);
   const guildASave = await post(ownerCookie, '/api/config/guild', { guildId: guildA.id, settings: { logs: channelA.id, ticketstaff: roleA.id } });
-  const guildBSave = await post(ownerCookie, '/api/config/guild', { guildId: guildB.id, settings: { logs: channelB.id, ticketstaff: roleB.id, ticket_panel_title: 'Server B panel' } });
+  const guildBSave = await post(ownerCookie, '/api/config/guild', { guildId: guildB.id, settings: { logs: channelB.id, ticketstaff: roleB.id } });
   assert.equal(guildASave.status, 200);
   assert.equal(guildBSave.status, 200);
 
@@ -91,8 +91,8 @@ test('dashboard keeps feature settings per guild and restricts manager administr
   const mergedB = await (await request(ownerCookie, '/api/settings?guild=' + guildB.id)).json();
   assert.equal(mergedA.settings.activity_text, 'Ali System');
   assert.equal(mergedB.settings.activity_text, 'Ali System');
-  assert.equal(mergedA.settings.ticket_panel_title, 'Server A panel');
-  assert.equal(mergedB.settings.ticket_panel_title, 'Server B panel');
+  assert.equal(mergedA.settings.ticket_panel_title, 'Shared panel from compatibility API');
+  assert.equal(mergedB.settings.ticket_panel_title, 'Shared panel from compatibility API');
   assert.equal(mergedA.settings.logs, channelA.id);
   assert.equal(mergedB.settings.logs, channelB.id);
 
@@ -131,15 +131,14 @@ test('dashboard keeps feature settings per guild and restricts manager administr
   const crossSiteMutation = await request(managerCookie, '/api/config/global', { method: 'POST', headers: { origin: 'https://attacker.example', 'sec-fetch-site': 'cross-site', 'content-type': 'application/json' }, body: JSON.stringify({ settings: { activity_status: 'dnd' } }) });
   assert.equal(crossSiteMutation.status, 403);
 
-  assert.equal((await request(managerCookie, '/api/owner/site-design')).status, 200);
+  assert.equal((await request(managerCookie, '/api/owner/site-design')).status, 403);
+  assert.equal((await post(managerCookie, '/api/community/action', { guildId: guildA.id, kind: 'suggestions', messageId: '12345678901234567', action: 'accepted' })).status, 403);
   assert.equal((await post(managerCookie, '/api/owner/site-design', { design: { brand: 'Manager attempt' } })).status, 403);
   const ownerDesignSave = await post(ownerCookie, '/api/owner/site-design', { design: { brand: 'Qevora Custom', accent: '#123456', background: '#101010', surface: '#202020', text: '#ffffff', font: 'Inter', radius: '20', width: '1440', sidebar: '250', tagline: 'CUSTOM CONTROL', heroTitle: 'Owner title', heroDescription: 'Owner description', buttonRadius: '12', logo: '/brand.jpg', backgroundImage: '' } });
   assert.equal(ownerDesignSave.status, 200);
   const ownerDesign = await (await request(ownerCookie, '/api/owner/site-design')).json();
   assert.equal(ownerDesign.design.brand, 'Qevora Custom');
   assert.equal(ownerDesign.design.accent, '#123456');
-  const managerPublishedDesign = await (await request(managerCookie, '/api/owner/site-design')).json();
-  assert.equal(managerPublishedDesign.design.brand, 'Qevora Custom');
 
   activeUserId = ownerId;
   const removed = await request(ownerCookie, '/api/managers/' + managerId, { method: 'DELETE' });
