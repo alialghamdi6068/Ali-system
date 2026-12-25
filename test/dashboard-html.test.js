@@ -73,12 +73,12 @@ test('dashboard uses distinct English labels for independent settings', () => {
   assert.match(html, /<html lang="en" dir="ltr">/);
 });
 
-test('dashboard ticket close requires a reason before calling the API', () => {
+test('dashboard ticket close is direct and does not request a reason', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
   const server = fs.readFileSync(path.join(__dirname, '..', 'src', 'dashboard.js'), 'utf8');
-  assert.match(html, /سبب إغلاق التذكرة/);
-  assert.match(html, /closeReason/);
-  assert.match(server, /closeReason:body\.closeReason/);
+  assert.match(html, /data-ticket-action="close"/);
+  assert.doesNotMatch(html, /اكتب سبب إغلاق التذكرة|closeReason|سبب الإغلاق/);
+  assert.doesNotMatch(server, /closeReason:body\.closeReason/);
 });
 
 test('dashboard and bot-facing embeds use the Qevora brand', () => {
