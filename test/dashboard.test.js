@@ -56,9 +56,11 @@ test('guild system toggles synchronize actual slash commands and no duplicate co
   assert.equal(/commands-center|save-commands|command-list/.test(dashboardHtml), false);
 });
 
-test('dashboard uses the configured public endpoint without requiring port or redirect environment variables', () => {
+test('dashboard keeps port 1748 fixed and validates the configurable OAuth callback URL', () => {
   assert.match(dashboardSource, /const DASHBOARD_PORT\s*=\s*1748/);
-  assert.match(dashboardSource, /const DASHBOARD_REDIRECT_URI\s*=\s*'http:\/\/92\.6\.87\.12:1748\/auth\/callback'/);
+  assert.match(dashboardSource, /const DEFAULT_DASHBOARD_REDIRECT_URI\s*=\s*'http:\/\/92\.6\.87\.12:1748\/auth\/callback'/);
+  assert.match(dashboardSource, /process\.env\.DASHBOARD_REDIRECT_URI\s*\|\|\s*DEFAULT_DASHBOARD_REDIRECT_URI/);
+  assert.match(dashboardSource, /parsedRedirect\.pathname\s*!==\s*'\/auth\/callback'/);
 });
 
 test('dashboard homepage can start even when OAuth credentials are not configured yet', () => {
