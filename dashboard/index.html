@@ -465,7 +465,7 @@ input[type="file"] { min-height: 44px; padding: 8px; color: #aaa2b6; }
 <div class="nav-group"><div class="nav-label">Bot tools</div><a class="owner-only" href="#moderation"><span class="nav-icon">♜</span>Moderation</a>
 <a class="owner-only" href="#embed-editor"><span class="nav-icon">✎</span>Message Builder</a>
 <a class="owner-only" href="#announce-editor"><span class="nav-icon">↗</span>Announcements</a>
-<a class="owner-only" href="#welcome-section"><span class="nav-icon">✦</span>Welcome</a><a class="owner-only" href="#goodbye-section"><span class="nav-icon">↗</span>Goodbye</a><a class="owner-only" href="#leveling"><span class="nav-icon">★</span>Leveling</a></div>
+<a class="owner-only" href="#welcome-section"><span class="nav-icon">✦</span>Welcome</a><a class="owner-only" href="#goodbye-section"><span class="nav-icon">↗</span>Goodbye</a><a class="owner-only" href="#leveling"><span class="nav-icon">★</span>Leveling</a><a class="owner-only" href="#security-center"><span class="nav-icon">⬡</span>Security Center</a></div>
 <div class="nav-group"><div class="nav-label">Insights & settings</div><a class="owner-only" href="#channels"><span class="nav-icon">⚙</span>Channels & Roles</a>
 <a class="owner-only" href="#analytics"><span class="nav-icon">◷</span>Analytics & Activity</a>
 <a class="owner-only" href="#history-backups"><span class="nav-icon">⟲</span>Backups & Audit Log</a></div>
@@ -543,8 +543,7 @@ input[type="file"] { min-height: 44px; padding: 8px; color: #aaa2b6; }
           <div class="field"><label for="giveaways_enabled">Giveaways</label><select id="giveaways_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
           <div class="field"><label for="dm_enabled">Direct Messages</label><select id="dm_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
           <div class="field"><label for="embed_enabled">Embed Builder</label><select id="embed_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
-          <div class="field"><label for="announce_enabled">Announcements</label><select id="announce_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div><div class="field"><label for="antiraid_enabled">Anti-Raid alerts</label><select id="antiraid_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
-          <div class="field"><label for="antispam_enabled">Anti-Spam protection</label><select id="antispam_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+          <div class="field"><label for="announce_enabled">Announcements</label><select id="announce_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
           <div class="field"><label for="goodbye_enabled">Goodbye messages</label><select id="goodbye_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
           <div class="field"><label for="levels_enabled">Leveling system</label><select id="levels_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
         </div>
@@ -658,6 +657,14 @@ input[type="file"] { min-height: 44px; padding: 8px; color: #aaa2b6; }
           <div class="field wide"><label for="goodbye_image_file">Goodbye image</label><div class="image-upload"><input id="goodbye_image_file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><span class="upload-hint">Choose an image (PNG / JPG / WEBP / GIF)</span><img class="image-preview" id="goodbye_image_preview" alt="Image preview"></div><input id="goodbye_image" type="hidden"></div>
         </div>
         <div class="hint">Available placeholders: {user}, {username}, {server}, {count}.</div>
+      </section>
+      <section class="panel reveal owner-only" id="security-center">
+        <div class="panel-head"><div class="panel-title"><div class="panel-symbol">⬡</div><div><h2>Security Center</h2><div class="panel-sub">Per-server abuse protection. Changes apply only to the selected Discord server.</div></div></div></div>
+        <div class="grid">
+          <div class="field"><label for="antiraid_enabled">Anti-Raid join burst alerts</label><select id="antiraid_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+          <div class="field"><label for="antispam_enabled">Anti-Spam message protection</label><select id="antispam_enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+        </div>
+        <div class="hint">Anti-Raid detects sudden join bursts and writes an alert to the configured logs channel. Anti-Spam detects repeated messages, rapid message bursts and excessive mentions; detected messages are removed. Staff with Administrator or Manage Messages bypass Anti-Spam deletion.</div>
       </section>
       <section class="panel reveal owner-only" id="leveling">
         <div class="panel-head"><div class="panel-title"><div class="panel-symbol">★</div><div><h2>Leveling System</h2><div class="panel-sub">Reward active members with XP and publish level-up announcements.</div></div></div></div>
@@ -939,12 +946,13 @@ const pageTitles={
  'welcome-section':['Welcome','تخصيص رسائل Welcome'],
  'goodbye-section':['Goodbye','Configure departure messages for this server'],
  leveling:['Leveling','Configure XP rewards, level-up announcements and leaderboards'],
+ 'security-center':['Security Center','Configure Anti-Raid alerts and Anti-Spam protection per server'],
  channels:['Channels & Roles','تحديد موارد السيرفر المحدد'],
  analytics:['Analytics & Activity','متابعة نشاط البوت والسيرفر'],
  'history-backups':['Backups & Audit Log','سجل التغييرات والنسخ الاحتياطية']
 };
 function showDashboardPage(id,updateHash=true){
- const ownerOnlyPages=new Set(['tickets','giveaways','suggestions-center','applications-center','moderation','embed-editor','announce-editor','welcome-section','goodbye-section','leveling','channels','analytics','history-backups','dashboard-access','owner-studio']);
+ const ownerOnlyPages=new Set(['tickets','giveaways','suggestions-center','applications-center','moderation','embed-editor','announce-editor','welcome-section','goodbye-section','leveling','security-center','channels','analytics','history-backups','dashboard-access','owner-studio']);
  if(!dashboardIsOwner&&ownerOnlyPages.has(id))id='overview';
  if(!pageTitles[id]||(id==='manager-area'&&!document.getElementById('manager-area')))id='overview';
  $('overview').hidden=id!=='overview';
