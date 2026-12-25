@@ -9,6 +9,7 @@ const { manageGiveaway } = require('./giveaway-admin');
 const { manageCommunityRequest } = require('./community-admin');
 const { SYSTEM_COMMANDS } = require('./system-commands');
 const { createRateLimiter, isSameOriginMutation } = require('./dashboard-security');
+const { createDatabaseBackup } = require('./backup-service');
 
 const sessions = new Map();
 const states = new Map();
@@ -74,6 +75,20 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
   const publicDir = path.join(__dirname, '..', 'dashboard');
   if (db) db.exec('CREATE TABLE IF NOT EXISTS dashboard_managers (user_id TEXT PRIMARY KEY, added_by TEXT NOT NULL, added_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dashboard_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, username TEXT NOT NULL, avatar TEXT NOT NULL, role TEXT NOT NULL, expires_at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS idx_dashboard_sessions_user ON dashboard_sessions(user_id); CREATE TABLE IF NOT EXISTS dashboard_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, user_id TEXT NOT NULL, action TEXT NOT NULL, details TEXT NOT NULL DEFAULT \'{}\', created_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS dashboard_site_design (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)');
   if (db) db.prepare('DELETE FROM dashboard_sessions WHERE expires_at<=?').run(Date.now());
+  const queueDatabaseBackup = (() => {
+    let pending = Promise.resolve();
+    return () => {
+      const task = pending.then(() => createDatabaseBackup(db, { keep: 10 }));
+      pending = task.catch(() => {});
+      return task;
+    };
+  })();
+  if (db && db.name && db.name !== ':memory:') {
+    const backupTimer = setInterval(() => {
+      queueDatabaseBackup().then(backup => logger.log('[Dashboard] Automatic database backup created:', backup.name)).catch(error => logger.error('[Dashboard] Automatic database backup failed:', error));
+    }, 30 * 60 * 1000);
+    backupTimer.unref?.();
+  }
   const server = http.createServer(async (req,res)=>{
     const url = new URL(req.url, 'http://localhost');
     res.setHeader('x-frame-options', 'DENY');
@@ -445,13 +460,9 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
       if(!authenticated)return send(res,401,{error:'غير مصرح.'});
       if(!db || !db.name || db.name===':memory:')return send(res,400,{error:'قاعدة البيانات الحالية لا تدعم النسخ الاحتياطي للملفات.'});
       try {
-        const backupDir=path.join(path.dirname(path.resolve(db.name)),'backups');fs.mkdirSync(backupDir,{recursive:true});
-        const name='backup-'+Date.now()+'.sqlite',destination=path.join(backupDir,name);
-        await db.backup(destination);
-        const all=fs.readdirSync(backupDir).filter(file=>/^backup-\d{13}\.sqlite$/.test(file)).map(file=>({file,time:Number(file.slice(7,-7))})).sort((a,b)=>b.time-a.time);
-        for(const old of all.slice(10))fs.unlinkSync(path.join(backupDir,old.file));
-        if(db)db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',session.userId,'backup_created',JSON.stringify({name}),Date.now());
-        return send(res,200,{ok:true,name});
+        const backup=await queueDatabaseBackup();
+        db.prepare('INSERT INTO dashboard_audit(guild,user_id,action,details,created_at) VALUES(?,?,?,?,?)').run('global',session.userId,'backup_created',JSON.stringify({name:backup.name}),Date.now());
+        return send(res,200,{ok:true,name:backup.name});
       } catch(error){logger.error('[Dashboard] Backup failed:',error);return send(res,500,{error:'تعذر إنشاء النسخة الاحتياطية.'});}
     }
     if(req.method==='GET' && url.pathname.startsWith('/api/backups/')) {
