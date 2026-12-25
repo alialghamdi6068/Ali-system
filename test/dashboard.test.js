@@ -143,7 +143,7 @@ test('Manager dashboard is limited to global bot settings and Manager Area', () 
   assert.match(dashboardHtml, /\$\('guild-system-controls'\)\.hidden=true/);
   assert.ok(dashboardHtml.includes("$('guild').closest('.smart-select').style.display='none'"));
   assert.ok(dashboardHtml.includes("(select.closest('.smart-select')||select).style.display=dashboardIsOwner&&data.guilds.length?'block':'none'"));
-  for (const page of ['tickets','giveaways','suggestions-center','applications-center','moderation','embed-editor','announce-editor','welcome-section','goodbye-section','channels','analytics','history-backups']) {
+  for (const page of ['tickets','giveaways','suggestions-center','applications-center','moderation','embed-editor','announce-editor','welcome-section','goodbye-section','leveling','channels','analytics','history-backups']) {
     assert.ok(dashboardHtml.includes('class="owner-only" href="#' + page + '"'), 'missing owner-only navigation: ' + page);
   }
 });
