@@ -14,4 +14,6 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - run: for file in src/*.js; do node --check "$file"; done
+      - name: Check JavaScript syntax
+        if: always()
+        run: for file in src/*.js; do node --check "$file"; done
