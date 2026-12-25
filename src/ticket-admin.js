@@ -161,7 +161,7 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
     if (!changed) throw new Error('التذكرة مقفلة من قبل أو تغيرت حالتها.');
     try {
       await channel.permissionOverwrites.edit(ticket.owner, { SendMessages: false });
-      await updateTicketPanel(channel, ticket, 'closed', closedBy, reason, panelMessageId);
+      await updateTicketPanel(channel, ticket, 'closed', closedBy, null, panelMessageId);
     } catch (error) {
       db.prepare("UPDATE tickets SET status='open',closed_by=NULL,close_reason=NULL WHERE channel=? AND guild=? AND status='closed' AND closed_by=?").run(channelId, guild.id, closedBy);
       await channel.permissionOverwrites.edit(ticket.owner, { SendMessages: true }).catch(() => {});
