@@ -25,7 +25,7 @@ test('dashboard clearly separates global activity from guild-specific settings',
 
 test('dashboard exposes real controls for every implemented bot system', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard', 'index.html'), 'utf8');
-  for (const id of ['moderation-action','run-moderation','ticket-list','giveaway-list','suggestions-list','applications-list','announce-message','send-announce','tickets_enabled','giveaways_enabled','suggestions_enabled','applications_enabled','ticket_closed_title','giveaway_description','application_panel_title']) {
+  for (const id of ['moderation-action','run-moderation','ticket-list','giveaway-list','suggestions-list','applications-list','announce-message','send-announce','tickets_enabled','giveaways_enabled','suggestions_enabled','applications_enabled','antiraid_enabled','antispam_enabled','ticket_closed_title','giveaway_description','application_panel_title']) {
     assert.match(html, new RegExp('id="' + id + '"'), 'missing dashboard control: ' + id);
   }
 });
