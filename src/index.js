@@ -341,7 +341,7 @@ if(name==='rank'){
  if(!stats)return replyCard(i,'ما فيه بيانات','العضو ما جمع نقاط خبرة للحين.',C.gold);
  const previousThreshold=stats.level===0?0:levelingService.xpRequiredForLevel(stats.level-1);
  const progress=Math.max(0,stats.xp-previousThreshold),needed=stats.nextLevelXp-previousThreshold;
- const e=makeCard('مستوى '+user.username,'**المستوى:** '+stats.level+'\\n**الخبرة:** '+stats.xp+' XP\\n**التقدم:** '+progress+' / '+needed+' XP\\n**الترتيب:** #'+stats.rank,C.main).setThumbnail(user.displayAvatarURL());
+ const e=makeCard('Rank: '+user.username,['Level: '+stats.level,'XP: '+stats.xp+' XP','Progress: '+progress+' / '+needed+' XP','Rank: #'+stats.rank].join(String.fromCharCode(10)),C.main).setThumbnail(user.displayAvatarURL());
  return i.reply({embeds:[e]});
 }
 if(name==='leaderboard'){
@@ -349,7 +349,7 @@ if(name==='leaderboard'){
  const rows=levelingService.getLeaderboard(i.guildId,10);
  if(!rows.length)return replyCard(i,'لوحة المتصدرين','ما فيه أعضاء جمعوا خبرة للحين.',C.gold);
  const lines=rows.map((row,index)=>'**#'+(index+1)+'** <@'+row.userId+'> — Level **'+row.level+'** · '+row.xp+' XP');
- return replyCard(i,'🏆 أفضل أعضاء السيرفر',lines.join('\\n'),C.main,false);
+ const embed=makeCard('Server leaderboard',lines.join(String.fromCharCode(10)),C.main);return i.reply({embeds:[embed],allowedMentions:{parse:[]}});
 }
 if(name==='userinfo'){const u=i.options.getUser('user')||i.user,m=await g.members.fetch(u.id).catch(()=>null);const e=new EmbedBuilder().setColor(C.main).setTitle('معلومات العضو').setThumbnail(u.displayAvatarURL()).addFields({name:'العضو',value:u.toString()},{name:'الحساب',value:'<t:'+Math.floor(u.createdTimestamp/1000)+':R>',inline:true},{name:'دخل السيرفر',value:m?.joinedTimestamp?'<t:'+Math.floor(m.joinedTimestamp/1000)+':R>':'غير موجود',inline:true},{name:'الرتب',value:m?(m.roles.cache.filter(r=>r.id!==g.id).map(r=>r.toString()).join(' ')||'ما عنده رتب'):'غير موجود'});return i.reply({embeds:[e]});}
 if(name==='serverinfo'){const owner=await g.fetchOwner(),e=new EmbedBuilder().setColor(C.main).setTitle(g.name).setThumbnail(g.iconURL()).addFields({name:'المالك',value:owner.user.toString(),inline:true},{name:'الأعضاء',value:String(g.memberCount),inline:true},{name:'الرومات',value:String(g.channels.cache.size),inline:true},{name:'تاريخ الإنشاء',value:'<t:'+Math.floor(g.createdTimestamp/1000)+':D>',inline:true});return i.reply({embeds:[e]});}
