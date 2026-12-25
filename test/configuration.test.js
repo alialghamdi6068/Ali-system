@@ -67,7 +67,7 @@ test('system switches and message templates are independent per guild', () => {
     assert.equal(config.getGuild('11111111111111111', 'antispam_enabled'), 'true');
     assert.equal(config.getGuild('11111111111111111', 'goodbye_enabled'), 'true');
     assert.equal(config.getGuild('11111111111111111', 'goodbye_channel'), '');
-    assert.match(config.getGuild('11111111111111111', 'goodbye_message'), /\\{user\\}/);
+    assert.ok(config.getGuild('11111111111111111', 'goodbye_message').includes('{user}'));
     assert.equal(config.getGuild('33333333333333333', 'tickets_enabled'), 'true');
     config.setGuild('11111111111111111', { tickets_enabled: 'false', giveaway_title: 'A giveaway' });
     assert.equal(config.getGuild('11111111111111111', 'tickets_enabled'), 'false');
