@@ -12,9 +12,12 @@ function createAbuseGuard(options = {}) {
   const mentionLimit = options.mentionLimit ?? 5;
   const maxTrackedGuilds = Math.max(1, options.maxTrackedGuilds ?? 500);
   const maxTrackedMembers = Math.max(1, options.maxTrackedMembers ?? 10000);
+  const spamAlertCooldownMs = options.spamAlertCooldownMs ?? 30000;
   const joins = new Map();
   const raidAlerts = new Map();
+  const spamAlerts = new Map();
   const messages = new Map();
+  let lastPruneAt = 0;
 
   function recent(list, cutoff) {
     return list.filter(item => item.at > cutoff);
@@ -27,6 +30,9 @@ function createAbuseGuard(options = {}) {
   }
 
   function pruneExpired(time) {
+    // Avoid scanning every tracked member on every incoming message.
+    if (time - lastPruneAt < 5000) return;
+    lastPruneAt = time;
     for (const [guildId, activity] of joins) {
       const active = recent(activity, time - joinWindowMs);
       if (active.length) joins.set(guildId, active);
@@ -40,6 +46,16 @@ function createAbuseGuard(options = {}) {
     for (const [guildId, lastAlert] of raidAlerts) {
       if (time - lastAlert >= alertCooldownMs * 2 && !joins.has(guildId)) raidAlerts.delete(guildId);
     }
+    for (const [key, lastAlert] of spamAlerts) {
+      if (time - lastAlert >= spamAlertCooldownMs * 2) spamAlerts.delete(key);
+    }
+  }
+
+  function spamResult(key, reason, time) {
+    const lastAlert = spamAlerts.get(key);
+    const shouldAlert = lastAlert === undefined || time - lastAlert >= spamAlertCooldownMs;
+    if (shouldAlert) spamAlerts.set(key, time);
+    return { spam: true, reason, shouldAlert };
   }
 
   function recordJoin(guildId, userId, metadata = {}) {
@@ -67,23 +83,27 @@ function createAbuseGuard(options = {}) {
     const key = input.guildId + ':' + input.userId;
     makeRoom(messages, key, maxTrackedMembers);
     const state = messages.get(key) || { times: [], contents: [] };
+    state.times = recent(state.times, time - messageWindowMs);
+    state.contents = recent(state.contents, time - duplicateWindowMs);
     const content = String(input.content || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 500);
     const mentionCount = Number.isFinite(Number(input.mentionCount)) ? Math.max(0, Number(input.mentionCount)) : 0;
     if (mentionCount > mentionLimit) {
       messages.set(key, state);
-      return { spam: true, reason: 'mentions' };
+      return spamResult(key, 'mentions', time);
     }
     const duplicates = content ? state.contents.filter(item => item.content === content).length : 0;
     state.times.push({ at: time });
     if (content) state.contents.push({ at: time, content });
     messages.set(key, state);
-    if (duplicates + 1 >= duplicateLimit) return { spam: true, reason: 'duplicate' };
-    if (state.times.length > messageLimit) return { spam: true, reason: 'rate' };
+    if (duplicates + 1 >= duplicateLimit) return spamResult(key, 'duplicate', time);
+    if (state.times.length > messageLimit) return spamResult(key, 'rate', time);
     return { spam: false, reason: null };
   }
 
   function clearMember(guildId, userId) {
-    messages.delete(guildId + ':' + userId);
+    const key = guildId + ':' + userId;
+    messages.delete(key);
+    spamAlerts.delete(key);
   }
 
   function clearGuild(guildId) {
@@ -91,6 +111,9 @@ function createAbuseGuard(options = {}) {
     raidAlerts.delete(guildId);
     for (const key of messages.keys()) {
       if (key.startsWith(guildId + ':')) messages.delete(key);
+    }
+    for (const key of spamAlerts.keys()) {
+      if (key.startsWith(guildId + ':')) spamAlerts.delete(key);
     }
   }
 
