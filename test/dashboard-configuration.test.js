@@ -16,7 +16,7 @@ test('dashboard keeps feature settings per guild and restricts manager administr
   };
   process.env.CLIENT_ID = 'test-client';
   process.env.CLIENT_SECRET = 'test-secret';
-  process.env.DASHBOARD_REDIRECT_URI = 'http://localhost/callback';
+  process.env.DASHBOARD_REDIRECT_URI = 'http://localhost/auth/callback';
   process.env.DASHBOARD_PORT = '0';
 
   const originalFetch = global.fetch;
