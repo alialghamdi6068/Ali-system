@@ -67,7 +67,7 @@ function createAbuseGuard(options = {}) {
     const key = input.guildId + ':' + input.userId;
     makeRoom(messages, key, maxTrackedMembers);
     const state = messages.get(key) || { times: [], contents: [] };
-    const content = String(input.content || '').trim().toLowerCase().replace(/\\s+/g, ' ').slice(0, 500);
+    const content = String(input.content || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 500);
     const mentionCount = Number.isFinite(Number(input.mentionCount)) ? Math.max(0, Number(input.mentionCount)) : 0;
     if (mentionCount > mentionLimit) {
       messages.set(key, state);
