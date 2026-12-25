@@ -30,7 +30,7 @@ function getDashboardSession(db, token) {
   return session;
 }
 const DASHBOARD_PORT = 1748;
-const DASHBOARD_REDIRECT_URI = 'http://92.6.87.12:1748/auth/callback';
+const DEFAULT_DASHBOARD_REDIRECT_URI = 'http://92.6.87.12:1748/auth/callback';
 const ALLOWED_DASHBOARD_USER_ID = String(process.env.DASHBOARD_OWNER_ID || '1293157778030071920').trim();
 const allowedKeys = new Set(Object.keys(SETTING_REGISTRY));
 const authRateLimiter = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 });
@@ -66,7 +66,12 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
   const port = DASHBOARD_PORT;
   const clientId = process.env.CLIENT_ID || client.application?.id;
   const clientSecret = process.env.CLIENT_SECRET;
-  const redirectUri = DASHBOARD_REDIRECT_URI;
+  const redirectUri = String(process.env.DASHBOARD_REDIRECT_URI || DEFAULT_DASHBOARD_REDIRECT_URI).trim();
+  let parsedRedirect;
+  try { parsedRedirect = new URL(redirectUri); } catch { throw new Error('DASHBOARD_REDIRECT_URI must be a valid absolute URL.'); }
+  if (!['http:', 'https:'].includes(parsedRedirect.protocol) || parsedRedirect.pathname !== '/auth/callback' || parsedRedirect.search || parsedRedirect.hash || parsedRedirect.username || parsedRedirect.password) {
+    throw new Error('DASHBOARD_REDIRECT_URI must use HTTP(S) and end exactly with /auth/callback.');
+  }
   if (!clientId) {
     logger.warn('[Dashboard] Disabled: Discord application ID is not available yet.');
     return null;
