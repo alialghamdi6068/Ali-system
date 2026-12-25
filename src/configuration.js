@@ -3,15 +3,15 @@
 const GLOBAL_KEYS = ['activity_text', 'activity_type', 'activity_status'];
 const GUILD_KEYS = [
   'tickets_enabled', 'welcome_enabled', 'autorole_enabled', 'logs_enabled', 'moderation_enabled',
-  'suggestions_enabled', 'applications_enabled', 'giveaways_enabled', 'dm_enabled', 'embed_enabled', 'announce_enabled', 'antiraid_enabled', 'antispam_enabled',
+  'suggestions_enabled', 'applications_enabled', 'giveaways_enabled', 'dm_enabled', 'embed_enabled', 'announce_enabled', 'antiraid_enabled', 'antispam_enabled', 'goodbye_enabled',
   'giveaway_title', 'giveaway_description', 'giveaway_color', 'giveaway_button_label', 'giveaway_winner_message',
   'suggestion_title', 'suggestion_footer', 'suggestion_color', 'suggestion_accept_label', 'suggestion_reject_label',
   'application_panel_title', 'application_panel_description', 'application_button_label', 'application_title', 'application_color', 'application_accept_label', 'application_reject_label',
   'disabled_commands', 'command_shortcuts', 'logs_title', 'logs_color', 'ticket_close_button_label', 'ticket_reopen_button_label', 'ticket_delete_button_label', 'ticket_closed_title', 'ticket_closed_description', 'ticket_reopen_title', 'ticket_reopen_description',
-  'welcome_title', 'welcome_description', 'welcome_image', 'welcome_color',
+  'welcome_title', 'welcome_description', 'welcome_image', 'welcome_color', 'goodbye_title', 'goodbye_message', 'goodbye_image', 'goodbye_color',
   'ticket_panel_title', 'ticket_panel_description', 'ticket_panel_image', 'ticket_panel_color',
   'ticket_title', 'ticket_description', 'ticket_image', 'ticket_color', 'ticket_button_label',
-  'ticketcategory', 'ticketstaff', 'modrole', 'logs', 'suggestions', 'applications', 'welcome', 'autorole'
+  'ticketcategory', 'ticketstaff', 'modrole', 'logs', 'suggestions', 'applications', 'welcome', 'autorole', 'goodbye_channel'
 ];
 
 const stringRule = (maxLength, extra = {}, scope = 'guild') => ({
@@ -49,6 +49,11 @@ const SETTING_REGISTRY = Object.freeze({
   announce_enabled: booleanRule(),
   antiraid_enabled: booleanRule(),
   antispam_enabled: booleanRule(),
+  goodbye_enabled: booleanRule(),
+  goodbye_title: { ...stringRule(256), defaultValue: 'وداعًا 👋' },
+  goodbye_message: { ...stringRule(4000), defaultValue: 'غادر {user} السيرفر. نتمى نشوفك على خير.' },
+  goodbye_image: imageRule(),
+  goodbye_color: colorRule(),
   giveaway_title: { ...stringRule(256), defaultValue: '🎉 قيف أواي' },
   giveaway_description: { ...stringRule(4000), defaultValue: '**الجائزة:** {prize}\\n**الفائزين:** {winners}\\n**ينتهي:** {endsAt}\\nاضغط الزر تحت عشان تدخل السحب.' },
   giveaway_color: colorRule(),
@@ -96,6 +101,7 @@ const SETTING_REGISTRY = Object.freeze({
   suggestions: { scope: 'guild', type: 'discord-channel', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) },
   applications: { scope: 'guild', type: 'discord-channel', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) },
   welcome: { scope: 'guild', type: 'discord-channel', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) },
+  goodbye_channel: { scope: 'guild', type: 'discord-channel', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) },
   autorole: { scope: 'guild', type: 'discord-role', defaultValue: '', editable: true, maxLength: 20, validate: v => typeof v === 'string' && (!v || /^\d{17,20}$/.test(v)) }
 });
 
