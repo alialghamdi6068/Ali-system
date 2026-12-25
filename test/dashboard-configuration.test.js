@@ -108,6 +108,8 @@ test('dashboard keeps feature settings per guild and restricts manager administr
   const managerList = await (await request(ownerCookie, '/api/managers')).json();
   assert.equal(managerList.managers.length, 1);
   assert.equal(managerList.managers[0].userId, managerId);
+  const ownerHistory = await (await request(ownerCookie, '/api/history?guild=' + guildA.id)).json();
+  assert.ok(ownerHistory.items.some(item => item.action === 'manager_added' && item.actorId === ownerId));
 
   activeUserId = managerId;
   const managerCookie = await login();
