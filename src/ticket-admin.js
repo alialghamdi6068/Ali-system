@@ -46,6 +46,7 @@ async function updateTicketPanel(channel, ticket, state, actorId, reason, prefer
   const embed = message.embeds?.[0]
     ? EmbedBuilder.from(message.embeds[0])
     : new EmbedBuilder().setColor(0x5865F2);
+  embed.setFooter({ text: '𝗤𝗲𝘃𝗼𝗿𝗮' });
   let row;
   if (state === 'closed') {
     embed.setTitle('تم إغلاق التذكرة 🔒')
