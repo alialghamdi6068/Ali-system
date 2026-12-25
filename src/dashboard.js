@@ -148,6 +148,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
     if(req.method==='GET' && url.pathname==='/logout') { if(sid){sessions.delete(sid);if(db)db.prepare('DELETE FROM dashboard_sessions WHERE token_hash=?').run(hashSessionToken(sid));}res.writeHead(302,{location:'/','set-cookie':'ali_dashboard=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});return res.end(); }
     if(req.method==='GET' && url.pathname==='/api/owner/site-design') {
       if(!authenticated)return send(res,401,{error:'Authentication required.'});
+      if(!isOwner)return send(res,403,{error:'Owner access required.'});
       const rows=db?db.prepare('SELECT key,value FROM dashboard_site_design').all():[];
       return send(res,200,{design:Object.fromEntries(rows.map(row=>[row.key,row.value]))});
     }
