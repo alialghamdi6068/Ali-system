@@ -157,9 +157,14 @@ client.on('guildMemberRemove',async m=>{
 });
 client.on('guildBanAdd',b=>log(b.guild,'⛔ انحظر العضو: '+b.user.toString()));
 client.on('guildBanRemove',b=>log(b.guild,'♻️ انشال الحظر عن: '+b.user.toString()));
-client.on('guildMemberUpdate',(oldM,newM)=>{const before=oldM.roles.cache,after=newM.roles.cache;const added=after.filter(r=>r.id!==newM.guild.id&&!before.has(r.id));const removed=before.filter(r=>r.id!==oldM.guild.id&&!after.has(r.id));if(added.size||removed.size)log(newM.guild,'🎭 تغيّرت رتب '+newM.user.toString()+' | إضافة: '+(added.map(r=>r.name).join(', ')||'لا يوجد')+' | إزالة: '+(removed.map(r=>r.name).join(', ')||'لا يوجد'));if(oldM.nickname!==newM.nickname)log(newM.guild,'✏️ تغيّر لقب '+newM.user.toString()+' من '+(oldM.nickname||'بدون')+' إلى '+(newM.nickname||'بدون'));});
+client.on('guildMemberUpdate',(oldM,newM)=>{const before=oldM.roles.cache,after=newM.roles.cache;const added=after.filter(r=>r.id!==newM.guild.id&&!before.has(r.id));const removed=before.filter(r=>r.id!==oldM.guild.id&&!after.has(r.id));if(added.size||removed.size)log(newM.guild,'🎭 تغيّرت رتب '+newM.user.toString()+' | إضافة: '+(added.map(r=>r.name).join(', ')||'لا يوجد')+' | إزالة: '+(removed.map(r=>r.name).join(', ')||'لا يوجد'));if(oldM.nickname!==newM.nickname)log(newM.guild,'✏️ تغيّر لقب '+newM.user.toString()+' من '+(oldM.nickname||'بدون')+' إلى '+(newM.nickname||'بدون'));const beforeTimeout=oldM.communicationDisabledUntilTimestamp||0,afterTimeout=newM.communicationDisabledUntilTimestamp||0;if(afterTimeout>beforeTimeout)log(newM.guild,'⏳ تم تقييد '+newM.user.toString()+' حتى <t:'+Math.floor(afterTimeout/1000)+':R>');else if(beforeTimeout>afterTimeout)log(newM.guild,'♻️ انتهى التقييد عن '+newM.user.toString());});
 client.on('channelCreate',ch=>{if(ch.guild)log(ch.guild,'📁 انضاف روم: '+ch.name);});
 client.on('channelDelete',ch=>{if(ch.guild)log(ch.guild,'🗑️ انحذف روم: '+ch.name);});
+client.on('channelUpdate',(oldCh,newCh)=>{if(newCh.guild&&oldCh.name!==newCh.name)log(newCh.guild,'✏️ تغيّر اسم الروم من **'+oldCh.name+'** إلى **'+newCh.name+'**');});
+client.on('roleCreate',role=>log(role.guild,'🎭 انضافت رتبة: '+role.name));
+client.on('roleDelete',role=>log(role.guild,'🗑️ انحذفت رتبة: '+role.name));
+client.on('roleUpdate',(oldRole,newRole)=>{if(oldRole.name!==newRole.name||oldRole.hexColor!==newRole.hexColor)log(newRole.guild,'✏️ تعدلت الرتبة **'+oldRole.name+'** → **'+newRole.name+'**');});
+client.on('guildUpdate',(oldGuild,newGuild)=>{if(oldGuild.name!==newGuild.name)log(newGuild,'✏️ تغيّر اسم السيرفر من **'+oldGuild.name+'** إلى **'+newGuild.name+'**');});
 client.on('messageDelete',m=>{if(m.guild&&!m.author?.bot)log(m.guild,'🗑️ انحذفت رسالة في '+m.channel+' بواسطة '+(m.author?.toString()||'غير معروف'));});
 client.on('messageUpdate',(a,b)=>{if(b.guild&&!b.author?.bot&&a.content!==b.content)log(b.guild,'✏️ تعدلت رسالة لـ '+b.author+' في '+b.channel+'\nقبل: '+(a.content||'[ما فيه نص]')+'\nبعد: '+(b.content||'[ما فيه نص]'));});
 async function createTicket(i){
