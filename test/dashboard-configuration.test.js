@@ -111,11 +111,23 @@ test('dashboard keeps feature settings per guild and restricts manager administr
 
   activeUserId = managerId;
   const managerCookie = await login();
-  const managerState = await (await request(managerCookie, '/api/state')).json();
+  const managerStateResponse = await request(managerCookie, '/api/state');
+  assert.equal(managerStateResponse.headers.get('x-frame-options'), 'DENY');
+  const managerState = await managerStateResponse.json();
   assert.equal(managerState.role, 'manager');
   assert.equal(managerState.isOwner, false);
   assert.equal((await request(managerCookie, '/api/managers')).status, 403);
   assert.equal((await post(managerCookie, '/api/config/global', { settings: { activity_status: 'idle' } })).status, 200);
+  const managerAudit = db.prepare("SELECT user_id AS userId FROM dashboard_audit WHERE guild='global' AND action='global_settings_updated' ORDER BY id DESC LIMIT 1").get();
+  assert.equal(managerAudit.userId, managerId);
+  const healthResponse = await request(managerCookie, '/api/health');
+  assert.equal(healthResponse.status, 200);
+  const health = await healthResponse.json();
+  assert.equal(health.status, 'online');
+  assert.equal(health.bot.guildCount, 2);
+  assert.equal(typeof health.runtime.heapUsedMb, 'number');
+  const crossSiteMutation = await request(managerCookie, '/api/config/global', { method: 'POST', headers: { origin: 'https://attacker.example', 'sec-fetch-site': 'cross-site', 'content-type': 'application/json' }, body: JSON.stringify({ settings: { activity_status: 'dnd' } }) });
+  assert.equal(crossSiteMutation.status, 403);
 
   assert.equal((await request(managerCookie, '/api/owner/site-design')).status, 200);
   assert.equal((await post(managerCookie, '/api/owner/site-design', { design: { brand: 'Manager attempt' } })).status, 403);
