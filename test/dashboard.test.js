@@ -128,7 +128,7 @@ test('Owner Studio accepts locally uploaded logo and background images', () => {
 });
 
 test('Overview homepage remains available to Managers', () => {
-  assert.ok(dashboardHtml.includes('<section class="hero" id="overview">'));
+  assert.ok(dashboardHtml.includes('<section class="hero command-hero" id="overview">'));
   assert.ok(!dashboardHtml.includes('<section class="hero owner-only" id="overview">'));
   assert.match(dashboardHtml, /const ownerOnlyPages=new Set\(\[[\s\S]*?'owner-studio'\]\)/);
   assert.match(dashboardHtml, /if\(!dashboardIsOwner&&ownerOnlyPages\.has\(id\)\)id='overview'/);
