@@ -26,6 +26,16 @@ test('Goodbye messages are isolated per server and never trigger user mentions',
   assert.match(html, /id="goodbye_message"/);
 });
 
+test('Leveling is wired to per-server XP settings and slash commands', () => {
+  assert.ok(runtime.includes("const levelingService=createLevelingService({db})"));
+  assert.ok(runtime.includes("levelingService.recordMessage(m.guild.id,m.author.id)"));
+  assert.ok(runtime.includes("if(name==='rank')"));
+  assert.ok(runtime.includes("if(name==='leaderboard')"));
+  assert.match(html, /id="leveling"/);
+  assert.match(html, /id="levels_enabled"/);
+  assert.match(html, /id="levelup_message"/);
+});
+
 test('Gateway disconnects and errors are logged while Discord.js handles reconnects', () => {
   assert.match(runtime, /client\.on\('error'/);
   assert.match(runtime, /client\.on\('shardError'/);
