@@ -13,6 +13,7 @@ test('Anti-Raid and Anti-Spam can be independently disabled per server', () => {
   assert.ok(runtime.includes("configuration.getGuild(m.guild.id,'antiraid_enabled')!=='false'"));
   assert.match(html, /id="antiraid_enabled"/);
   assert.match(html, /id="antispam_enabled"/);
+  assert.match(html, /id="security-center"/);
 });
 
 test('Goodbye messages are isolated per server and never trigger user mentions', () => {
