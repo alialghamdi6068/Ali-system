@@ -3,7 +3,9 @@
 const { AttachmentBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 function requireCloseReason(reason) {
-  return String(reason || '').trim().slice(0, 500);
+  const value = String(reason || '').trim();
+  if (value.length < 10 || value.length > 500) throw new Error('اكتب سبب إغلاق واضح من 10 إلى 500 حرف.');
+  return value;
 }
 
 async function fetchCompleteTranscript(channel, ticket) {
@@ -162,7 +164,7 @@ async function manageTicket({ db, guild, channelId, action, logsChannelId, close
   if (action === 'close') {
     const reason = requireCloseReason(closeReason);
     if (typeof closedBy !== 'string' || !/^\d{17,20}$/.test(closedBy)) throw new Error('تعذر تحديد الشخص الذي أغلق التذكرة.');
-    const changed = db.prepare("UPDATE tickets SET status='closed',closed_by=?,close_reason=NULL WHERE channel=? AND guild=? AND status='open'").run(closedBy, channelId, guild.id).changes;
+    const changed = db.prepare("UPDATE tickets SET status='closed',closed_by=?,close_reason=? WHERE channel=? AND guild=? AND status='open'").run(closedBy, reason, channelId, guild.id).changes;
     if (!changed) throw new Error('التذكرة مقفلة من قبل أو تغيرت حالتها.');
     try {
       await channel.permissionOverwrites.edit(ticket.owner, { SendMessages: false });
