@@ -534,13 +534,6 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         return send(res,200,{ok:true,url:message.url});
       } catch(error) { logger.error('[Dashboard] Ticket panel publish failed:',error);return send(res,500,{error:'تعذر نشر اللوحة. تأكد من صلاحيات البوت.'}); }
     }
-    if(req.method==='GET' && (url.pathname==='/brand.jpg'||url.pathname==='/social-banner.jpg')) {
-      const asset=url.pathname==='/brand.jpg'?'1797938608796.jpg':'1797938795405.jpg';
-      const file=path.join(publicDir,asset);
-      if(!fs.existsSync(file))return send(res,404,{error:'Brand asset missing.'});
-      res.writeHead(200,{'content-type':'image/jpeg','cache-control':'public, max-age=86400','x-content-type-options':'nosniff'});
-      return fs.createReadStream(file).pipe(res);
-    }
     if(req.method==='GET' && url.pathname==='/app-icon.svg') {
       const assets={'/app-icon.svg':['app-icon.svg','image/svg+xml']};
       const [name,type]=assets[url.pathname],file=path.join(publicDir,name);
