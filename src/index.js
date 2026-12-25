@@ -85,16 +85,17 @@ async function syncGuildCommands(guildId){
  await commandRest.put(Routes.applicationGuildCommands(client.application.id,guildId),{body});
  console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Synced '+body.length+' enabled slash commands for '+guild.name+'.');
 }
+let dashboardServerPromise=null;
 client.once('clientReady',async()=>{
  console.log('𝗤𝗲𝘃𝗼𝗿𝗮 شغّال باسم '+client.user.tag);
  const seededSettings=configuration.seedGuildFromGlobal([...client.guilds.cache.keys()]);
  if(seededSettings)console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Copied legacy shared settings into '+seededSettings+' guild-specific values.');
- startDashboard({client,get,set,db,configuration,commands,syncGuildCommands,applySettings:(guildId,settings)=>{
+ dashboardServerPromise=startDashboard({client,get,set,db,configuration,commands,syncGuildCommands,applySettings:(guildId,settings)=>{
   if(settings.activity_text!==undefined||settings.activity_type!==undefined||settings.activity_status!==undefined){
    const activity=configuration.getGlobal('activity_text'),typeName=configuration.getGlobal('activity_type')||'Playing',types={Playing:0,Listening:2,Watching:3,Competing:5},status=configuration.getGlobal('activity_status')||'online';
    client.user.setPresence({status,activities:activity?[{name:activity,type:types[typeName]??0}]:[]});
   }
- },manageGiveaway:(messageId,reroll)=>finishGiveaway(messageId,reroll)});
+ },manageGiveaway:(messageId,reroll)=>finishGiveaway(messageId,reroll)}).catch(error=>{console.error('[Qevora] Dashboard startup failed:',error);return null;});
  try{
   await commandRest.put(Routes.applicationCommands(client.application.id),{body:[]});
   for(const [guildId] of client.guilds.cache)await syncGuildCommands(guildId);
@@ -355,4 +356,42 @@ if(name==='userinfo'){const u=i.options.getUser('user')||i.user,m=await g.member
 if(name==='serverinfo'){const owner=await g.fetchOwner(),e=new EmbedBuilder().setColor(C.main).setTitle(g.name).setThumbnail(g.iconURL()).addFields({name:'المالك',value:owner.user.toString(),inline:true},{name:'الأعضاء',value:String(g.memberCount),inline:true},{name:'الرومات',value:String(g.channels.cache.size),inline:true},{name:'تاريخ الإنشاء',value:'<t:'+Math.floor(g.createdTimestamp/1000)+':D>',inline:true});return i.reply({embeds:[e]});}
 if(name==='poll'){const m=await i.channel.send({embeds:[new EmbedBuilder().setColor(C.main).setTitle('📊 تصويت').setDescription(i.options.getString('question')).setFooter({text:'صوّت باختيارك'})]});await m.react('👍');await m.react('👎');return replyCard(i,'تم إنشاء التصويت 📊','سؤالك: **'+i.options.getString('question')+'**',C.ok);}
 }catch(err){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Interaction failed:',{command:i.commandName||i.customId,user:i.user?.id,guild:i.guildId,error:err?.stack||String(err)});const msg='تعذر تنفيذ الأمر بسبب خطأ غير متوقع. تأكد من صلاحيات البوت، وإذا تكرر أرسل للإدارة وقت حدوثه.';await replyCard(i,'تعذّر تنفيذ الأمر',msg,C.bad,true).catch(()=>{});}});
-client.login(process.env.DISCORD_TOKEN);
+let shutdownStarted=false;
+async function shutdown(signal){
+ if(shutdownStarted)return;
+ shutdownStarted=true;
+ console.warn('[Qevora] Graceful shutdown requested:',signal);
+ try{
+  const dashboardServer=await dashboardServerPromise;
+  if(dashboardServer?.listening){
+   await new Promise(resolve=>{
+    dashboardServer.close(()=>resolve());
+    dashboardServer.closeAllConnections?.();
+   });
+  }
+ }catch(error){console.error('[Qevora] Dashboard shutdown failed:',error);}
+ try{client.destroy();}catch(error){console.error('[Qevora] Discord client shutdown failed:',error);}
+ try{
+  if(db.open){
+   db.pragma('wal_checkpoint(TRUNCATE)');
+   db.close();
+  }
+ }catch(error){console.error('[Qevora] Database shutdown failed:',error);}
+}
+process.on('SIGINT',()=>{shutdown('SIGINT').catch(error=>console.error('[Qevora] Shutdown failed:',error));});
+process.on('SIGTERM',()=>{shutdown('SIGTERM').catch(error=>console.error('[Qevora] Shutdown failed:',error));});
+process.on('unhandledRejection',reason=>{
+ console.error('[Qevora] Unhandled promise rejection:',reason);
+ process.exitCode=1;
+ shutdown('unhandledRejection').catch(error=>console.error('[Qevora] Shutdown failed:',error));
+});
+process.on('uncaughtException',error=>{
+ console.error('[Qevora] Uncaught exception:',error);
+ process.exitCode=1;
+ shutdown('uncaughtException').catch(shutdownError=>console.error('[Qevora] Shutdown failed:',shutdownError));
+});
+client.login(process.env.DISCORD_TOKEN).catch(error=>{
+ console.error('[Qevora] Discord login failed:',error);
+ process.exitCode=1;
+ shutdown('login failure').catch(shutdownError=>console.error('[Qevora] Shutdown failed:',shutdownError));
+});
