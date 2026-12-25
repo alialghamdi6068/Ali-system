@@ -24,7 +24,7 @@ test('identifies bot accounts joining without automatically punishing them', () 
 
 test('detects repeated-message and rapid-message spam per guild member', () => {
   let now = 1000;
-  const guard = createAbuseGuard({ now: () => now, messageLimit: 3, messageWindowMs: 5000, duplicateLimit: 2 });
+  const guard = createAbuseGuard({ now: () => now, messageLimit: 2, messageWindowMs: 5000, duplicateLimit: 2 });
   assert.equal(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'hello' }).spam, false);
   now += 100;
   assert.equal(guard.inspectMessage({ guildId: 'g', userId: 'u', content: 'hello' }).reason, 'duplicate');
