@@ -228,7 +228,7 @@ async function startDashboard({client, get, set, db=null, configuration=null, co
         const buffer=Buffer.concat(chunks),signatures={'image/png':Buffer.from([137,80,78,71,13,10,26,10]),'image/jpeg':Buffer.from([255,216,255]),'image/gif':Buffer.from('GIF8'),'image/webp':Buffer.from('RIFF')},signature=signatures[mime];
         if(!buffer.subarray(0,signature.length).equals(signature)||(mime==='image/webp'&&buffer.toString('ascii',8,12)!=='WEBP'))return send(res,400,{error:'محتوى الملف ما يطابق نوع الصورة.'});
         const dir=path.join(publicDir,'uploads');fs.mkdirSync(dir,{recursive:true});const filename=crypto.randomBytes(18).toString('hex')+'.'+extensions[mime];fs.writeFileSync(path.join(dir,filename),buffer,{flag:'wx'});
-        const host=String(req.headers['x-forwarded-host']||req.headers.host||'').split(',')[0].trim(),protocol=String(req.headers['x-forwarded-proto']||'http').split(',')[0].trim();
+        const host=String(req.headers['x-forwarded-host']||req.headers.host||'').split(',')[0].trim(),protocol=String(req.headers['x-forwarded-proto']||(req.socket?.encrypted?'https':'http')).split(',')[0].trim();
         if(!host)return send(res,400,{error:'تعذر تحديد رابط الموقع.'});return send(res,200,{ok:true,url:protocol+'://'+host+'/uploads/'+filename});
       } catch(error){logger.error('[Dashboard] Image upload failed:',error);return send(res,500,{error:'تعذر حفظ الصورة.'});}
     }
