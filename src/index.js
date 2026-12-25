@@ -10,6 +10,7 @@ const {sendDirectMessages}=require('./dm-service');
 const {getEnabledCommands}=require('./system-commands');
 const {createConfigurationService}=require('./configuration');
 const {createAbuseGuard}=require('./abuse-guard');
+const {createLevelingService}=require('./leveling-service');
 if(!process.env.DISCORD_TOKEN)throw new Error('حط DISCORD_TOKEN في ملف .env');
 const projectRoot=path.resolve(__dirname,'..');
 const databasePath=process.env.DATABASE_PATH?.trim()?path.resolve(projectRoot,process.env.DATABASE_PATH.trim()):path.join(projectRoot,'ali-system.sqlite');
@@ -57,6 +58,7 @@ const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.Gui
 const P=PermissionsBitField.Flags,C={main:0x5865F2,ok:0x2ECC71,bad:0xE74C3C,gold:0xF1C40F},ep={flags:MessageFlags.Ephemeral};
 const pendingDmJobs=new Map();
 const abuseGuard=createAbuseGuard();
+const levelingService=createLevelingService({db});
 const ticketCreationGate=createTicketCreationGate();
 const has=(i,p)=>i.memberPermissions?.has(p);
 const isStaff=i=>{const role=get(i.guildId,'ticketstaff');return has(i,P.ManageChannels)||!!(role&&(i.member?.roles?.cache?.has(role)||i.member?.roles?.includes?.(role)));};
@@ -110,7 +112,29 @@ client.on('shardDisconnect',(event,shardId)=>console.warn('[𝗤𝗲𝘃𝗼𝗿
 client.on('shardReconnecting',shardId=>console.warn('[𝗤𝗲𝘃𝗼𝗿𝗮] Gateway shard '+shardId+' reconnecting.'));
 client.on('shardResume',(shardId,replayedEvents)=>console.log('[𝗤𝗲𝘃𝗼𝗿𝗮] Gateway shard '+shardId+' resumed; replayed '+replayedEvents+' events.'))
 client.on('guildMemberAdd',async m=>{if(configuration.getGuild(m.guild.id,'antiraid_enabled')!=='false'){const joinRisk=abuseGuard.recordJoin(m.guild.id,m.id,{bot:m.user.bot});if(joinRisk.bot)log(m.guild,'🛡️ دخل حساب بوت جديد: '+m.user.tag+' ('+m.id+'). راجع صلاحية إضافته.');if(joinRisk.shouldAlert)log(m.guild,'🚨 تنبيه Anti-Raid: تم رصد '+joinRisk.count+' انضمامات خلال 15 ثانية. راجع الأعضاء الجدد وسجلات التدقيق.');}const wid=get(m.guild.id,'welcome');if(configuration.getGuild(m.guild.id,'welcome_enabled')!=='false'&&wid){const ch=await m.guild.channels.fetch(wid).catch(()=>null);if(ch?.isTextBased()){const title=configuration.getGuild(m.guild.id,'welcome_title')||'يا هلا والله!';const description=(configuration.getGuild(m.guild.id,'welcome_description')||'نورت السيرفر يا {user} ❤️').replaceAll('{user}',m.toString()).replaceAll('{server}',m.guild.name).replaceAll('{count}',String(m.guild.memberCount));const color=parseHexColor(configuration.getGuild(m.guild.id,'welcome_color')||'#5865F2')??C.main;const embed=new EmbedBuilder().setColor(color).setTitle(title).setDescription(description).setThumbnail(m.user.displayAvatarURL()).setTimestamp();const image=configuration.getGuild(m.guild.id,'welcome_image');if(image)embed.setImage(image);await ch.send({embeds:[embed]}).catch(()=>{});}}const role=get(m.guild.id,'autorole');if(configuration.getGuild(m.guild.id,'autorole_enabled')!=='false'&&role)await m.roles.add(role,'𝗤𝗲𝘃𝗼𝗿𝗮 autorole').catch(()=>{});});
-client.on('messageCreate',async m=>{if(!m.guild||m.author?.bot||m.webhookId)return;if(configuration.getGuild(m.guild.id,'antispam_enabled')==='false')return;const mentionCount=m.mentions.users.size+m.mentions.roles.size+(m.mentions.everyone?1:0);const result=abuseGuard.inspectMessage({guildId:m.guild.id,userId:m.author.id,content:m.content,mentionCount});if(!result.spam)return;const privileged=m.member?.permissions?.has(P.Administrator)||m.member?.permissions?.has(P.ManageMessages);if(privileged)return;await m.delete().catch(()=>{});log(m.guild,'🛡️ Anti-Spam: تم حذف رسالة مزعجة من '+m.author.toString()+' في '+m.channel.toString()+' | السبب: '+result.reason);});
+client.on('messageCreate',async m=>{
+ if(!m.guild||m.author?.bot||m.webhookId)return;
+ if(configuration.getGuild(m.guild.id,'antispam_enabled')!=='false'){
+  const mentionCount=m.mentions.users.size+m.mentions.roles.size+(m.mentions.everyone?1:0);
+  const result=abuseGuard.inspectMessage({guildId:m.guild.id,userId:m.author.id,content:m.content,mentionCount});
+  if(result.spam){
+   const privileged=m.member?.permissions?.has(P.Administrator)||m.member?.permissions?.has(P.ManageMessages);
+   if(!privileged){await m.delete().catch(()=>{});log(m.guild,'🛡️ Anti-Spam: تم حذف رسالة مزعجة من '+m.author.toString()+' في '+m.channel.toString()+' | السبب: '+result.reason);return;}
+  }
+ }
+ if(configuration.getGuild(m.guild.id,'levels_enabled')==='false'||!String(m.content||'').trim())return;
+ try{
+  const progress=levelingService.recordMessage(m.guild.id,m.author.id);
+  if(!progress.levelUp)return;
+  const configuredChannel=configuration.getGuild(m.guild.id,'levelup_channel');
+  const target=configuredChannel?await m.guild.channels.fetch(configuredChannel).catch(()=>null):m.channel;
+  if(!target?.isTextBased?.())return;
+  const message=(configuration.getGuild(m.guild.id,'levelup_message')||'مبروك {user}! وصلت للمستوى {level} 🎉')
+   .replaceAll('{user}',m.author.toString()).replaceAll('{username}',m.author.username)
+   .replaceAll('{level}',String(progress.level)).replaceAll('{xp}',String(progress.xp)).replaceAll('{server}',m.guild.name);
+  await target.send({content:message,allowedMentions:{users:[m.author.id]}}).catch(error=>console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Level-up announcement failed:',error.message));
+ }catch(error){console.error('[𝗤𝗲𝘃𝗼𝗿𝗮] Leveling update failed:',error);}
+});
 client.on('guildMemberRemove',async m=>{
  abuseGuard.clearMember(m.guild.id,m.id);
  log(m.guild,'👋 طلع من السيرفر: '+m.user.toString());
@@ -311,6 +335,22 @@ if(name==='giveaway'){if(configuration.getGuild(i.guildId,'giveaways_enabled')==
 if(name==='reroll'){if(!need(P.ManageGuild))return;const raw=i.options.getString('message');const match=String(raw||'').trim().match(/(?:discord(?:app)?\.com\/channels\/\d+\/\d+\/)?(\d{17,20})\/?$/i);if(!match)return replyCard(i,'رابط غير صالح','أرسل رابط رسالة السحب من ديسكورد.',C.bad);const r=await finishGiveaway(match[1],true);return r.error?replyCard(i,'تعذّرت إعادة السحب',r.error,C.bad):replyCard(i,'تمت إعادة السحب 🎉','تم اختيار فائزين جدد.',C.ok);}
 if(name==='announce'){if(configuration.getGuild(i.guildId,'announce_enabled')==='false')return replyCard(i,'الإعلانات متوقفة','تم إيقاف نظام الإعلانات من لوحة التحكم.',C.gold);if(!need(P.ManageGuild))return;const channel=i.options.getChannel('channel'),message=i.options.getString('message');const botPermissions=channel.permissionsFor(await g.members.fetchMe());const needsEveryonePermission=/@everyone|@here|<@&\d+>/i.test(message);if(needsEveryonePermission&&!botPermissions?.has(P.MentionEveryone)){return replyCard(i,'صلاحية المنشن ناقصة','فعّل للبوت صلاحية **Mention Everyone** من إعدادات رتب السيرفر عشان يقدر يمنشن everyone وhere والرتب غير القابلة للمنشن.',C.bad);}await channel.send({content:message,allowedMentions:{parse:['users','roles','everyone']}});return replyCard(i,'تم نشر الإعلان','نُشر الإعلان بنجاح في '+channel+'.',C.ok);}
 if(name==='role'){if(configuration.getGuild(i.guildId,'moderation_enabled')==='false')return replyCard(i,'نظام الإشراف متوقف','تم إيقاف إجراءات الإشراف من لوحة التحكم.',C.gold);if(!need(P.ManageRoles))return;const m=await g.members.fetch(i.options.getUser('user').id).catch(()=>null),r=i.options.getRole('role');if(!m)return replyCard(i,'العضو غير موجود','ما لقيت العضو بالسيرفر.',C.bad);if(!r.editable||r.managed)return replyCard(i,'ما أقدر أعدل الرتبة','رتبة البوت لازم تكون أعلى من الرتبة المطلوبة.',C.bad);const actor=await g.members.fetch(i.user.id).catch(()=>null);if(!actor)return replyCard(i,'تعذر التحقق من صلاحياتك','أعد المحاولة بعد تحديث قائمة الأعضاء.',C.bad);if(g.ownerId!==i.user.id&&r.position>=actor.roles.highest.position)return replyCard(i,'ما تقدر تعدل هالرتبة','رتبتك لازم تكون أعلى من الرتبة المطلوبة.',C.bad);if(i.options.getString('action')==='add')await m.roles.add(r);else await m.roles.remove(r);return replyCard(i,'تم تحديث الرتبة','**العضو:** '+m+'\n**الرتبة:** '+r+'\n**الإجراء:** '+(i.options.getString('action')==='add'?'إضافة':'إزالة'),C.ok,false);}
+if(name==='rank'){
+ if(configuration.getGuild(i.guildId,'levels_enabled')==='false')return replyCard(i,'نظام المستويات متوقف','تم إيقاف نظام المستويات من لوحة التحكم.',C.gold);
+ const user=i.options.getUser('user')||i.user,stats=levelingService.getRank(i.guildId,user.id);
+ if(!stats)return replyCard(i,'ما فيه بيانات','العضو ما جمع نقاط خبرة للحين.',C.gold);
+ const previousThreshold=stats.level===0?0:levelingService.xpRequiredForLevel(stats.level-1);
+ const progress=Math.max(0,stats.xp-previousThreshold),needed=stats.nextLevelXp-previousThreshold;
+ const e=makeCard('مستوى '+user.username,'**المستوى:** '+stats.level+'\\n**الخبرة:** '+stats.xp+' XP\\n**التقدم:** '+progress+' / '+needed+' XP\\n**الترتيب:** #'+stats.rank,C.main).setThumbnail(user.displayAvatarURL());
+ return i.reply({embeds:[e]});
+}
+if(name==='leaderboard'){
+ if(configuration.getGuild(i.guildId,'levels_enabled')==='false')return replyCard(i,'نظام المستويات متوقف','تم إيقاف نظام المستويات من لوحة التحكم.',C.gold);
+ const rows=levelingService.getLeaderboard(i.guildId,10);
+ if(!rows.length)return replyCard(i,'لوحة المتصدرين','ما فيه أعضاء جمعوا خبرة للحين.',C.gold);
+ const lines=rows.map((row,index)=>'**#'+(index+1)+'** <@'+row.userId+'> — Level **'+row.level+'** · '+row.xp+' XP');
+ return replyCard(i,'🏆 أفضل أعضاء السيرفر',lines.join('\\n'),C.main,false);
+}
 if(name==='userinfo'){const u=i.options.getUser('user')||i.user,m=await g.members.fetch(u.id).catch(()=>null);const e=new EmbedBuilder().setColor(C.main).setTitle('معلومات العضو').setThumbnail(u.displayAvatarURL()).addFields({name:'العضو',value:u.toString()},{name:'الحساب',value:'<t:'+Math.floor(u.createdTimestamp/1000)+':R>',inline:true},{name:'دخل السيرفر',value:m?.joinedTimestamp?'<t:'+Math.floor(m.joinedTimestamp/1000)+':R>':'غير موجود',inline:true},{name:'الرتب',value:m?(m.roles.cache.filter(r=>r.id!==g.id).map(r=>r.toString()).join(' ')||'ما عنده رتب'):'غير موجود'});return i.reply({embeds:[e]});}
 if(name==='serverinfo'){const owner=await g.fetchOwner(),e=new EmbedBuilder().setColor(C.main).setTitle(g.name).setThumbnail(g.iconURL()).addFields({name:'المالك',value:owner.user.toString(),inline:true},{name:'الأعضاء',value:String(g.memberCount),inline:true},{name:'الرومات',value:String(g.channels.cache.size),inline:true},{name:'تاريخ الإنشاء',value:'<t:'+Math.floor(g.createdTimestamp/1000)+':D>',inline:true});return i.reply({embeds:[e]});}
 if(name==='poll'){const m=await i.channel.send({embeds:[new EmbedBuilder().setColor(C.main).setTitle('📊 تصويت').setDescription(i.options.getString('question')).setFooter({text:'صوّت باختيارك'})]});await m.react('👍');await m.react('👎');return replyCard(i,'تم إنشاء التصويت 📊','سؤالك: **'+i.options.getString('question')+'**',C.ok);}
